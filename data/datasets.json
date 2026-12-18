@@ -78,14 +78,14 @@
     "version": "1.0.0",
     "translations": {
       "en": {
-        "title": "dl",
-        "description": "금속 주조품의 불량/양품을 판별하는 딥러닝 분류모델 생성 실습",
+        "title": "Deep Learning Classification Model Training Practice for Defective and Good Metal Castings",
+        "description": "Practical exercise on creating a deep learning classification model to distinguish between defective and good metal castings.",
         "learningObjective": "",
         "target": ""
       },
       "ja": {
-        "title": "",
-        "description": "",
+        "title": "金属鋳物の不良品・良品を判別するディープラーニング分類モデル作成実習",
+        "description": "金属鋳物の不良品・良品を判別するディープラーニング分類モデル作成実習",
         "learningObjective": "",
         "target": ""
       },
@@ -96,14 +96,14 @@
         "target": ""
       },
       "zh-cn": {
-        "title": "",
-        "description": "",
+        "title": "金属铸件缺陷与良品判别深度学习分类模型构建实操",
+        "description": "金属铸件缺陷与良品判别深度学习分类模型构建实操",
         "learningObjective": "",
         "target": ""
       },
       "zh-tw": {
-        "title": "",
-        "description": "",
+        "title": "金屬鑄件瑕疵與良品判別深度學習分類模型建構實作",
+        "description": "金屬鑄件瑕疵與良品判別深度學習分類模型建構實作",
         "learningObjective": "",
         "target": ""
       }
@@ -143,14 +143,14 @@
     "version": "1.0.0",
     "translations": {
       "en": {
-        "title": "2 ev utf",
-        "description": "타이타닉 탑승자의 조건에 따른 생존 여부 분류모델 생성 실습(ML)",
+        "title": "KASTLE ML Tutorial: Building a Titanic Passenger Survival Classification Model Based on Conditions",
+        "description": "KASTLE ML Tutorial: Building a Titanic Passenger Survival Classification Model Based on Conditions",
         "learningObjective": "",
         "target": ""
       },
       "ja": {
-        "title": "",
-        "description": "",
+        "title": "KASTLE機械学習実習：タイタニック号乗客の条件に基づく生存分類モデルの構築",
+        "description": "KASTLE機械学習実習：タイタニック号乗客の条件に基づく生存分類モデルの構築",
         "learningObjective": "",
         "target": ""
       },
@@ -161,14 +161,14 @@
         "target": ""
       },
       "zh-cn": {
-        "title": "",
-        "description": "",
+        "title": "KASTLE机器学习实践：根据泰坦尼克号乘客条件构建生存分类模型",
+        "description": "KASTLE机器学习实践：根据泰坦尼克号乘客条件构建生存分类模型",
         "learningObjective": "",
         "target": ""
       },
       "zh-tw": {
-        "title": "",
-        "description": "",
+        "title": "KASTLE機器學習實作：根據鐵達尼號乘客條件建立存活分類模型",
+        "description": "KASTLE機器學習實作：根據鐵達尼號乘客條件建立存活分類模型",
         "learningObjective": "",
         "target": ""
       }
@@ -208,14 +208,14 @@
     "version": "1.0.0",
     "translations": {
       "en": {
-        "title": "3 cats dogs",
-        "description": "고양이와 개를 분류하는 딥러닝 이미지 분류 모델을 만드는 실습",
+        "title": "Hands-on Practice: Building a Deep Learning Image Classification Model to Distinguish Cats and Dogs",
+        "description": "Hands-on practice building a deep learning image classification model to classify cats and dogs.",
         "learningObjective": "",
         "target": ""
       },
       "ja": {
-        "title": "",
-        "description": "",
+        "title": "実践：猫と犬を分類するディープラーニング画像分類モデルの構築",
+        "description": "猫と犬を分類するディープラーニング画像分類モデルを作成する実習です。",
         "learningObjective": "",
         "target": ""
       },
@@ -226,14 +226,14 @@
         "target": ""
       },
       "zh-cn": {
-        "title": "",
-        "description": "",
+        "title": "实践：构建猫狗分类的深度学习图像分类模型",
+        "description": "构建用于对猫和狗进行分类的深度学习图像分类模型的实践练习。",
         "learningObjective": "",
         "target": ""
       },
       "zh-tw": {
-        "title": "",
-        "description": "",
+        "title": "實作：建構貓狗分類的深度學習影像分類模型",
+        "description": "建構用於對貓和狗進行分類的深度學習影像分類模型的實作練習。",
         "learningObjective": "",
         "target": ""
       }
@@ -273,14 +273,14 @@
     "version": "1.0.0",
     "translations": {
       "en": {
-        "title": "dataset 3c8cc9e4",
-        "description": "금속 조성을 통해서 금속의 항복강도를 예측하는 모델 생성 실습(ML)",
+        "title": "Machine Learning Practical Exercise: Building a Model to Predict Metal Yield Strength Based on Composition",
+        "description": "Machine Learning practical exercise to build a model that predicts the yield strength of metals based on their chemical composition.",
         "learningObjective": "",
         "target": ""
       },
       "ja": {
-        "title": "",
-        "description": "",
+        "title": "機械学習実践：金属組成から降伏強度を予測するモデル構築実習",
+        "description": "金属の組成データをもとに、その降伏強度を予測する機械学習モデルを構築する実習です。",
         "learningObjective": "",
         "target": ""
       },
@@ -291,14 +291,14 @@
         "target": ""
       },
       "zh-cn": {
-        "title": "",
-        "description": "",
+        "title": "机器学习实践：基于金属成分预测屈服强度的建模练习",
+        "description": "通过金属成分预测金属屈服强度的机器学习建模实操练习。",
         "learningObjective": "",
         "target": ""
       },
       "zh-tw": {
-        "title": "",
-        "description": "",
+        "title": "機器學習實作：根據金屬成分預測降伏強度的建模練習",
+        "description": "透過金屬成分來預測金屬降伏強度的機器學習建模實作練習。",
         "learningObjective": "",
         "target": ""
       }
@@ -338,14 +338,14 @@
     "version": "1.0.0",
     "translations": {
       "en": {
-        "title": "flower dataset",
-        "description": "다양한 종류의 꽃을 분류하는 딥러닝 모델 생성 실습",
+        "title": "KASTLE Practice: Creating a Deep Learning Model to Classify Various Types of Flowers",
+        "description": "KASTLE Practice: Creating a Deep Learning Model to Classify Various Types of Flowers",
         "learningObjective": "",
         "target": ""
       },
       "ja": {
-        "title": "",
-        "description": "",
+        "title": "KASTLE 実習：多様な種類の花を分類するディープラーニングモデルの作成",
+        "description": "KASTLE 実習：多様な種類の花を分類するディープラーニングモデルの作成",
         "learningObjective": "",
         "target": ""
       },
@@ -356,14 +356,14 @@
         "target": ""
       },
       "zh-cn": {
-        "title": "",
-        "description": "",
+        "title": "KASTLE 实践：构建用于分类多种花卉的深度学习模型",
+        "description": "KASTLE 实践：构建用于分类多种花卉的深度学习模型",
         "learningObjective": "",
         "target": ""
       },
       "zh-tw": {
-        "title": "",
-        "description": "",
+        "title": "KASTLE 實踐：建立用於分類多種花卉的深度學習模型",
+        "description": "KASTLE 實踐：建立用於分類多種花卉的深度學習模型",
         "learningObjective": "",
         "target": ""
       }
@@ -403,14 +403,14 @@
     "version": "1.0.0",
     "translations": {
       "en": {
-        "title": "banana dataset",
-        "description": "바나나 숙성 정도에 따른 딥러닝 분류 모델 생성 실습",
+        "title": "Deep Learning Classification Model Practice Based on Banana Ripeness",
+        "description": "Practice on creating a deep learning classification model according to the degree of banana ripening.",
         "learningObjective": "",
         "target": ""
       },
       "ja": {
-        "title": "",
-        "description": "",
+        "title": "バナナの熟度に基づくディープラーニング分類モデル作成実習",
+        "description": "バナナの熟度に応じたディープラーニング分類モデルを作成する実習です。",
         "learningObjective": "",
         "target": ""
       },
@@ -421,14 +421,14 @@
         "target": ""
       },
       "zh-cn": {
-        "title": "",
-        "description": "",
+        "title": "基于香蕉成熟度的深度学习分类模型构建实践",
+        "description": "根据香蕉成熟度创建深度学习分类模型的实践练习。",
         "learningObjective": "",
         "target": ""
       },
       "zh-tw": {
-        "title": "",
-        "description": "",
+        "title": "基於香蕉成熟度的深度學習分類模型建構實作",
+        "description": "根據香蕉成熟度建立深度學習分類模型的實作練習。",
         "learningObjective": "",
         "target": ""
       }
@@ -471,14 +471,14 @@
     "version": "1.0.0",
     "translations": {
       "en": {
-        "title": "dataset 22c9a809",
-        "description": "KASTLE 2.0 사용자 매뉴얼 기능 실습용 데이터셋 (통합)",
+        "title": "KASTLE 2.0 User Manual Feature Practice Dataset (Integrated)",
+        "description": "KASTLE 2.0 User Manual Feature Practice Dataset (Integrated)",
         "learningObjective": "",
         "target": ""
       },
       "ja": {
-        "title": "",
-        "description": "",
+        "title": "KASTLE 2.0 ユーザーマニュアル機能実習用データセット（統合）",
+        "description": "KASTLE 2.0 ユーザーマニュアル機能実習用データセット（統合）",
         "learningObjective": "",
         "target": ""
       },
@@ -489,14 +489,14 @@
         "target": ""
       },
       "zh-cn": {
-        "title": "",
-        "description": "",
+        "title": "KASTLE 2.0 用户手册功能实操数据集（集成）",
+        "description": "KASTLE 2.0 用户手册功能实操数据集（集成）",
         "learningObjective": "",
         "target": ""
       },
       "zh-tw": {
-        "title": "",
-        "description": "",
+        "title": "KASTLE 2.0 使用者手冊功能實作資料集（整合）",
+        "description": "KASTLE 2.0 使用者手冊功能實作資料集（整合）",
         "learningObjective": "",
         "target": ""
       }
@@ -536,14 +536,14 @@
     "version": "1.0.0",
     "translations": {
       "en": {
-        "title": "dataset 0331d832",
-        "description": "신체 지표를 통한 심장병 예측 분류 모델 생성 실습(ML)",
+        "title": "Practice: Building a Heart Disease Prediction Classification Model Using Physical Metrics (ML)",
+        "description": "Practice: Building a heart disease prediction classification model using physical metrics (ML)",
         "learningObjective": "",
         "target": ""
       },
       "ja": {
-        "title": "",
-        "description": "",
+        "title": "実習：身体指標を用いた心疾患予測分類モデルの構築 (ML)",
+        "description": "実習：身体指標を用いた心疾患予測分類モデルの構築 (ML)",
         "learningObjective": "",
         "target": ""
       },
@@ -554,14 +554,14 @@
         "target": ""
       },
       "zh-cn": {
-        "title": "",
-        "description": "",
+        "title": "实践：利用身体指标构建心脏病预测分类模型 (ML)",
+        "description": "实践：利用身体指标构建心脏病预测分类模型 (ML)",
         "learningObjective": "",
         "target": ""
       },
       "zh-tw": {
-        "title": "",
-        "description": "",
+        "title": "實作：利用身體指標建立心臟病預測分類模型 (ML)",
+        "description": "實作：利用身體指標建立心臟病預測分類模型 (ML)",
         "learningObjective": "",
         "target": ""
       }
@@ -601,14 +601,14 @@
     "version": "1.0.0",
     "translations": {
       "en": {
-        "title": "car insurance claim",
-        "description": "자동차 보험 데이터로 사고 발생 예측 모델 만들기(ML)",
+        "title": "Building an Accident Prediction Model Using Car Insurance Data (ML)",
+        "description": "Building an accident prediction model using car insurance data (ML)",
         "learningObjective": "",
         "target": ""
       },
       "ja": {
-        "title": "",
-        "description": "",
+        "title": "自動車保険データを用いた事故発生予測モデルの構築(ML)",
+        "description": "自動車保険データを用いた事故発生予測モデルの構築(ML)",
         "learningObjective": "",
         "target": ""
       },
@@ -619,14 +619,14 @@
         "target": ""
       },
       "zh-cn": {
-        "title": "",
-        "description": "",
+        "title": "使用汽车保险数据构建事故预测模型 (ML)",
+        "description": "使用汽车保险数据构建事故预测模型 (ML)",
         "learningObjective": "",
         "target": ""
       },
       "zh-tw": {
-        "title": "",
-        "description": "",
+        "title": "使用汽車保險數據建立事故預測模型 (ML)",
+        "description": "使用汽車保險數據建立事故預測模型 (ML)",
         "learningObjective": "",
         "target": ""
       }
@@ -666,14 +666,14 @@
     "version": "1.0.0",
     "translations": {
       "en": {
-        "title": "01 gender",
-        "description": "치아 이미지 데이터로 성별 판별 딥러닝 분류 모델 생성",
+        "title": "Gender Classification Deep Learning Model Generation Using Dental Image Data",
+        "description": "Generation of a deep learning classification model for gender determination using dental image data",
         "learningObjective": "",
         "target": ""
       },
       "ja": {
-        "title": "",
-        "description": "",
+        "title": "歯の画像データを用いた性別判定ディープラーニング分類モデルの構築",
+        "description": "歯の画像データを使用して性別を判定するディープラーニング分類モデルを構築する",
         "learningObjective": "",
         "target": ""
       },
@@ -684,14 +684,14 @@
         "target": ""
       },
       "zh-cn": {
-        "title": "",
-        "description": "",
+        "title": "使用牙齿图像数据构建性别判定深度学习分类模型",
+        "description": "使用牙齿图像数据构建用于判定性别的深度学习分类模型",
         "learningObjective": "",
         "target": ""
       },
       "zh-tw": {
-        "title": "",
-        "description": "",
+        "title": "使用牙齒影像資料建立性別判別深度學習分類模型",
+        "description": "使用牙齒影像資料建立用於性別判別的深度學習分類模型",
         "learningObjective": "",
         "target": ""
       }
@@ -731,14 +731,14 @@
     "version": "1.0.0",
     "translations": {
       "en": {
-        "title": "chest xray",
-        "description": "흉부 X-ray 사진으로 정상/폐렴 구분 딥러닝 모델 만들기",
+        "title": "Building a Deep Learning Model to Classify Normal and Pneumonia Chest X-rays",
+        "description": "Building a Deep Learning Model to Classify Normal and Pneumonia Chest X-rays",
         "learningObjective": "",
         "target": ""
       },
       "ja": {
-        "title": "",
-        "description": "",
+        "title": "胸部X線写真による正常・肺炎分類ディープラーニングモデルの作成",
+        "description": "胸部X線写真による正常・肺炎分類ディープラーニングモデルの作成",
         "learningObjective": "",
         "target": ""
       },
@@ -749,14 +749,14 @@
         "target": ""
       },
       "zh-cn": {
-        "title": "",
-        "description": "",
+        "title": "构建用于区分正常与肺炎胸部X光片的深度学习模型",
+        "description": "构建用于区分正常与肺炎胸部X光片的深度学习模型",
         "learningObjective": "",
         "target": ""
       },
       "zh-tw": {
-        "title": "",
-        "description": "",
+        "title": "建構用於區分正常與肺炎胸部X光片的深度學習模型",
+        "description": "建構用於區分正常與肺炎胸部X光片的深度學習模型",
         "learningObjective": "",
         "target": ""
       }
