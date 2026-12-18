@@ -38,6 +38,24 @@ pub fn build_client() -> Result<Client, String> {
         .map_err(|e| format!("HTTP 클라이언트 생성 실패: {}", e))
 }
 
+pub fn verify_connection(owner: &str, repo: &str, token: &str) -> Result<String, String> {
+    let client = build_client()?;
+    let url = format!("https://api.github.com/repos/{}/{}", owner, repo);
+    let resp = client
+        .get(&url)
+        .header(USER_AGENT, "KASTLE-Dataset-Admin/0.1")
+        .header(ACCEPT, "application/vnd.github+json")
+        .header(AUTHORIZATION, format!("Bearer {}", token))
+        .send()
+        .map_err(|e| format!("연결 요청 실패: {}", e))?;
+    if !resp.status().is_success() {
+        let status = resp.status();
+        let text = resp.text().unwrap_or_default();
+        return Err(format!("GitHub 인증 실패 ({}): {}", status, text));
+    }
+    Ok(format!("GitHub 저장소({}/{}) 인증 성공!", owner, repo))
+}
+
 pub fn ensure_release(
     client: &Client,
     owner: &str,

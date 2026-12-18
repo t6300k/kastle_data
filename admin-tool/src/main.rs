@@ -3,6 +3,7 @@
 mod analyzer;
 mod github;
 mod models;
+mod secure_store;
 
 use analyzer::FileMetadataSummary;
 use chrono::Local;
@@ -58,6 +59,8 @@ struct KastleAdminApp {
     github_owner: String,
     github_repo: String,
     github_token: String,
+    show_token: bool,
+    token_saved_encrypted: bool,
 
     tab: AdminTab,
     categories: Vec<Category>,
@@ -107,6 +110,8 @@ impl KastleAdminApp {
             github_owner: "t6300k".to_string(),
             github_repo: "kastle_data".to_string(),
             github_token: std::env::var("GITHUB_TOKEN").unwrap_or_default(),
+            show_token: false,
+            token_saved_encrypted: false,
             tab: AdminTab::QuickUpload,
             categories: Vec::new(),
             datasets: Vec::new(),
@@ -139,49 +144,30 @@ impl KastleAdminApp {
         app
     }
 
-    fn credentials_path() -> Option<PathBuf> {
-        std::env::var("APPDATA").ok().map(|dir| {
-            PathBuf::from(dir)
-                .join("kastle-dataset-admin")
-                .join("settings.json")
-        })
-    }
-
     fn load_saved_credentials(&mut self) {
-        if let Some(path) = Self::credentials_path() {
-            if let Ok(raw) = fs::read_to_string(path) {
-                if let Ok(v) = serde_json::from_str::<serde_json::Value>(&raw) {
-                    if let Some(o) = v.get("owner").and_then(|s| s.as_str()) {
-                        if !o.trim().is_empty() {
-                            self.github_owner = o.trim().to_string();
-                        }
-                    }
-                    if let Some(r) = v.get("repo").and_then(|s| s.as_str()) {
-                        if !r.trim().is_empty() {
-                            self.github_repo = r.trim().to_string();
-                        }
-                    }
-                    if let Some(t) = v.get("token").and_then(|s| s.as_str()) {
-                        if !t.trim().is_empty() {
-                            self.github_token = t.trim().to_string();
-                        }
-                    }
-                }
+        if let Some((owner, repo, token)) = secure_store::load_credentials() {
+            if !owner.is_empty() {
+                self.github_owner = owner;
+            }
+            if !repo.is_empty() {
+                self.github_repo = repo;
+            }
+            if !token.is_empty() {
+                self.github_token = token;
+                self.token_saved_encrypted = true;
             }
         }
     }
 
-    fn save_credentials(&self) {
-        if let Some(path) = Self::credentials_path() {
-            if let Some(parent) = path.parent() {
-                let _ = fs::create_dir_all(parent);
+    fn save_credentials(&mut self) {
+        match secure_store::save_credentials(&self.github_owner, &self.github_repo, &self.github_token) {
+            Ok(()) => {
+                self.token_saved_encrypted = !self.github_token.trim().is_empty();
             }
-            let payload = serde_json::json!({
-                "owner": self.github_owner.trim(),
-                "repo": self.github_repo.trim(),
-                "token": self.github_token.trim()
-            });
-            let _ = fs::write(path, serde_json::to_string_pretty(&payload).unwrap_or_default());
+            Err(e) => {
+                self.last_error_banner = format!("암호화 저장 오류: {}", e);
+                self.push_log(self.last_error_banner.clone());
+            }
         }
     }
 
@@ -1795,23 +1781,64 @@ impl KastleAdminApp {
                     );
                     ui.add_space(16.0);
 
-                    white_card(ui, "연결 정보", "GitHub 저장소 및 PAT 토큰", |ui| {
+                    white_card(ui, "연결 정보", "GitHub 저장소 및 PAT 토큰 (Windows DPAPI 자동 암호화 저장)", |ui| {
                         ui.label(RichText::new("GitHub Owner").size(12.5).color(TEXT_SECONDARY));
-                        ui.add(egui::TextEdit::singleline(&mut self.github_owner).margin(Vec2::new(10.0, 8.0)).desired_width(320.0));
+                        if ui
+                            .add(
+                                egui::TextEdit::singleline(&mut self.github_owner)
+                                    .margin(Vec2::new(10.0, 8.0))
+                                    .desired_width(320.0),
+                            )
+                            .changed()
+                        {
+                            self.save_credentials();
+                        }
                         ui.add_space(8.0);
 
                         ui.label(RichText::new("Repository 이름").size(12.5).color(TEXT_SECONDARY));
-                        ui.add(egui::TextEdit::singleline(&mut self.github_repo).margin(Vec2::new(10.0, 8.0)).desired_width(320.0));
+                        if ui
+                            .add(
+                                egui::TextEdit::singleline(&mut self.github_repo)
+                                    .margin(Vec2::new(10.0, 8.0))
+                                    .desired_width(320.0),
+                            )
+                            .changed()
+                        {
+                            self.save_credentials();
+                        }
                         ui.add_space(8.0);
 
                         ui.label(RichText::new("GitHub PAT (개인 액세스 토큰)").size(12.5).color(TEXT_SECONDARY));
-                        ui.add(
-                            egui::TextEdit::singleline(&mut self.github_token)
-                                .password(true)
-                                .hint_text("github_pat_...")
-                                .margin(Vec2::new(10.0, 8.0))
-                                .desired_width(420.0),
-                        );
+                        ui.horizontal(|ui| {
+                            if ui
+                                .add(
+                                    egui::TextEdit::singleline(&mut self.github_token)
+                                        .password(!self.show_token)
+                                        .hint_text("github_pat_...")
+                                        .margin(Vec2::new(10.0, 8.0))
+                                        .desired_width(420.0),
+                                )
+                                .changed()
+                            {
+                                self.save_credentials();
+                            }
+                            let eye_label = if self.show_token { "숨기기" } else { "보기" };
+                            if ui.add(secondary_button(eye_label, 34.0)).clicked() {
+                                self.show_token = !self.show_token;
+                            }
+                        });
+                        if self.token_saved_encrypted && !self.github_token.trim().is_empty() {
+                            ui.add_space(4.0);
+                            info_chip(
+                                ui,
+                                &format!(
+                                    "Windows DPAPI 암호화 저장됨 ({}자)",
+                                    self.github_token.trim().len()
+                                ),
+                                SUCCESS_GREEN,
+                                SUCCESS_BG,
+                            );
+                        }
                         ui.add_space(8.0);
 
                         ui.label(RichText::new("로컬 프로젝트 폴더").size(12.5).color(TEXT_SECONDARY));
@@ -1832,25 +1859,49 @@ impl KastleAdminApp {
                                 .size(12.0),
                         );
                         ui.add_space(14.0);
-                        if ui
-                            .add(primary_button("설정 저장 → 새 데이터셋 올리기로 이동", 40.0).min_size(Vec2::new(280.0, 40.0)))
-                            .clicked()
-                        {
-                            self.github_owner = self.github_owner.trim().to_string();
-                            self.github_repo = self.github_repo.trim().to_string();
-                            self.github_token = self.github_token.trim().to_string();
-                            self.save_credentials();
-                            if let Err(msg) = self.validate_github_connection() {
-                                self.last_error_banner = msg;
-                            } else {
-                                self.last_error_banner.clear();
-                                self.last_success_banner = format!(
-                                    "GitHub 연결 설정이 저장되었습니다 ({}/{}).",
-                                    self.github_owner, self.github_repo
-                                );
-                                self.tab = AdminTab::QuickUpload;
+                        ui.horizontal_wrapped(|ui| {
+                            if ui
+                                .add(primary_button("설정 저장 → 새 데이터셋 올리기로 이동", 40.0).min_size(Vec2::new(280.0, 40.0)))
+                                .clicked()
+                            {
+                                self.github_owner = self.github_owner.trim().to_string();
+                                self.github_repo = self.github_repo.trim().to_string();
+                                self.github_token = self.github_token.trim().to_string();
+                                self.save_credentials();
+                                if let Err(msg) = self.validate_github_connection() {
+                                    self.last_error_banner = msg;
+                                } else {
+                                    self.last_error_banner.clear();
+                                    self.last_success_banner = format!(
+                                        "GitHub 연결 설정이 암호화 저장되었습니다 ({}/{}).",
+                                        self.github_owner, self.github_repo
+                                    );
+                                    self.tab = AdminTab::QuickUpload;
+                                }
                             }
-                        }
+                            if ui.add(outline_blue_button("연결 테스트", 40.0)).clicked() {
+                                self.save_credentials();
+                                match self.validate_github_connection() {
+                                    Err(msg) => self.last_error_banner = msg,
+                                    Ok(()) => {
+                                        match github::verify_connection(
+                                            self.github_owner.trim(),
+                                            self.github_repo.trim(),
+                                            self.github_token.trim(),
+                                        ) {
+                                            Ok(ok_msg) => {
+                                                self.last_error_banner.clear();
+                                                self.last_success_banner = ok_msg;
+                                            }
+                                            Err(err_msg) => {
+                                                self.last_success_banner.clear();
+                                                self.last_error_banner = err_msg;
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        });
                     });
                 });
             });
