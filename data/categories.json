@@ -48,5 +48,30 @@
         "description": ""
       }
     }
+  },
+  {
+    "id": "program-3",
+    "translations": {
+      "en": {
+        "name": "",
+        "description": ""
+      },
+      "ja": {
+        "name": "",
+        "description": ""
+      },
+      "ko": {
+        "name": "이미지 분류 모델 생성 실습",
+        "description": "이미지 분류 모델 생성 실습"
+      },
+      "zh-cn": {
+        "name": "",
+        "description": ""
+      },
+      "zh-tw": {
+        "name": "",
+        "description": ""
+      }
+    }
   }
 ]
