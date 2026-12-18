@@ -23,5 +23,30 @@
         "description": ""
       }
     }
+  },
+  {
+    "id": "new-program-2",
+    "translations": {
+      "en": {
+        "name": "",
+        "description": ""
+      },
+      "ja": {
+        "name": "",
+        "description": ""
+      },
+      "ko": {
+        "name": "교육용 (KASTLE 2.0 사용자 교육)",
+        "description": "교육용 (KASTLE 2.0 사용자 교육)"
+      },
+      "zh-cn": {
+        "name": "",
+        "description": ""
+      },
+      "zh-tw": {
+        "name": "",
+        "description": ""
+      }
+    }
   }
 ]
