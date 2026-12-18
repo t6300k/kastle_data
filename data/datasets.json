@@ -1,1 +1,67 @@
-[]
+[
+  {
+    "id": "chest-xray",
+    "slug": "chest-xray",
+    "category": "program-3",
+    "programs": [
+      "program-3"
+    ],
+    "tags": [],
+    "status": "published",
+    "featured": false,
+    "version": "1.0.0",
+    "translations": {
+      "en": {
+        "title": "chest xray",
+        "description": "흉부 X-ray 사진으로 정상/폐렴 구분 딥러닝 모델 만들기",
+        "learningObjective": "",
+        "target": ""
+      },
+      "ja": {
+        "title": "",
+        "description": "",
+        "learningObjective": "",
+        "target": ""
+      },
+      "ko": {
+        "title": "흉부 X-ray 사진으로 정상/폐렴 구분 딥러닝 모델 만들기",
+        "description": "흉부 X-ray 사진으로 정상/폐렴 구분 딥러닝 모델 만들기",
+        "learningObjective": "",
+        "target": ""
+      },
+      "zh-cn": {
+        "title": "",
+        "description": "",
+        "learningObjective": "",
+        "target": ""
+      },
+      "zh-tw": {
+        "title": "",
+        "description": "",
+        "learningObjective": "",
+        "target": ""
+      }
+    },
+    "problemType": "classification",
+    "format": [
+      "ZIP"
+    ],
+    "fileSize": "3.64 GB",
+    "fileSizeBytes": 3640589004,
+    "rowCount": null,
+    "imageCount": null,
+    "models": [],
+    "license": "VERIFY_BEFORE_PUBLISH",
+    "source": "VERIFY_BEFORE_PUBLISH",
+    "releaseTag": "chest-xray-v1.0.0",
+    "files": [
+      {
+        "name": "chest-xray.zip",
+        "url": "https://huggingface.co/datasets/t6300k/kastle-datasets/resolve/main/chest-xray-v1.0.0/chest-xray.zip?download=true",
+        "size": "3.64 GB",
+        "sha256": "990fce788dda4744c5dfc9bb54df91febec1a27209f59a3ab26cbc02c9da1ddc"
+      }
+    ],
+    "updatedAt": "2026-12-18"
+  }
+]
