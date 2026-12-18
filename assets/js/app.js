@@ -60,8 +60,41 @@
     return svg;
   }
 
+  function resolveCategoryIconFile(categoryId) {
+    const cat = window.KastleDataset && window.KastleDataset.getCategoryById
+      ? window.KastleDataset.getCategoryById(categoryId)
+      : null;
+
+    if (cat && typeof cat.icon === "string" && cat.icon.trim()) {
+      return cat.icon.trim();
+    }
+
+    const tokens = [String(categoryId || "")];
+    if (cat && cat.translations) {
+      Object.keys(cat.translations).forEach(function (lang) {
+        const entry = cat.translations[lang];
+        if (entry && entry.name) tokens.push(entry.name);
+      });
+    }
+    const text = tokens.join(" ").toLowerCase();
+
+    if (/교육용|교육|kastle|education|training|tutorial|manual|매뉴얼|教育/.test(text)) {
+      return "education.png";
+    }
+    if (/이미지|image|vision|비전|object-detection|画像|图像|圖像/.test(text)) {
+      return "image-classification.png";
+    }
+    if (/예측|prediction|regression|회귀|time-series|시계열|forecast|予測|预测|預測/.test(text)) {
+      return "numeric-prediction.png";
+    }
+    if (/분류|classification|tabular|수치|numeric|分類|分类/.test(text)) {
+      return "numeric-classification.png";
+    }
+    return "other.png";
+  }
+
   function createCategoryIcon(categoryId, size) {
-    const s = size || 16;
+    const s = size || 32;
     if (categoryId === "all") {
       return createSvg(s, [
         "M12 3L3 7.5L12 12L21 7.5L12 3Z",
@@ -69,57 +102,18 @@
         "M3 16.5L12 21L21 16.5"
       ]);
     }
-    if (categoryId === "tabular-ml") {
-      return createSvg(s, [
-        "M4 5H20V19H4V5Z",
-        "M4 10H20",
-        "M10 10V19"
-      ]);
-    }
-    if (categoryId === "deep-learning") {
-      return createSvg(s, [
-        "M6 7C7.10457 7 8 6.10457 8 5C8 3.89543 7.10457 3 6 3C4.89543 3 4 3.89543 4 5C4 6.10457 4.89543 7 6 7Z",
-        "M6 21C7.10457 21 8 20.1046 8 19C8 17.8954 7.10457 17 6 17C4.89543 17 4 17.8954 4 19C4 20.1046 4.89543 21 6 21Z",
-        "M18 14C19.1046 14 20 13.1046 20 12C20 10.8954 19.1046 10 18 10C16.8954 10 16 10.8954 16 12C16 13.1046 16.8954 14 18 14Z",
-        "M8 6L16 11M8 18L16 13M6 7V17"
-      ]);
-    }
-    if (categoryId === "computer-vision" || categoryId === "image-classification") {
-      return createSvg(s, [
-        "M4 5H20V19H4V5Z",
-        "M8.5 10.5C9.32843 10.5 10 9.82843 10 9C10 8.17157 9.32843 7.5 8.5 7.5C7.67157 7.5 7 8.17157 7 9C7 9.82843 7.67157 10.5 8.5 10.5Z",
-        "M20 15L15 10L6 19"
-      ]);
-    }
-    if (categoryId === "object-detection") {
-      return createSvg(s, [
-        "M4 8V5H7",
-        "M17 5H20V8",
-        "M20 16V19H17",
-        "M7 19H4V16",
-        "M9 9H15V15H9V9Z"
-      ]);
-    }
-    if (categoryId === "time-series") {
-      return createSvg(s, [
-        "M4 19H20",
-        "M4 5V19",
-        "M7 15L11 11L14 13L19 7"
-      ]);
-    }
-    if (categoryId === "regression") {
-      return createSvg(s, [
-        "M4 19H20",
-        "M5 17L19 7",
-        "M8 11H8.01M13 14H13.01M16 9H16.01"
-      ]);
-    }
-    return createSvg(s, [
-      "M4 4H10V10H4V4Z",
-      "M14 4H20V10H14V4Z",
-      "M4 14H10V20H4V14Z",
-      "M14 14H20V20H14V14Z"
-    ]);
+    const iconFile = resolveCategoryIconFile(categoryId);
+    const img = el("img", {
+      src: "../assets/icons/" + iconFile,
+      alt: "",
+      width: String(s),
+      height: String(s),
+      className: "category-icon-img",
+      loading: "lazy",
+      decoding: "async",
+      "aria-hidden": "true"
+    });
+    return img;
   }
 
   function createSearchIcon() {
@@ -248,7 +242,7 @@
           }
         }, [
           el("span", { className: "sidebar-btn-left" }, [
-            el("span", { className: "sidebar-cat-icon" }, [createCategoryIcon(cat.id, 16)]),
+            el("span", { className: "sidebar-cat-icon" }, [createCategoryIcon(cat.id, 32)]),
             el("span", { className: "sidebar-cat-text" }, [
               el("span", { className: "sidebar-cat-title", text: getCategoryName(cat.id) })
             ])
@@ -321,9 +315,11 @@
 
     const downloadBtn = window.KastleDownload.createRowDownloadButton(dataset, detailUrl, el, t);
 
+    const primaryCatForIcon = programs[0] || dataset.category || "";
+
     return el("article", { className: "dataset-row" }, [
-      el("div", { className: "dataset-thumb", "data-cat": dataset.category }, [
-        createCategoryIcon(dataset.category, 30)
+      el("div", { className: "dataset-thumb", "data-cat": primaryCatForIcon }, [
+        createCategoryIcon(primaryCatForIcon, 48)
       ]),
       el("div", { className: "dataset-row-body" }, [
         el("div", { className: "dataset-row-title-line" }, titleLine),
@@ -631,6 +627,8 @@
       headerBadges.push(el("span", { className: "badge", text: formatOrFallback(releaseFormats) }));
       headerBadges.push(el("span", { className: "badge", text: "v" + formatOrFallback(dataset.version) }));
 
+      const detailIconCat = primaryProgram || dataset.category || "";
+
       const headerCard = el("div", { className: "card detail-header-card" }, [
         el("nav", { className: "breadcrumb", "aria-label": "Breadcrumb" }, [
           el("a", { href: "./", text: "← " + t("sidebar.allDatasets") }),
@@ -644,9 +642,16 @@
           el("span", { className: "breadcrumb-sep", text: "/" }),
           el("span", { text: title })
         ]),
-        el("div", { className: "dataset-badges detail-header-badges" }, headerBadges),
-        el("h1", { className: "portal-heading", text: title }),
-        el("p", { className: "portal-lead", text: description })
+        el("div", { className: "detail-header-main" }, [
+          el("div", { className: "detail-header-icon" }, [
+            createCategoryIcon(detailIconCat, 64)
+          ]),
+          el("div", { className: "detail-header-text" }, [
+            el("div", { className: "dataset-badges detail-header-badges" }, headerBadges),
+            el("h1", { className: "portal-heading", text: title }),
+            el("p", { className: "portal-lead", text: description })
+          ])
+        ])
       ]);
 
       const firstSha =
