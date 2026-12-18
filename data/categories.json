@@ -3,24 +3,24 @@
     "id": "new-program-3",
     "translations": {
       "en": {
-        "name": "",
-        "description": ""
+        "name": "Educational (KASTLE 2.0 User Training)",
+        "description": "Educational (KASTLE 2.0 User Training)"
       },
       "ja": {
-        "name": "",
-        "description": ""
+        "name": "教育用（KASTLE 2.0 ユーザー向けトレーニング）",
+        "description": "教育用（KASTLE 2.0 ユーザー向けトレーニング）"
       },
       "ko": {
         "name": "교육용 (KASTLE 2.0 사용자 교육)",
         "description": "교육용 (KASTLE 2.0 사용자 교육)"
       },
       "zh-cn": {
-        "name": "",
-        "description": ""
+        "name": "教育用（KASTLE 2.0 用户培训）",
+        "description": "教育用（KASTLE 2.0 用户培训）"
       },
       "zh-tw": {
-        "name": "",
-        "description": ""
+        "name": "教育用（KASTLE 2.0 用戶培訓）",
+        "description": "教育用（KASTLE 2.0 用戶培訓）"
       }
     }
   },
@@ -28,24 +28,24 @@
     "id": "program-3",
     "translations": {
       "en": {
-        "name": "",
-        "description": ""
+        "name": "Hands-on Image Classification Model Generation",
+        "description": "Hands-on practice on generating image classification models."
       },
       "ja": {
-        "name": "",
-        "description": ""
+        "name": "画像分類モデル生成の実習",
+        "description": "画像分類モデルを生成するための実践的な演習。"
       },
       "ko": {
         "name": "이미지 분류 모델 생성 실습",
         "description": "이미지 분류 모델 생성 실습"
       },
       "zh-cn": {
-        "name": "",
-        "description": ""
+        "name": "图像分类模型生成实战",
+        "description": "图像分类模型生成的实际操作练习。"
       },
       "zh-tw": {
-        "name": "",
-        "description": ""
+        "name": "圖像分類模型生成實作",
+        "description": "圖像分類模型生成的實際操作練習。"
       }
     }
   },
@@ -53,24 +53,24 @@
     "id": "program-4",
     "translations": {
       "en": {
-        "name": "",
-        "description": ""
+        "name": "Numerical Prediction Model Generation Practice",
+        "description": "Practice on generating numerical prediction models"
       },
       "ja": {
-        "name": "",
-        "description": ""
+        "name": "数値予測モデル生成の実習",
+        "description": "数値予測モデル生成の実習"
       },
       "ko": {
         "name": "수치형 예측모델 생성 실습",
         "description": "수치형 예측모델 생성 실습"
       },
       "zh-cn": {
-        "name": "",
-        "description": ""
+        "name": "数值预测模型构建实操",
+        "description": "数值预测模型构建实操"
       },
       "zh-tw": {
-        "name": "",
-        "description": ""
+        "name": "數值預測模型建構實作",
+        "description": "數值預測模型建構實作"
       }
     }
   },
@@ -78,24 +78,24 @@
     "id": "program-5",
     "translations": {
       "en": {
-        "name": "",
-        "description": ""
+        "name": "Numeric Classification Model Building Practice",
+        "description": "Practice on building a numeric classification model"
       },
       "ja": {
-        "name": "",
-        "description": ""
+        "name": "数値型分類モデル構築の実習",
+        "description": "数値型分類モデル構築の実習"
       },
       "ko": {
         "name": "수치형 분류모델 생성 실습",
         "description": "수치형 분류모델 생성 실습"
       },
       "zh-cn": {
-        "name": "",
-        "description": ""
+        "name": "数值型分类模型构建实操",
+        "description": "数值型分类模型构建实操"
       },
       "zh-tw": {
-        "name": "",
-        "description": ""
+        "name": "數值型分類模型建構實作",
+        "description": "數值型分類模型建構實作"
       }
     }
   }
