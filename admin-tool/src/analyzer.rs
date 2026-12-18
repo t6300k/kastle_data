@@ -286,6 +286,66 @@ pub fn compute_sha256(path: &Path) -> Result<String, String> {
     Ok(digest.iter().map(|b| format!("{:02x}", b)).collect())
 }
 
+#[derive(Debug, Clone)]
+pub struct SingleUploadPackage {
+    pub upload_path: PathBuf,
+    pub file_name: String,
+    pub size_bytes: u64,
+    pub size_display: String,
+    pub sha256: String,
+    pub format: Vec<String>,
+    pub cleanup_temp_file: bool,
+}
+
+pub fn prepare_single_upload<F>(
+    input_path: &Path,
+    staging_dir: &Path,
+    base_name: &str,
+    mut log: F,
+) -> Result<SingleUploadPackage, String>
+where
+    F: FnMut(String),
+{
+    let (upload_path, file_name, ext_upper, cleanup_temp_file) = if input_path.is_dir() {
+        fs::create_dir_all(staging_dir).map_err(|e| format!("임시 폴더 생성 실패: {}", e))?;
+        let zip_name = format!("{}.zip", base_name);
+        let zip_path = staging_dir.join(&zip_name);
+        log(format!("폴더를 단일 아카이브 {}로 압축 중...", zip_name));
+        create_zip_from_directory(input_path, &zip_path, &mut log)?;
+        (zip_path, zip_name, "ZIP".to_string(), true)
+    } else {
+        let ext = input_path
+            .extension()
+            .and_then(|s| s.to_str())
+            .unwrap_or("bin")
+            .to_ascii_lowercase();
+        let file_name = format!("{}.{}", base_name, ext);
+        (
+            input_path.to_path_buf(),
+            file_name,
+            ext.to_ascii_uppercase(),
+            false,
+        )
+    };
+
+    let size_bytes = fs::metadata(&upload_path)
+        .map_err(|e| format!("파일 크기 확인 실패: {}", e))?
+        .len();
+    let size_display = format_bytes(size_bytes);
+    log(format!("SHA-256 계산 중: {} ({})", file_name, size_display));
+    let sha256 = compute_sha256(&upload_path)?;
+
+    Ok(SingleUploadPackage {
+        upload_path,
+        file_name,
+        size_bytes,
+        size_display,
+        sha256,
+        format: vec![ext_upper],
+        cleanup_temp_file,
+    })
+}
+
 pub fn package_for_release<F>(
     input_path: &Path,
     staging_dir: &Path,

@@ -11,9 +11,22 @@ pub struct StoredSettings {
     pub repo: String,
     #[serde(default)]
     pub token_encrypted: String,
-    /// Legacy plaintext field (auto-migrated to token_encrypted on load)
+    #[serde(default)]
+    pub hf_repo: String,
+    #[serde(default)]
+    pub hf_token_encrypted: String,
+    /// Legacy plaintext field (auto-migrated on load)
     #[serde(default, skip_serializing)]
     pub token: String,
+}
+
+#[derive(Debug, Clone, Default)]
+pub struct LoadedCredentials {
+    pub owner: String,
+    pub repo: String,
+    pub github_token: String,
+    pub hf_repo: String,
+    pub hf_token: String,
 }
 
 pub fn settings_path() -> Option<PathBuf> {
@@ -27,10 +40,10 @@ pub fn settings_path() -> Option<PathBuf> {
 #[cfg(windows)]
 pub fn encrypt_secret(plain: &str) -> Result<String, String> {
     use std::ptr;
+    use windows_sys::Win32::Foundation::LocalFree;
     use windows_sys::Win32::Security::Cryptography::{
         CryptProtectData, CRYPTPROTECT_UI_FORBIDDEN, CRYPT_INTEGER_BLOB,
     };
-    use windows_sys::Win32::Foundation::LocalFree;
 
     if plain.is_empty() {
         return Ok(String::new());
@@ -75,10 +88,10 @@ pub fn encrypt_secret(plain: &str) -> Result<String, String> {
 #[cfg(windows)]
 pub fn decrypt_secret(encoded: &str) -> Result<String, String> {
     use std::ptr;
+    use windows_sys::Win32::Foundation::LocalFree;
     use windows_sys::Win32::Security::Cryptography::{
         CryptUnprotectData, CRYPTPROTECT_UI_FORBIDDEN, CRYPT_INTEGER_BLOB,
     };
-    use windows_sys::Win32::Foundation::LocalFree;
 
     if encoded.trim().is_empty() {
         return Ok(String::new());
@@ -136,40 +149,65 @@ pub fn decrypt_secret(encoded: &str) -> Result<String, String> {
     String::from_utf8(raw).map_err(|e| e.to_string())
 }
 
-pub fn load_credentials() -> Option<(String, String, String)> {
+pub fn load_credentials() -> Option<LoadedCredentials> {
     let path = settings_path()?;
     let raw = fs::read_to_string(&path).ok()?;
     let stored: StoredSettings = serde_json::from_str(&raw).ok()?;
 
-    let mut token = String::new();
+    let mut github_token = String::new();
     let mut needs_migration = false;
 
     if !stored.token_encrypted.trim().is_empty() {
         if let Ok(dec) = decrypt_secret(&stored.token_encrypted) {
-            token = dec;
+            github_token = dec;
         }
     } else if !stored.token.trim().is_empty() {
-        token = stored.token.trim().to_string();
+        github_token = stored.token.trim().to_string();
         needs_migration = true;
     }
 
+    let hf_token = if !stored.hf_token_encrypted.trim().is_empty() {
+        decrypt_secret(&stored.hf_token_encrypted).unwrap_or_default()
+    } else {
+        String::new()
+    };
+
     if needs_migration {
-        let _ = save_credentials(&stored.owner, &stored.repo, &token);
+        let _ = save_credentials(
+            &stored.owner,
+            &stored.repo,
+            &github_token,
+            &stored.hf_repo,
+            &hf_token,
+        );
     }
 
-    Some((stored.owner.trim().to_string(), stored.repo.trim().to_string(), token))
+    Some(LoadedCredentials {
+        owner: stored.owner.trim().to_string(),
+        repo: stored.repo.trim().to_string(),
+        github_token,
+        hf_repo: stored.hf_repo.trim().to_string(),
+        hf_token,
+    })
 }
 
-pub fn save_credentials(owner: &str, repo: &str, token: &str) -> Result<(), String> {
+pub fn save_credentials(
+    owner: &str,
+    repo: &str,
+    github_token: &str,
+    hf_repo: &str,
+    hf_token: &str,
+) -> Result<(), String> {
     let path = settings_path().ok_or_else(|| "APPDATA 경로를 찾을 수 없습니다.".to_string())?;
     if let Some(parent) = path.parent() {
         fs::create_dir_all(parent).map_err(|e| format!("설정 폴더 생성 실패: {}", e))?;
     }
-    let encrypted = encrypt_secret(token.trim())?;
     let payload = StoredSettings {
         owner: owner.trim().to_string(),
         repo: repo.trim().to_string(),
-        token_encrypted: encrypted,
+        token_encrypted: encrypt_secret(github_token.trim())?,
+        hf_repo: hf_repo.trim().to_string(),
+        hf_token_encrypted: encrypt_secret(hf_token.trim())?,
         token: String::new(),
     };
     let text = serde_json::to_string_pretty(&payload).map_err(|e| e.to_string())? + "\n";

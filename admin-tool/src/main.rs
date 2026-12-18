@@ -2,13 +2,14 @@
 
 mod analyzer;
 mod github;
+mod huggingface;
 mod models;
 mod secure_store;
 
 use analyzer::FileMetadataSummary;
 use chrono::Local;
 use eframe::egui::{self, Color32, FontId, Margin, RichText, Rounding, Stroke, TextStyle, Vec2};
-use models::{lang_label, Category, Dataset, FileEntry, SplitArchive, LANG_CODES};
+use models::{lang_label, Category, Dataset, FileEntry, LANG_CODES};
 use std::fs;
 use std::path::{Path, PathBuf};
 use std::sync::mpsc::{self, Receiver};
@@ -46,8 +47,10 @@ enum WorkerEvent {
     },
     PublishUpdateDone {
         dataset_index: usize,
+        file_size: String,
+        file_size_bytes: u64,
+        format: Vec<String>,
         files: Vec<FileEntry>,
-        split_archive: Option<SplitArchive>,
         release_url: String,
     },
     CommitDone(String),
@@ -61,6 +64,11 @@ struct KastleAdminApp {
     github_token: String,
     show_token: bool,
     token_saved_encrypted: bool,
+
+    hf_repo: String,
+    hf_token: String,
+    show_hf_token: bool,
+    hf_token_saved_encrypted: bool,
 
     tab: AdminTab,
     categories: Vec<Category>,
@@ -112,6 +120,10 @@ impl KastleAdminApp {
             github_token: std::env::var("GITHUB_TOKEN").unwrap_or_default(),
             show_token: false,
             token_saved_encrypted: false,
+            hf_repo: String::new(),
+            hf_token: std::env::var("HF_TOKEN").unwrap_or_default(),
+            show_hf_token: false,
+            hf_token_saved_encrypted: false,
             tab: AdminTab::QuickUpload,
             categories: Vec::new(),
             datasets: Vec::new(),
@@ -145,30 +157,66 @@ impl KastleAdminApp {
     }
 
     fn load_saved_credentials(&mut self) {
-        if let Some((owner, repo, token)) = secure_store::load_credentials() {
-            if !owner.is_empty() {
-                self.github_owner = owner;
+        if let Some(creds) = secure_store::load_credentials() {
+            if !creds.owner.is_empty() {
+                self.github_owner = creds.owner;
             }
-            if !repo.is_empty() {
-                self.github_repo = repo;
+            if !creds.repo.is_empty() {
+                self.github_repo = creds.repo;
             }
-            if !token.is_empty() {
-                self.github_token = token;
+            if !creds.github_token.is_empty() {
+                self.github_token = creds.github_token;
                 self.token_saved_encrypted = true;
+            }
+            if !creds.hf_repo.is_empty() {
+                self.hf_repo = creds.hf_repo;
+            }
+            if !creds.hf_token.is_empty() {
+                self.hf_token = creds.hf_token;
+                self.hf_token_saved_encrypted = true;
             }
         }
     }
 
     fn save_credentials(&mut self) {
-        match secure_store::save_credentials(&self.github_owner, &self.github_repo, &self.github_token) {
+        match secure_store::save_credentials(
+            &self.github_owner,
+            &self.github_repo,
+            &self.github_token,
+            &self.hf_repo,
+            &self.hf_token,
+        ) {
             Ok(()) => {
                 self.token_saved_encrypted = !self.github_token.trim().is_empty();
+                self.hf_token_saved_encrypted = !self.hf_token.trim().is_empty();
             }
             Err(e) => {
                 self.last_error_banner = format!("암호화 저장 오류: {}", e);
                 self.push_log(self.last_error_banner.clone());
             }
         }
+    }
+
+    fn validate_hf_connection(&self) -> Result<(), String> {
+        let mut missing = Vec::new();
+        if self.hf_repo.trim().is_empty() {
+            missing.push("Hugging Face 데이터셋 저장소 (예: 아이디/kastle-datasets)");
+        }
+        if self.hf_token.trim().is_empty() {
+            missing.push("Hugging Face Write 토큰");
+        }
+        if missing.is_empty() {
+            Ok(())
+        } else {
+            Err(format!(
+                "연결 설정에서 다음 Hugging Face 항목을 입력해 주세요: {}",
+                missing.join(", ")
+            ))
+        }
+    }
+
+    fn is_all_connected(&self) -> bool {
+        self.validate_github_connection().is_ok() && self.validate_hf_connection().is_ok()
     }
 
     fn validate_github_connection(&self) -> Result<(), String> {
@@ -398,7 +446,7 @@ impl KastleAdminApp {
         self.last_error_banner.clear();
         self.last_success_banner.clear();
 
-        if let Err(msg) = self.validate_github_connection() {
+        if let Err(msg) = self.validate_hf_connection() {
             self.last_error_banner = msg;
             self.tab = AdminTab::Settings;
             return;
@@ -454,11 +502,9 @@ impl KastleAdminApp {
             ds.release_tag = format!("{}-v{}", ds.id, ds.version);
         }
 
-        let owner = self.github_owner.trim().to_string();
-        let repo = self.github_repo.trim().to_string();
-        let token = self.github_token.trim().to_string();
+        let hf_repo = self.hf_repo.trim().to_string();
+        let hf_token = self.hf_token.trim().to_string();
         let tag = ds.release_tag.clone();
-        let title = format!("{} v{}", ds.display_title(), ds.version);
         let base_name = analyzer::normalize_slug(&ds.slug);
         let staging_dir = std::env::temp_dir()
             .join("kastle-dataset-admin")
@@ -468,10 +514,10 @@ impl KastleAdminApp {
         self.worker_rx = Some(rx);
         self.is_busy = true;
         self.progress_step = 1;
-        self.progress_text = "1/3 단계: 패키징(폴더 압축)·해시 계산 및 분할 준비 중...".to_string();
+        self.progress_text = "1/3 단계: 파일 준비(폴더 압축) 및 SHA-256 계산 중...".to_string();
 
         thread::spawn(move || {
-            let pkg = match analyzer::package_for_release(&local_path, &staging_dir, &base_name, |m| {
+            let pkg = match analyzer::prepare_single_upload(&local_path, &staging_dir, &base_name, |m| {
                 let _ = tx.send(WorkerEvent::Progress(1, m));
             }) {
                 Ok(p) => p,
@@ -489,101 +535,65 @@ impl KastleAdminApp {
                 }
             };
 
-            let body = format!(
-                "KASTLE Global Dataset Portal Release\n\n- Original File: `{}` ({})\n- Original SHA-256: `{}`\n- Split Archive: {}",
-                pkg.original_file_name, pkg.original_size_display, pkg.original_sha256, pkg.is_split
-            );
-
+            let remote_path = format!("{}/{}", tag, pkg.file_name);
             let _ = tx.send(WorkerEvent::Progress(
                 2,
-                format!("2/3 단계: GitHub Release 준비 중 ({})...", tag),
+                format!(
+                    "2/3 단계: Hugging Face 업로드 중 ({} / {})...",
+                    pkg.file_name, pkg.size_display
+                ),
             ));
-            let release = match github::ensure_release(&client, &owner, &repo, &token, &tag, &title, &body) {
-                Ok(r) => r,
+
+            let dl_url = match huggingface::upload_dataset_file(
+                &client,
+                &hf_repo,
+                &hf_token,
+                &pkg.upload_path,
+                &remote_path,
+                &pkg.sha256,
+                |m| {
+                    let _ = tx.send(WorkerEvent::Progress(2, m));
+                },
+            ) {
+                Ok(u) => u,
                 Err(e) => {
+                    if pkg.cleanup_temp_file {
+                        let _ = fs::remove_dir_all(&staging_dir);
+                    }
                     let _ = tx.send(WorkerEvent::Error(e));
                     return;
                 }
             };
 
-            let mut file_entries = Vec::new();
-            let mut restore_url = String::new();
-            let mut sums_url = String::new();
-
-            for (i, asset) in pkg.assets.iter().enumerate() {
-                if let Some(existing) = release.assets.iter().find(|a| a.name == asset.name) {
-                    let _ = tx.send(WorkerEvent::Progress(
-                        2,
-                        format!("2/3 단계: 동일 파일명 교체 중 ({})...", asset.name),
-                    ));
-                    if let Err(e) = github::delete_release_asset(&client, &owner, &repo, &token, existing.id) {
-                        let _ = tx.send(WorkerEvent::Error(e));
-                        return;
-                    }
-                }
-                let _ = tx.send(WorkerEvent::Progress(
-                    2,
-                    format!(
-                        "2/3 단계: GitHub 업로드 중 ({}/{}) — {} ({})",
-                        i + 1,
-                        pkg.assets.len(),
-                        asset.name,
-                        asset.size_display
-                    ),
-                ));
-                match github::upload_release_asset(&client, &release.upload_url, &token, &asset.path, &asset.name) {
-                    Ok(dl_url) => {
-                        if asset.is_part_or_primary {
-                            file_entries.push(FileEntry {
-                                name: asset.name.clone(),
-                                url: dl_url,
-                                size: asset.size_display.clone(),
-                                sha256: asset.sha256.clone(),
-                            });
-                        } else if Some(&asset.name) == pkg.restore_script_name.as_ref() {
-                            restore_url = dl_url;
-                        } else if Some(&asset.name) == pkg.checksum_file_name.as_ref() {
-                            sums_url = dl_url;
-                        }
-                    }
-                    Err(e) => {
-                        let _ = tx.send(WorkerEvent::Error(e));
-                        return;
-                    }
-                }
+            if pkg.cleanup_temp_file {
+                let _ = fs::remove_dir_all(&staging_dir);
             }
 
-            let split_archive = if pkg.is_split {
-                Some(SplitArchive {
-                    method: "binary-split".to_string(),
-                    original_file_name: pkg.original_file_name,
-                    original_size: pkg.original_size_display,
-                    required_disk_space: pkg.required_disk_space,
-                    original_sha256: pkg.original_sha256,
-                    restore_script_name: pkg.restore_script_name.unwrap_or_default(),
-                    restore_script_url: restore_url,
-                    checksum_file_name: pkg.checksum_file_name.unwrap_or_default(),
-                    checksum_file_url: sums_url,
-                })
-            } else {
-                None
-            };
-
-            let _ = fs::remove_dir_all(&staging_dir);
+            let file_entries = vec![FileEntry {
+                name: pkg.file_name,
+                url: dl_url.clone(),
+                size: pkg.size_display.clone(),
+                sha256: pkg.sha256,
+            }];
 
             if let Some(idx) = existing_idx {
                 let _ = tx.send(WorkerEvent::PublishUpdateDone {
                     dataset_index: idx,
+                    file_size: pkg.size_display,
+                    file_size_bytes: pkg.size_bytes,
+                    format: pkg.format,
                     files: file_entries,
-                    split_archive,
-                    release_url: release.html_url,
+                    release_url: dl_url,
                 });
             } else {
+                ds.file_size = pkg.size_display;
+                ds.file_size_bytes = pkg.size_bytes;
+                ds.format = pkg.format;
                 ds.files = file_entries;
-                ds.split_archive = split_archive;
+                ds.split_archive = None;
                 let _ = tx.send(WorkerEvent::PublishNewDone {
                     dataset: ds,
-                    release_url: release.html_url,
+                    release_url: dl_url,
                 });
             }
         });
@@ -685,7 +695,7 @@ impl KastleAdminApp {
             self.last_success_banner = "반영할 변경사항이 없습니다. 모두 최신 상태입니다.".to_string();
             return;
         }
-        if let Err(msg) = self.validate_github_connection() {
+        if let Err(msg) = self.validate_hf_connection() {
             self.last_error_banner = msg;
             self.tab = AdminTab::Settings;
             return;
@@ -811,23 +821,28 @@ impl KastleAdminApp {
                 }
                 WorkerEvent::PublishUpdateDone {
                     dataset_index,
+                    file_size,
+                    file_size_bytes,
+                    format,
                     files,
-                    split_archive,
                     release_url,
                 } => {
                     if let Some(ds) = self.datasets.get_mut(dataset_index) {
+                        ds.file_size = file_size;
+                        ds.file_size_bytes = file_size_bytes;
+                        ds.format = format;
                         ds.files = files;
-                        ds.split_archive = split_archive;
+                        ds.split_archive = None;
                     }
                     self.manage_path = None;
                     self.manage_summary = None;
-                    self.push_log(format!("Release 파일 업데이트 완료: {}", release_url));
+                    self.push_log(format!("Hugging Face 파일 업데이트 완료: {}", release_url));
                     match self.save_datasets_local() {
                         Ok(_) => {
                             self.dirty_datasets = true;
                             self.pending_changes += 1;
                             self.last_success_banner =
-                                "파일 교체 및 저장 완료! 상단 [포털에 반영하기] 버튼을 눌러 최종 반영하세요."
+                                "Hugging Face 업로드 및 저장 완료! 상단 [포털에 반영하기] 버튼을 눌러 웹에 반영하세요."
                                     .to_string();
                         }
                         Err(e) => self.last_error_banner = e,
@@ -940,15 +955,11 @@ impl eframe::App for KastleAdminApp {
 
                         ui.add_space(6.0);
 
-                        let connected = self.is_github_connected();
+                        let connected = self.is_all_connected();
                         let (txt, fg, bg) = if connected {
-                            (
-                                format!("● {}/{}", self.github_owner, self.github_repo),
-                                SUCCESS_GREEN,
-                                SUCCESS_BG,
-                            )
+                            ("● HF + GitHub 연결됨".to_string(), SUCCESS_GREEN, SUCCESS_BG)
                         } else {
-                            ("● GitHub 설정".to_string(), WARN_AMBER, WARN_BG)
+                            ("● 연결 설정 필요".to_string(), WARN_AMBER, WARN_BG)
                         };
                         let btn = egui::Button::new(RichText::new(txt).color(fg).strong().size(12.5))
                             .fill(bg)
@@ -1125,16 +1136,18 @@ impl KastleAdminApp {
                                     }
 
                                     ui.label(RichText::new("업로드 방식").color(TEXT_SECONDARY));
-                                    if summary.needs_split {
+                                    if summary.is_directory {
                                         ui.label(
-                                            RichText::new(format!("1.9GB {}조각 자동 분할", summary.estimated_parts))
-                                                .color(WARN_AMBER)
+                                            RichText::new("자동 ZIP 압축 → Hugging Face 단일 업로드")
+                                                .color(BRAND_BLUE)
                                                 .strong(),
                                         );
-                                    } else if summary.is_directory {
-                                        ui.label(RichText::new("자동 ZIP 압축 후 업로드").color(BRAND_BLUE).strong());
                                     } else {
-                                        ui.label(RichText::new("단일 파일 업로드").color(SUCCESS_GREEN).strong());
+                                        ui.label(
+                                            RichText::new("Hugging Face 단일 파일 업로드 (분할 없음)")
+                                                .color(SUCCESS_GREEN)
+                                                .strong(),
+                                        );
                                     }
                                     ui.end_row();
                                 });
@@ -1202,8 +1215,8 @@ impl KastleAdminApp {
                         ui.separator();
                         ui.add_space(8.0);
                         for (num, label) in [
-                            (1u8, "1. 파일 압축 · 분할 · SHA-256 계산"),
-                            (2u8, "2. GitHub Releases 업로드 및 목록 등록"),
+                            (1u8, "1. 파일 압축 · SHA-256 계산"),
+                            (2u8, "2. Hugging Face 단일 파일 업로드 및 등록"),
                             (3u8, "3. [포털에 반영하기] 클릭 시 웹 반영"),
                         ] {
                             let (prefix, color) = if self.progress_step > num {
@@ -1447,7 +1460,7 @@ impl KastleAdminApp {
                             }
                             if self.manage_path.is_some() {
                                 if ui
-                                    .add_enabled(!self.is_busy, primary_button("GitHub Releases 업로드 + 반영", 34.0))
+                                    .add_enabled(!self.is_busy, primary_button("Hugging Face에 업로드 + 등록", 34.0))
                                     .clicked()
                                 {
                                     self.start_upload_and_publish(false);
@@ -1459,10 +1472,8 @@ impl KastleAdminApp {
                             info_chip(
                                 ui,
                                 &format!(
-                                    "선택됨: {} ({}) {}",
-                                    s.display_name,
-                                    s.file_size_display,
-                                    if s.needs_split { "· 1.9GB 자동 분할" } else { "" }
+                                    "선택됨: {} ({}) · Hugging Face 단일 업로드",
+                                    s.display_name, s.file_size_display
                                 ),
                                 BRAND_BLUE,
                                 BRAND_BLUE_SOFT,
@@ -1791,24 +1802,26 @@ impl KastleAdminApp {
 
     fn render_settings(&mut self, ui: &mut egui::Ui) {
         egui::ScrollArea::vertical().show(ui, |ui| {
-            let max_w = ui.available_width().min(720.0);
+            let max_w = ui.available_width().min(760.0);
             ui.vertical_centered(|ui| {
                 ui.set_max_width(max_w);
                 ui.with_layout(egui::Layout::top_down(egui::Align::Min), |ui| {
-                    ui.label(RichText::new("GitHub 연결 설정").strong().size(22.0).color(TEXT_DARK));
+                    ui.label(RichText::new("연결 설정 (Hugging Face + GitHub)").strong().size(22.0).color(TEXT_DARK));
                     ui.label(
-                        RichText::new("저장소와 PAT 토큰을 입력하면 앱에서 바로 업로드와 포털 반영이 가능합니다.")
+                        RichText::new("데이터셋 파일은 Hugging Face에, 웹 포털 목록(JSON)은 GitHub에 저장됩니다. 토큰은 Windows DPAPI로 암호화 저장됩니다.")
                             .color(TEXT_SECONDARY),
                     );
                     ui.add_space(16.0);
 
-                    white_card(ui, "연결 정보", "GitHub 저장소 및 PAT 토큰 (Windows DPAPI 자동 암호화 저장)", |ui| {
-                        ui.label(RichText::new("GitHub Owner").size(12.5).color(TEXT_SECONDARY));
+                    // Card 1: Hugging Face Datasets Storage
+                    white_card(ui, "Hugging Face", "데이터셋 파일 저장소 (단일 파일 최대 50 GB · 분할 불필요)", |ui| {
+                        ui.label(RichText::new("Hugging Face Dataset 저장소 (형식: 아이디/저장소명)").size(12.5).color(TEXT_SECONDARY));
                         if ui
                             .add(
-                                egui::TextEdit::singleline(&mut self.github_owner)
+                                egui::TextEdit::singleline(&mut self.hf_repo)
+                                    .hint_text("예: t6300k/kastle-datasets")
                                     .margin(Vec2::new(10.0, 8.0))
-                                    .desired_width(320.0),
+                                    .desired_width(360.0),
                             )
                             .changed()
                         {
@@ -1816,17 +1829,88 @@ impl KastleAdminApp {
                         }
                         ui.add_space(8.0);
 
-                        ui.label(RichText::new("Repository 이름").size(12.5).color(TEXT_SECONDARY));
-                        if ui
-                            .add(
-                                egui::TextEdit::singleline(&mut self.github_repo)
-                                    .margin(Vec2::new(10.0, 8.0))
-                                    .desired_width(320.0),
-                            )
-                            .changed()
-                        {
-                            self.save_credentials();
+                        ui.label(RichText::new("Hugging Face Write 토큰").size(12.5).color(TEXT_SECONDARY));
+                        ui.horizontal(|ui| {
+                            if ui
+                                .add(
+                                    egui::TextEdit::singleline(&mut self.hf_token)
+                                        .password(!self.show_hf_token)
+                                        .hint_text("hf_...")
+                                        .margin(Vec2::new(10.0, 8.0))
+                                        .desired_width(420.0),
+                                )
+                                .changed()
+                            {
+                                self.save_credentials();
+                            }
+                            let eye = if self.show_hf_token { "숨기기" } else { "보기" };
+                            if ui.add(secondary_button(eye, 34.0)).clicked() {
+                                self.show_hf_token = !self.show_hf_token;
+                            }
+                        });
+                        if self.hf_token_saved_encrypted && !self.hf_token.trim().is_empty() {
+                            ui.add_space(4.0);
+                            info_chip(
+                                ui,
+                                &format!("Windows DPAPI 암호화 저장됨 ({}자)", self.hf_token.trim().len()),
+                                SUCCESS_GREEN,
+                                SUCCESS_BG,
+                            );
                         }
+                        ui.add_space(8.0);
+                        ui.label(
+                            RichText::new("발급 경로: huggingface.co → Settings → Access Tokens → Create new token (Type: Write)")
+                                .color(TEXT_SECONDARY)
+                                .size(12.0),
+                        );
+                        ui.add_space(8.0);
+                        if ui.add(outline_blue_button("Hugging Face 연결 테스트", 36.0)).clicked() {
+                            self.save_credentials();
+                            match self.validate_hf_connection() {
+                                Err(msg) => self.last_error_banner = msg,
+                                Ok(()) => match huggingface::verify_connection(&self.hf_repo, &self.hf_token) {
+                                    Ok(ok_msg) => {
+                                        self.last_error_banner.clear();
+                                        self.last_success_banner = ok_msg;
+                                    }
+                                    Err(err_msg) => {
+                                        self.last_success_banner.clear();
+                                        self.last_error_banner = err_msg;
+                                    }
+                                },
+                            }
+                        }
+                    });
+
+                    ui.add_space(14.0);
+
+                    // Card 2: GitHub Pages Catalog Repo
+                    white_card(ui, "GitHub", "웹 포털 카탈로그(JSON) 반영용 저장소", |ui| {
+                        ui.columns(2, |cols| {
+                            cols[0].label(RichText::new("GitHub Owner").size(12.5).color(TEXT_SECONDARY));
+                            if cols[0]
+                                .add(
+                                    egui::TextEdit::singleline(&mut self.github_owner)
+                                        .margin(Vec2::new(10.0, 8.0))
+                                        .desired_width(f32::INFINITY),
+                                )
+                                .changed()
+                            {
+                                self.save_credentials();
+                            }
+
+                            cols[1].label(RichText::new("Repository 이름").size(12.5).color(TEXT_SECONDARY));
+                            if cols[1]
+                                .add(
+                                    egui::TextEdit::singleline(&mut self.github_repo)
+                                        .margin(Vec2::new(10.0, 8.0))
+                                        .desired_width(f32::INFINITY),
+                                )
+                                .changed()
+                            {
+                                self.save_credentials();
+                            }
+                        });
                         ui.add_space(8.0);
 
                         ui.label(RichText::new("GitHub PAT (개인 액세스 토큰)").size(12.5).color(TEXT_SECONDARY));
@@ -1852,74 +1936,50 @@ impl KastleAdminApp {
                             ui.add_space(4.0);
                             info_chip(
                                 ui,
-                                &format!(
-                                    "Windows DPAPI 암호화 저장됨 ({}자)",
-                                    self.github_token.trim().len()
-                                ),
+                                &format!("Windows DPAPI 암호화 저장됨 ({}자)", self.github_token.trim().len()),
                                 SUCCESS_GREEN,
                                 SUCCESS_BG,
                             );
                         }
-                        ui.add_space(8.0);
-                        ui.horizontal(|ui| {
-                            info_chip(ui, "단독 실행 모드 지원 (프로젝트 폴더·Git 불필요)", BRAND_BLUE, BRAND_BLUE_SOFT);
-                            if ui.add(secondary_button("GitHub 최신 목록 새로고침", 30.0)).clicked() {
+                        ui.add_space(10.0);
+                        ui.horizontal_wrapped(|ui| {
+                            if ui.add(outline_blue_button("GitHub 연결 테스트", 36.0)).clicked() {
+                                self.save_credentials();
+                                match self.validate_github_connection() {
+                                    Err(msg) => self.last_error_banner = msg,
+                                    Ok(()) => match github::verify_connection(
+                                        self.github_owner.trim(),
+                                        self.github_repo.trim(),
+                                        self.github_token.trim(),
+                                    ) {
+                                        Ok(ok_msg) => {
+                                            self.last_error_banner.clear();
+                                            self.last_success_banner = ok_msg;
+                                        }
+                                        Err(err_msg) => {
+                                            self.last_success_banner.clear();
+                                            self.last_error_banner = err_msg;
+                                        }
+                                    },
+                                }
+                            }
+                            if ui.add(secondary_button("GitHub 최신 목록 새로고침", 36.0)).clicked() {
                                 self.load_initial_data();
                                 self.last_success_banner = "GitHub에서 최신 목록을 다시 불러왔습니다.".to_string();
                             }
                         });
-
-                        ui.add_space(12.0);
-                        ui.label(
-                            RichText::new("발급 경로: GitHub → Settings → Developer settings → Fine-grained tokens → 저장소 선택 → Contents (Read and write)")
-                                .color(TEXT_SECONDARY)
-                                .size(12.0),
-                        );
-                        ui.add_space(14.0);
-                        ui.horizontal_wrapped(|ui| {
-                            if ui
-                                .add(primary_button("설정 저장 → 새 데이터셋 올리기로 이동", 40.0).min_size(Vec2::new(280.0, 40.0)))
-                                .clicked()
-                            {
-                                self.github_owner = self.github_owner.trim().to_string();
-                                self.github_repo = self.github_repo.trim().to_string();
-                                self.github_token = self.github_token.trim().to_string();
-                                self.save_credentials();
-                                if let Err(msg) = self.validate_github_connection() {
-                                    self.last_error_banner = msg;
-                                } else {
-                                    self.last_error_banner.clear();
-                                    self.last_success_banner = format!(
-                                        "GitHub 연결 설정이 암호화 저장되었습니다 ({}/{}).",
-                                        self.github_owner, self.github_repo
-                                    );
-                                    self.tab = AdminTab::QuickUpload;
-                                }
-                            }
-                            if ui.add(outline_blue_button("연결 테스트", 40.0)).clicked() {
-                                self.save_credentials();
-                                match self.validate_github_connection() {
-                                    Err(msg) => self.last_error_banner = msg,
-                                    Ok(()) => {
-                                        match github::verify_connection(
-                                            self.github_owner.trim(),
-                                            self.github_repo.trim(),
-                                            self.github_token.trim(),
-                                        ) {
-                                            Ok(ok_msg) => {
-                                                self.last_error_banner.clear();
-                                                self.last_success_banner = ok_msg;
-                                            }
-                                            Err(err_msg) => {
-                                                self.last_success_banner.clear();
-                                                self.last_error_banner = err_msg;
-                                            }
-                                        }
-                                    }
-                                }
-                            }
-                        });
                     });
+
+                    ui.add_space(14.0);
+                    if ui
+                        .add(primary_button("설정 완료 → 새 데이터셋 올리기로 이동", 42.0).min_size(Vec2::new(280.0, 42.0)))
+                        .clicked()
+                    {
+                        self.save_credentials();
+                        self.last_error_banner.clear();
+                        self.tab = AdminTab::QuickUpload;
+                    }
+                    ui.add_space(16.0);
                 });
             });
         });
