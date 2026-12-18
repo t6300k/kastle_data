@@ -1,15 +1,20 @@
 use sha2::{Digest, Sha256};
+use std::collections::BTreeSet;
 use std::fs::{self, File};
 use std::io::{BufRead, BufReader, Read, Write};
 use std::path::{Path, PathBuf};
+use zip::write::SimpleFileOptions;
+use zip::{CompressionMethod, ZipWriter};
 
 /// 1.9 GB (safely below GitHub Releases' 2 GiB single-file limit)
 pub const MAX_CHUNK_BYTES: u64 = 1_900_000_000;
 
 #[derive(Debug, Clone)]
 pub struct FileMetadataSummary {
-    pub file_name: String,
+    pub display_name: String,
     pub normalized_base: String,
+    pub is_directory: bool,
+    pub item_count: usize,
     pub file_size_bytes: u64,
     pub file_size_display: String,
     pub format: Vec<String>,
@@ -76,9 +81,99 @@ pub fn normalize_slug(raw: &str) -> String {
     }
 }
 
-pub fn analyze_local_file(path: &Path) -> Result<FileMetadataSummary, String> {
-    let meta = fs::metadata(path).map_err(|e| format!("파일 정보를 읽을 수 없습니다: {}", e))?;
-    let size_bytes = meta.len();
+fn is_image_ext(ext_upper: &str) -> bool {
+    matches!(
+        ext_upper,
+        "JPG" | "JPEG" | "PNG" | "BMP" | "WEBP" | "TIF" | "TIFF"
+    )
+}
+
+fn collect_files_recursive(dir: &Path, out: &mut Vec<PathBuf>) -> Result<(), String> {
+    let entries = fs::read_dir(dir).map_err(|e| format!("폴더 읽기 실패 ({}): {}", dir.display(), e))?;
+    for entry in entries {
+        let entry = entry.map_err(|e| format!("항목 읽기 실패: {}", e))?;
+        let path = entry.path();
+        if path.is_dir() {
+            collect_files_recursive(&path, out)?;
+        } else if path.is_file() {
+            out.push(path);
+        }
+    }
+    Ok(())
+}
+
+pub fn analyze_local_path(path: &Path) -> Result<FileMetadataSummary, String> {
+    let meta = fs::metadata(path).map_err(|e| format!("경로 정보를 읽을 수 없습니다: {}", e))?;
+    if meta.is_dir() {
+        return analyze_directory(path);
+    }
+    analyze_single_file(path, meta.len())
+}
+
+fn analyze_directory(dir: &Path) -> Result<FileMetadataSummary, String> {
+    let mut files = Vec::new();
+    collect_files_recursive(dir, &mut files)?;
+    if files.is_empty() {
+        return Err("선택한 폴더 안에 파일이 없습니다.".to_string());
+    }
+
+    let folder_name = dir
+        .file_name()
+        .and_then(|s| s.to_str())
+        .unwrap_or("dataset-folder")
+        .to_string();
+
+    let mut total_bytes: u64 = 0;
+    let mut total_rows: u64 = 0;
+    let mut has_csv = false;
+    let mut total_images: u64 = 0;
+    let mut formats = BTreeSet::new();
+    formats.insert("ZIP".to_string());
+
+    for file_path in &files {
+        if let Ok(m) = fs::metadata(file_path) {
+            total_bytes = total_bytes.saturating_add(m.len());
+        }
+        let ext = file_path
+            .extension()
+            .and_then(|s| s.to_str())
+            .unwrap_or("")
+            .to_ascii_uppercase();
+        if ext == "CSV" {
+            has_csv = true;
+            formats.insert("CSV".to_string());
+            if let Ok(f) = File::open(file_path) {
+                let lines = BufReader::new(f).lines().count() as u64;
+                total_rows = total_rows.saturating_add(lines.saturating_sub(1));
+            }
+        } else if is_image_ext(&ext) {
+            total_images += 1;
+        }
+    }
+
+    let needs_split = total_bytes > MAX_CHUNK_BYTES;
+    let estimated_parts = if needs_split {
+        ((total_bytes + MAX_CHUNK_BYTES - 1) / MAX_CHUNK_BYTES) as usize
+    } else {
+        1
+    };
+
+    Ok(FileMetadataSummary {
+        display_name: format!("{}/ ({}개 파일)", folder_name, files.len()),
+        normalized_base: normalize_slug(&folder_name),
+        is_directory: true,
+        item_count: files.len(),
+        file_size_bytes: total_bytes,
+        file_size_display: format_bytes(total_bytes),
+        format: formats.into_iter().collect(),
+        row_count: if has_csv { Some(total_rows) } else { None },
+        image_count: if total_images > 0 { Some(total_images) } else { None },
+        needs_split,
+        estimated_parts,
+    })
+}
+
+fn analyze_single_file(path: &Path, size_bytes: u64) -> Result<FileMetadataSummary, String> {
     let file_name = path
         .file_name()
         .and_then(|s| s.to_str())
@@ -109,14 +204,14 @@ pub fn analyze_local_file(path: &Path) -> Result<FileMetadataSummary, String> {
                 let mut imgs: u64 = 0;
                 for i in 0..archive.len() {
                     if let Ok(entry) = archive.by_index_raw(i) {
-                        let name = entry.name().to_ascii_lowercase();
-                        if name.ends_with(".jpg")
-                            || name.ends_with(".jpeg")
-                            || name.ends_with(".png")
-                            || name.ends_with(".bmp")
-                            || name.ends_with(".webp")
-                            || name.ends_with(".tif")
-                            || name.ends_with(".tiff")
+                        let name = entry.name().to_ascii_uppercase();
+                        if name.ends_with(".JPG")
+                            || name.ends_with(".JPEG")
+                            || name.ends_with(".PNG")
+                            || name.ends_with(".BMP")
+                            || name.ends_with(".WEBP")
+                            || name.ends_with(".TIF")
+                            || name.ends_with(".TIFF")
                         {
                             imgs += 1;
                         }
@@ -143,8 +238,10 @@ pub fn analyze_local_file(path: &Path) -> Result<FileMetadataSummary, String> {
     };
 
     Ok(FileMetadataSummary {
-        file_name,
+        display_name: file_name,
         normalized_base: normalize_slug(stem),
+        is_directory: false,
+        item_count: 1,
         file_size_bytes: size_bytes,
         file_size_display: format_bytes(size_bytes),
         format,
@@ -153,6 +250,64 @@ pub fn analyze_local_file(path: &Path) -> Result<FileMetadataSummary, String> {
         needs_split,
         estimated_parts,
     })
+}
+
+fn create_zip_from_directory<F>(dir: &Path, zip_path: &Path, log: &mut F) -> Result<(), String>
+where
+    F: FnMut(String),
+{
+    let mut files = Vec::new();
+    collect_files_recursive(dir, &mut files)?;
+    files.sort();
+
+    let out_file = File::create(zip_path).map_err(|e| format!("ZIP 파일 생성 실패: {}", e))?;
+    let mut zip = ZipWriter::new(out_file);
+    let mut buf = vec![0u8; 4 * 1024 * 1024];
+
+    for (idx, file_path) in files.iter().enumerate() {
+        let rel = file_path
+            .strip_prefix(dir)
+            .unwrap_or(file_path)
+            .to_string_lossy()
+            .replace('\\', "/");
+
+        let ext = file_path
+            .extension()
+            .and_then(|s| s.to_str())
+            .unwrap_or("")
+            .to_ascii_uppercase();
+        // Already compressed formats use Stored for speed; text/CSV use Deflated
+        let method = if is_image_ext(&ext) || ext == "ZIP" || ext == "GZ" || ext == "7Z" {
+            CompressionMethod::Stored
+        } else {
+            CompressionMethod::Deflated
+        };
+        let options = SimpleFileOptions::default().compression_method(method);
+
+        if idx % 200 == 0 || idx + 1 == files.len() {
+            log(format!(
+                "폴더 압축 중 ({}/{}): {}",
+                idx + 1,
+                files.len(),
+                rel
+            ));
+        }
+
+        zip.start_file(rel, options)
+            .map_err(|e| format!("ZIP 엔트리 시작 실패: {}", e))?;
+        let mut f = File::open(file_path).map_err(|e| format!("원본 파일 열기 실패: {}", e))?;
+        loop {
+            let n = f.read(&mut buf).map_err(|e| format!("읽기 실패: {}", e))?;
+            if n == 0 {
+                break;
+            }
+            zip.write_all(&buf[..n])
+                .map_err(|e| format!("ZIP 쓰기 실패: {}", e))?;
+        }
+    }
+
+    zip.finish().map_err(|e| format!("ZIP 마무리 실패: {}", e))?;
+    Ok(())
 }
 
 pub fn compute_sha256(path: &Path) -> Result<String, String> {
@@ -181,27 +336,46 @@ pub fn package_for_release<F>(
 where
     F: FnMut(String),
 {
-    let meta = fs::metadata(input_path).map_err(|e| format!("원본 파일 확인 실패: {}", e))?;
+    fs::create_dir_all(staging_dir).map_err(|e| format!("임시 폴더 생성 실패: {}", e))?;
+
+    // If input is a directory, package it into <base_name>.zip first
+    let effective_input: PathBuf = if input_path.is_dir() {
+        let zip_name = format!("{}.zip", base_name);
+        let temp_zip = staging_dir.join(format!("_bundle_{}", zip_name));
+        log(format!("폴더를 {} 아카이브로 묶는 중...", zip_name));
+        create_zip_from_directory(input_path, &temp_zip, &mut log)?;
+        temp_zip
+    } else {
+        input_path.to_path_buf()
+    };
+
+    let meta = fs::metadata(&effective_input).map_err(|e| format!("원본 파일 확인 실패: {}", e))?;
     let total_bytes = meta.len();
-    let ext = input_path
-        .extension()
-        .and_then(|s| s.to_str())
-        .unwrap_or("bin")
-        .to_ascii_lowercase();
+    let ext = if input_path.is_dir() {
+        "zip".to_string()
+    } else {
+        input_path
+            .extension()
+            .and_then(|s| s.to_str())
+            .unwrap_or("bin")
+            .to_ascii_lowercase()
+    };
     let normalized_file_name = format!("{}.{}", base_name, ext);
     let total_display = format_bytes(total_bytes);
-
-    fs::create_dir_all(staging_dir).map_err(|e| format!("임시 폴더 생성 실패: {}", e))?;
 
     log(format!(
         "원본 SHA-256 계산 중: {} ({})",
         normalized_file_name, total_display
     ));
-    let orig_sha = compute_sha256(input_path)?;
+    let orig_sha = compute_sha256(&effective_input)?;
 
     if total_bytes <= MAX_CHUNK_BYTES {
         let dest = staging_dir.join(&normalized_file_name);
-        fs::copy(input_path, &dest).map_err(|e| format!("스테이징 복사 실패: {}", e))?;
+        if input_path.is_dir() {
+            fs::rename(&effective_input, &dest).map_err(|e| format!("아카이브 이동 실패: {}", e))?;
+        } else {
+            fs::copy(&effective_input, &dest).map_err(|e| format!("스테이징 복사 실패: {}", e))?;
+        }
         return Ok(PackagingResult {
             original_file_name: normalized_file_name.clone(),
             original_size_display: total_display.clone(),
@@ -221,10 +395,10 @@ where
     }
 
     log(format!(
-        "2 GiB 초과 파일 감지 ({}) → 1.9 GB 단위로 분할 시작...",
+        "2 GiB 초과 ({}) → 1.9 GB 단위로 자동 분할 시작...",
         total_display
     ));
-    let mut reader = File::open(input_path).map_err(|e| format!("원본 열기 실패: {}", e))?;
+    let mut reader = File::open(&effective_input).map_err(|e| format!("원본 열기 실패: {}", e))?;
     let mut buf = vec![0u8; 4 * 1024 * 1024];
     let mut part_idx: usize = 1;
     let mut assets: Vec<PreparedAsset> = Vec::new();
@@ -282,7 +456,10 @@ where
         part_idx += 1;
     }
 
-    // Generate RESTORE-WINDOWS.bat
+    if input_path.is_dir() {
+        let _ = fs::remove_file(&effective_input);
+    }
+
     let join_expr = part_names.join("+");
     let bat_name = "RESTORE-WINDOWS.bat".to_string();
     let bat_path = staging_dir.join(&bat_name);
@@ -303,7 +480,6 @@ where
         is_part_or_primary: false,
     });
 
-    // Generate SHA256SUMS.txt
     let sums_name = "SHA256SUMS.txt".to_string();
     let sums_path = staging_dir.join(&sums_name);
     let sums_content = sha_lines.join("\n") + "\n";
@@ -317,7 +493,6 @@ where
         is_part_or_primary: false,
     });
 
-    // Generate README.txt
     let readme_name = "README.txt".to_string();
     let readme_path = staging_dir.join(&readme_name);
     let readme_content = format!(
