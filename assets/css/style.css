@@ -1,18 +1,26 @@
 /* KASTLE Global Dataset Portal - Training Program Sidebar & Row-Card UI */
 
 :root {
-  --color-primary: #2563EB;
-  --color-primary-hover: #1D4ED8;
-  --color-primary-soft: #EFF6FF;
-  --color-primary-border: #BFDBFE;
-  --color-secondary: #334155;
+  /* KASTLE Logo 4-Tone Blue Palette */
+  --color-primary: #2B68DF;
+  --color-primary-hover: #123E96;
+  --color-navy: #0F295C;
+  --color-navy-soft: #123E96;
+  --color-cyan: #38BDF8;
+  --color-cyan-ring: rgba(56, 189, 248, 0.24);
+  --color-primary-soft: #EBF5FD;
+  --color-ice-hover: #F5FAFF;
+  --color-primary-border: #C5E0FA;
+
+  /* Cool-Tone Slate Neutrals */
+  --color-secondary: #1E293B;
   --color-bg: #FFFFFF;
   --color-surface: #F8FAFC;
   --color-tag-neutral-bg: #F1F5F9;
   --color-tag-neutral-text: #475569;
   --color-border: #E2E8F0;
   --color-border-strong: #CBD5E1;
-  --color-text: #172033;
+  --color-text: #0F172A;
   --color-text-body: #475569;
   --color-text-secondary: #64748B;
   --color-accent: #10B981;
@@ -32,8 +40,8 @@
   --radius-sm: 6px;
   --radius-md: 10px;
   --radius-lg: 12px;
-  --shadow-sm: 0 1px 2px rgba(23, 32, 51, 0.03);
-  --shadow-md: 0 4px 12px rgba(23, 32, 51, 0.05);
+  --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.03);
+  --shadow-md: 0 4px 12px rgba(15, 41, 92, 0.06);
 }
 
 *,
@@ -72,7 +80,7 @@ a:hover {
 }
 
 :focus-visible {
-  outline: 2px solid var(--color-primary);
+  outline: 2px solid var(--color-cyan);
   outline-offset: 2px;
   border-radius: 4px;
 }
@@ -142,25 +150,19 @@ a:hover {
   text-decoration: none;
 }
 
-.brand-mark {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
+.brand-logo {
+  display: block;
   width: 30px;
-  height: 30px;
-  border-radius: 7px;
-  background-color: var(--color-primary);
-  color: #FFFFFF;
-  font-weight: 800;
-  font-size: 1rem;
-  letter-spacing: -0.02em;
+  height: 32px;
+  object-fit: contain;
+  flex-shrink: 0;
 }
 
 .brand-wordmark {
-  font-size: 1.2rem;
+  font-size: 1.25rem;
   font-weight: 800;
   letter-spacing: 0.05em;
-  color: var(--color-text);
+  color: var(--color-navy);
 }
 
 .brand-divider {
@@ -172,7 +174,7 @@ a:hover {
 .brand-sub {
   font-size: 0.9375rem;
   font-weight: 600;
-  color: var(--color-secondary);
+  color: var(--color-text-body);
 }
 
 .header-actions {
@@ -263,6 +265,7 @@ a:hover {
   background-color: var(--color-primary-soft);
   color: var(--color-primary);
   border-color: var(--color-primary-border);
+  box-shadow: inset 3px 0 0 var(--color-cyan);
 }
 
 .sidebar-btn-left {
@@ -319,6 +322,7 @@ a:hover {
   background-color: var(--color-primary-soft);
   border-color: var(--color-primary-border);
   color: var(--color-primary);
+  box-shadow: inset 3px 0 0 var(--color-cyan);
 }
 
 .sidebar-cat-icon {
@@ -423,7 +427,7 @@ a:hover {
   font-weight: 800;
   line-height: 1.3;
   letter-spacing: -0.02em;
-  color: var(--color-text);
+  color: var(--color-navy);
   word-break: keep-all;
   overflow-wrap: break-word;
 }
@@ -476,7 +480,9 @@ a:hover {
 }
 
 .search-input:focus {
-  border-color: var(--color-primary);
+  outline: none;
+  border-color: var(--color-cyan);
+  box-shadow: 0 0 0 3px var(--color-cyan-ring);
 }
 
 .filter-select {
@@ -493,6 +499,12 @@ a:hover {
   border: 1px solid var(--color-border-strong);
   border-radius: var(--radius-md);
   cursor: pointer;
+}
+
+.filter-select:focus {
+  outline: none;
+  border-color: var(--color-cyan);
+  box-shadow: 0 0 0 3px var(--color-cyan-ring);
 }
 
 .results-header {
@@ -528,12 +540,13 @@ a:hover {
   border: 1px solid var(--color-border);
   border-radius: var(--radius-lg);
   box-shadow: var(--shadow-sm);
-  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  transition: background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
 }
 
 .dataset-row:hover {
-  border-color: var(--color-border-strong);
-  box-shadow: var(--shadow-md);
+  background-color: var(--color-ice-hover);
+  border-color: var(--color-primary-border);
+  box-shadow: inset 3px 0 0 var(--color-cyan), var(--shadow-md);
 }
 
 .dataset-thumb {
@@ -624,7 +637,7 @@ a:hover {
 
 .badge-primary {
   background-color: var(--color-primary-soft);
-  color: var(--color-primary);
+  color: var(--color-navy-soft);
   border-color: var(--color-primary-border);
 }
 
