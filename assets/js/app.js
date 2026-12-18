@@ -297,9 +297,9 @@
     const programs = window.KastleDataset.getDatasetPrograms(dataset).filter(function (pid) {
       return validProgramIds.indexOf(pid) !== -1;
     });
-    const badges = programs.map(function (progId, idx) {
+    const badges = programs.map(function (progId) {
       return el("span", {
-        className: idx === 0 ? "badge badge-primary" : "badge",
+        className: "badge badge-primary",
         text: getCategoryName(progId)
       });
     });
@@ -625,6 +625,12 @@
       const releaseFormats = getReleaseFormats(dataset);
       const isArchive = isArchiveFormat(releaseFormats);
 
+      const headerBadges = datasetPrograms.map(function (progId) {
+        return el("span", { className: "badge badge-primary", text: getCategoryName(progId) });
+      });
+      headerBadges.push(el("span", { className: "badge", text: formatOrFallback(releaseFormats) }));
+      headerBadges.push(el("span", { className: "badge", text: "v" + formatOrFallback(dataset.version) }));
+
       const headerCard = el("div", { className: "card detail-header-card" }, [
         el("nav", { className: "breadcrumb", "aria-label": "Breadcrumb" }, [
           el("a", { href: "./", text: "← " + t("sidebar.allDatasets") }),
@@ -638,13 +644,9 @@
           el("span", { className: "breadcrumb-sep", text: "/" }),
           el("span", { text: title })
         ]),
-        el("div", { className: "dataset-badges", style: "margin-bottom: 10px;" }, [
-          primaryProgram ? el("span", { className: "badge badge-primary", text: getCategoryName(primaryProgram) }) : null,
-          el("span", { className: "badge", text: formatOrFallback(releaseFormats) }),
-          el("span", { className: "badge", text: "v" + formatOrFallback(dataset.version) })
-        ]),
+        el("div", { className: "dataset-badges detail-header-badges" }, headerBadges),
         el("h1", { className: "portal-heading", text: title }),
-        el("p", { className: "portal-lead", style: "margin-bottom: 0;", text: description })
+        el("p", { className: "portal-lead", text: description })
       ]);
 
       const firstSha =
@@ -683,16 +685,19 @@
       rows.push([t("detail.fields.version"), formatOrFallback(dataset.version)]);
       rows.push([t("detail.fields.updatedAt"), formatOrFallback(dataset.updatedAt)]);
       if (firstSha) {
-        rows.push([t("detail.fields.checksum"), firstSha]);
+        rows.push([t("detail.fields.checksum"), firstSha, true]);
       }
 
       const infoCard = el("div", { className: "card" }, [
         el("h2", { className: "detail-section-title", text: t("detail.infoTitle") }),
         el("table", { className: "meta-table" }, [
           el("tbody", null, rows.map(function (row) {
+            const isSha = Boolean(row[2]);
             return el("tr", null, [
               el("th", { scope: "row", text: row[0] }),
-              el("td", { text: row[1] })
+              isSha
+                ? el("td", null, [el("code", { className: "meta-sha-box", text: row[1] })])
+                : el("td", { text: row[1] })
             ]);
           }))
         ])

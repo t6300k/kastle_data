@@ -1,15 +1,15 @@
 /* KASTLE Global Dataset Portal - Responsive Rules */
 
-@media (max-width: 1100px) {
+@media (max-width: 1180px) {
   .portal-layout {
-    grid-template-columns: 236px minmax(0, 1fr);
+    grid-template-columns: 264px minmax(0, 1fr);
     gap: 24px;
   }
 
   .dataset-row {
-    grid-template-columns: 56px minmax(0, 1fr) 154px 136px;
+    grid-template-columns: 56px minmax(0, 1fr) 188px 138px;
     gap: 16px;
-    padding: 16px;
+    padding: 16px 18px;
   }
 
   .dataset-thumb {
@@ -22,7 +22,7 @@
   }
 }
 
-@media (max-width: 900px) {
+@media (max-width: 960px) {
   .portal-layout {
     grid-template-columns: 1fr;
     gap: 16px;
@@ -60,7 +60,9 @@
     padding-top: 12px;
     border-left: none;
     border-top: 1px solid var(--color-border);
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-columns: auto minmax(0, 1fr) auto minmax(0, 1fr);
+    row-gap: 8px;
+    column-gap: 12px;
   }
 
   .dataset-row-actions {
@@ -72,12 +74,21 @@
 
   .dataset-row-actions .btn {
     flex: 1 1 auto;
+    width: auto;
   }
 }
 
 @media (max-width: 600px) {
   .container {
     padding: 0 16px;
+  }
+
+  .main-content {
+    padding: 20px 0 48px;
+  }
+
+  .card {
+    padding: 18px;
   }
 
   .brand-divider,
@@ -94,7 +105,8 @@
   }
 
   .dataset-meta-grid {
-    grid-template-columns: 64px minmax(0, 1fr);
+    grid-template-columns: minmax(68px, auto) minmax(0, 1fr);
+    column-gap: 10px;
   }
 
   .meta-table,
@@ -106,12 +118,33 @@
     width: 100%;
   }
 
-  .meta-table th {
-    padding-bottom: 4px;
+  .meta-table tr {
+    border-bottom: 1px solid var(--color-border);
+    padding: 10px 0;
+  }
+
+  .meta-table tr:last-child {
     border-bottom: none;
   }
 
+  .meta-table th {
+    padding: 0 0 4px;
+    border-bottom: none;
+    background-color: transparent;
+    font-size: 0.8125rem;
+  }
+
   .meta-table td {
-    padding-top: 4px;
+    padding: 0;
+    border-bottom: none;
+  }
+
+  .sha-row {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .sha-row .btn {
+    width: 100%;
   }
 }

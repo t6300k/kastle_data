@@ -118,12 +118,11 @@
     if (validUrl) {
       children.push(
         el("a", {
-          className: "btn btn-primary btn-sm",
+          className: "btn btn-primary btn-download-full",
           href: rawUrl,
           target: "_blank",
           rel: "noopener noreferrer",
-          download: fileName,
-          style: "width: 100%;"
+          download: fileName
         }, [
           createDownloadIcon(),
           el("span", { text: t("download.button") })
@@ -137,9 +136,8 @@
       children.push(
         el("button", {
           type: "button",
-          className: "btn btn-disabled btn-sm",
+          className: "btn btn-disabled btn-download-full",
           disabled: true,
-          style: "width: 100%;",
           text: t("detail.downloadNotAvailable")
         })
       );
@@ -185,8 +183,8 @@
 
     if (dataset.releaseTag) {
       panelChildren.push(
-        el("div", { style: "margin-bottom: 12px; font-size: 0.84rem; color: var(--color-text-secondary);" }, [
-          el("strong", { text: t("download.releaseTagLabel") + ": " }),
+        el("div", { className: "release-tag-row" }, [
+          el("strong", { text: t("download.releaseTagLabel") + ":" }),
           el("code", { text: dataset.releaseTag })
         ])
       );
@@ -208,7 +206,7 @@
 
       panelChildren.push(
         el("div", {
-          style: "font-size: 0.85rem; font-weight: 700; color: var(--color-secondary); margin-top: 4px;",
+          className: "release-list-heading",
           text: t("download.fileListTitle") + " (" + files.length + ")"
         })
       );
