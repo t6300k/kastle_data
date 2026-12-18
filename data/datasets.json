@@ -1,5 +1,70 @@
 [
   {
+    "id": "dataset-3c8cc9e4",
+    "slug": "dataset-3c8cc9e4",
+    "category": "program-4",
+    "programs": [
+      "program-4"
+    ],
+    "tags": [],
+    "status": "published",
+    "featured": false,
+    "version": "1.0.0",
+    "translations": {
+      "en": {
+        "title": "dataset 3c8cc9e4",
+        "description": "금속 조성을 통해서 금속의 항복강도를 예측하는 모델 생성 실습(ML)",
+        "learningObjective": "",
+        "target": ""
+      },
+      "ja": {
+        "title": "",
+        "description": "",
+        "learningObjective": "",
+        "target": ""
+      },
+      "ko": {
+        "title": "금속 조성을 통해서 금속의 항복강도를 예측하는 모델 생성 실습(ML)",
+        "description": "금속 조성을 통해서 금속의 항복강도를 예측하는 모델 생성 실습(ML)",
+        "learningObjective": "",
+        "target": ""
+      },
+      "zh-cn": {
+        "title": "",
+        "description": "",
+        "learningObjective": "",
+        "target": ""
+      },
+      "zh-tw": {
+        "title": "",
+        "description": "",
+        "learningObjective": "",
+        "target": ""
+      }
+    },
+    "problemType": "classification",
+    "format": [
+      "ZIP"
+    ],
+    "fileSize": "16.7 KB",
+    "fileSizeBytes": 16700,
+    "rowCount": null,
+    "imageCount": null,
+    "models": [],
+    "license": "VERIFY_BEFORE_PUBLISH",
+    "source": "VERIFY_BEFORE_PUBLISH",
+    "releaseTag": "dataset-3c8cc9e4-v1.0.0",
+    "files": [
+      {
+        "name": "dataset-3c8cc9e4.zip",
+        "url": "https://huggingface.co/datasets/t6300k/kastle-datasets/resolve/main/dataset-3c8cc9e4-v1.0.0/dataset-3c8cc9e4.zip?download=true",
+        "size": "16.7 KB",
+        "sha256": "c3c1b7d7770641ecd4b23cacf56e88fb826d12c5fbbc4326d3596cc1b153e4fb"
+      }
+    ],
+    "updatedAt": "2026-12-18"
+  },
+  {
     "id": "flower-dataset",
     "slug": "flower-dataset",
     "category": "program-3",
