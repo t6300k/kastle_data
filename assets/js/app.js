@@ -206,6 +206,16 @@
     return String(value);
   }
 
+  function formatVersion(version) {
+    const raw = formatOrFallback(version);
+    if (raw === t("detail.notProvided")) return raw;
+    return /^v/i.test(raw) ? raw : "v" + raw;
+  }
+
+  function isSameText(a, b) {
+    return String(a || "").trim().replace(/\s+/g, " ") === String(b || "").trim().replace(/\s+/g, " ");
+  }
+
   function getDatasetField(dataset, field) {
     return window.KastleI18n.pickTranslation(dataset.translations, field);
   }
@@ -298,9 +308,6 @@
       });
     });
     const releaseFormats = getReleaseFormats(dataset);
-    releaseFormats.forEach(function (fmt) {
-      badges.push(el("span", { className: "badge", text: fmt }));
-    });
 
     const metaGrid = el("div", { className: "dataset-meta-grid" }, [
       el("span", { className: "dataset-meta-key", text: t("detail.fields.format") }),
@@ -308,14 +315,14 @@
       el("span", { className: "dataset-meta-key", text: t("datasets.sizeLabel") }),
       el("span", { className: "dataset-meta-val", text: formatOrFallback(dataset.fileSize) }),
       el("span", { className: "dataset-meta-key", text: t("datasets.versionLabel") }),
-      el("span", { className: "dataset-meta-val", text: "v" + formatOrFallback(dataset.version) }),
+      el("span", { className: "dataset-meta-val", text: formatVersion(dataset.version) }),
       el("span", { className: "dataset-meta-key", text: t("datasets.updatedLabel") }),
       el("span", { className: "dataset-meta-val", text: formatOrFallback(dataset.updatedAt) })
     ]);
 
     const downloadBtn = window.KastleDownload.createRowDownloadButton(dataset, detailUrl, el, t);
-
     const primaryCatForIcon = programs[0] || dataset.category || "";
+    const showDesc = Boolean(description && description !== t("detail.notProvided") && !isSameText(title, description));
 
     return el("article", { className: "dataset-row" }, [
       el("div", { className: "dataset-thumb", "data-cat": primaryCatForIcon }, [
@@ -323,8 +330,8 @@
       ]),
       el("div", { className: "dataset-row-body" }, [
         el("div", { className: "dataset-row-title-line" }, titleLine),
-        el("p", { className: "dataset-row-desc", text: description }),
-        el("div", { className: "dataset-badges" }, badges)
+        showDesc ? el("p", { className: "dataset-row-desc", text: description }) : null,
+        badges.length > 0 ? el("div", { className: "dataset-badges" }, badges) : null
       ]),
       metaGrid,
       el("div", { className: "dataset-row-actions" }, [
@@ -370,16 +377,6 @@
       "aria-label": t("datasets.searchLabel")
     });
 
-    const programSelect = el("select", {
-      id: "filter-program",
-      className: "filter-select",
-      "aria-label": t("sidebar.programFilterLabel")
-    }, [
-      el("option", { value: "", text: t("sidebar.allPrograms") })
-    ].concat(categories.map(function (cat) {
-      return el("option", { value: cat.id, text: getCategoryName(cat.id), selected: state.program === cat.id });
-    })));
-
     const formatSelect = el("select", {
       id: "filter-format",
       className: "filter-select",
@@ -406,7 +403,6 @@
         el("span", { className: "search-box-icon" }, [createSearchIcon()]),
         searchInput
       ]),
-      programSelect,
       formatSelect,
       sortSelect
     ]);
@@ -423,7 +419,6 @@
         state.sort = "order";
         state.page = 1;
         searchInput.value = "";
-        programSelect.value = "";
         formatSelect.value = "";
         sortSelect.value = "order";
         updateView();
@@ -452,7 +447,6 @@
 
     function updateView() {
       syncUrl();
-      programSelect.value = state.program;
 
       sidebarMount.textContent = "";
       sidebarMount.appendChild(renderSidebar(state.program, function (newProg) {
@@ -558,11 +552,6 @@
       state.page = 1;
       updateView();
     });
-    programSelect.addEventListener("change", function () {
-      state.program = programSelect.value;
-      state.page = 1;
-      updateView();
-    });
     formatSelect.addEventListener("change", function () {
       state.format = formatSelect.value;
       state.page = 1;
@@ -593,8 +582,8 @@
     const id = params.get("id");
     const dataset = window.KastleDataset.findBySlug(id);
 
-    const sidebarNode = renderSidebar(dataset ? dataset.category : "", function (newCat) {
-      window.location.href = buildPageUrl("catalog", newCat ? { category: newCat } : null);
+    const sidebarNode = renderSidebar(null, function (newCat) {
+      window.location.href = buildPageUrl("catalog", newCat ? { program: newCat } : null);
     });
 
     const mainArea = el("section", { className: "portal-main" });
@@ -625,22 +614,21 @@
         return el("span", { className: "badge badge-primary", text: getCategoryName(progId) });
       });
       headerBadges.push(el("span", { className: "badge", text: formatOrFallback(releaseFormats) }));
-      headerBadges.push(el("span", { className: "badge", text: "v" + formatOrFallback(dataset.version) }));
+      headerBadges.push(el("span", { className: "badge", text: formatVersion(dataset.version) }));
 
       const detailIconCat = primaryProgram || dataset.category || "";
+      const showDetailDesc = Boolean(description && description !== t("detail.notProvided") && !isSameText(title, description));
 
       const headerCard = el("div", { className: "card detail-header-card" }, [
         el("nav", { className: "breadcrumb", "aria-label": "Breadcrumb" }, [
-          el("a", { href: "./", text: "← " + t("sidebar.allDatasets") }),
+          el("a", { className: "breadcrumb-back", href: "./", text: "← " + t("sidebar.allDatasets") }),
           primaryProgram ? el("span", { className: "breadcrumb-sep", text: "/" }) : null,
           primaryProgram
             ? el("a", {
                 href: buildPageUrl("catalog", { program: primaryProgram }),
                 text: getCategoryName(primaryProgram)
               })
-            : null,
-          el("span", { className: "breadcrumb-sep", text: "/" }),
-          el("span", { text: title })
+            : null
         ]),
         el("div", { className: "detail-header-main" }, [
           el("div", { className: "detail-header-icon" }, [
@@ -649,17 +637,10 @@
           el("div", { className: "detail-header-text" }, [
             el("div", { className: "dataset-badges detail-header-badges" }, headerBadges),
             el("h1", { className: "portal-heading", text: title }),
-            el("p", { className: "portal-lead", text: description })
+            showDetailDesc ? el("p", { className: "portal-lead", text: description }) : null
           ])
         ])
       ]);
-
-      const firstSha =
-        dataset.splitArchive && dataset.splitArchive.originalSha256
-          ? dataset.splitArchive.originalSha256
-          : Array.isArray(dataset.files) && dataset.files.length === 1 && dataset.files[0].sha256
-          ? dataset.files[0].sha256
-          : "";
 
       const hasCount =
         !isArchive &&
@@ -673,8 +654,6 @@
           : "";
 
       const rows = [
-        [t("detail.fields.name"), title],
-        [t("detail.fields.description"), description],
         [
           t("sidebar.trainingPrograms"),
           datasetPrograms.length > 0 ? datasetPrograms.map(getCategoryName).join(", ") : t("detail.notProvided")
@@ -687,22 +666,16 @@
         rows.push([t("detail.fields.count"), countDisplay]);
       }
 
-      rows.push([t("detail.fields.version"), formatOrFallback(dataset.version)]);
+      rows.push([t("detail.fields.version"), formatVersion(dataset.version)]);
       rows.push([t("detail.fields.updatedAt"), formatOrFallback(dataset.updatedAt)]);
-      if (firstSha) {
-        rows.push([t("detail.fields.checksum"), firstSha, true]);
-      }
 
       const infoCard = el("div", { className: "card" }, [
         el("h2", { className: "detail-section-title", text: t("detail.infoTitle") }),
         el("table", { className: "meta-table" }, [
           el("tbody", null, rows.map(function (row) {
-            const isSha = Boolean(row[2]);
             return el("tr", null, [
               el("th", { scope: "row", text: row[0] }),
-              isSha
-                ? el("td", null, [el("code", { className: "meta-sha-box", text: row[1] })])
-                : el("td", { text: row[1] })
+              el("td", { text: row[1] })
             ]);
           }))
         ])

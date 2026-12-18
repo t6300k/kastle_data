@@ -274,7 +274,9 @@ a:hover {
 }
 
 .sidebar-section-label {
-  margin: 18px 6px 10px;
+  margin: 14px 4px 10px;
+  padding-top: 14px;
+  border-top: 1px solid var(--color-border);
   font-size: 0.75rem;
   font-weight: 700;
   letter-spacing: 0.04em;
@@ -286,6 +288,7 @@ a:hover {
   display: flex;
   flex-direction: column;
   gap: 4px;
+  padding-left: 6px;
 }
 
 .sidebar-cat-btn {
@@ -370,9 +373,16 @@ a:hover {
   flex-shrink: 0;
 }
 
+.sidebar-list .sidebar-count-pill {
+  background-color: var(--color-bg);
+  border: 1px solid var(--color-border);
+  color: var(--color-text-secondary);
+}
+
 .sidebar-all-btn.is-active .sidebar-count-pill,
 .sidebar-cat-btn.is-active .sidebar-count-pill {
   background-color: var(--color-primary);
+  border-color: var(--color-primary);
   color: #FFFFFF;
 }
 
@@ -430,7 +440,7 @@ a:hover {
 /* Search & Filter Toolbar (Single Row) */
 .toolbar-row {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 176px 136px 164px;
+  grid-template-columns: minmax(0, 1fr) 144px 168px;
   gap: 10px;
   margin-bottom: 20px;
 }
@@ -567,10 +577,13 @@ a:hover {
 
 .dataset-row-title a {
   color: var(--color-text);
+  transition: color 0.15s ease;
 }
 
 .dataset-row-title a:hover {
   color: var(--color-primary);
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 
 .dataset-row-desc {
@@ -668,8 +681,13 @@ a:hover {
 
 .detail-text-link {
   text-align: center;
-  font-size: 0.84375rem;
-  font-weight: 600;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: var(--color-text-secondary);
+  transition: color 0.15s ease;
+}
+
+.detail-text-link:hover {
   color: var(--color-primary);
 }
 
@@ -796,6 +814,11 @@ a:hover {
   color: var(--color-text-secondary);
 }
 
+.breadcrumb a.breadcrumb-back {
+  color: var(--color-primary);
+  font-weight: 600;
+}
+
 .breadcrumb a:hover {
   color: var(--color-primary);
 }
@@ -867,11 +890,11 @@ a:hover {
 
 .meta-table th,
 .meta-table td {
-  padding: 14px 16px;
+  padding: 11px 14px;
   border-bottom: 1px solid var(--color-border);
   text-align: left;
   vertical-align: top;
-  line-height: 1.6;
+  line-height: 1.55;
 }
 
 .meta-table th {

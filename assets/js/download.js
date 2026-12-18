@@ -181,15 +181,6 @@
       el("h2", { className: "detail-section-title", text: t("detail.downloadTitle") })
     ];
 
-    if (dataset.releaseTag) {
-      panelChildren.push(
-        el("div", { className: "release-tag-row" }, [
-          el("strong", { text: t("download.releaseTagLabel") + ":" }),
-          el("code", { text: dataset.releaseTag })
-        ])
-      );
-    }
-
     if (files.length === 0) {
       panelChildren.push(
         el("div", { className: "notice-box", text: t("download.emptyFilesNotice") })
