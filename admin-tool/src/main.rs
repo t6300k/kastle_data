@@ -81,6 +81,9 @@ struct KastleAdminApp {
     program_lang_tab: usize,
 
     // Worker & Feedback
+    dirty_datasets: bool,
+    dirty_categories: bool,
+    pending_changes: usize,
     is_busy: bool,
     progress_step: u8,
     progress_text: String,
@@ -118,6 +121,9 @@ impl KastleAdminApp {
             search_query: String::new(),
             selected_program: None,
             program_lang_tab: 0,
+            dirty_datasets: false,
+            dirty_categories: false,
+            pending_changes: 0,
             is_busy: false,
             progress_step: 0,
             progress_text: String::new(),
@@ -503,9 +509,151 @@ impl KastleAdminApp {
         });
     }
 
+    fn register_draft_local_only(&mut self) {
+        self.last_error_banner.clear();
+        let mut ds = self.draft.clone();
+        let ko_title = ds
+            .translations
+            .get("ko")
+            .map(|t| t.title.trim().to_string())
+            .unwrap_or_default();
+        let ko_desc = ds
+            .translations
+            .get("ko")
+            .map(|t| t.description.trim().to_string())
+            .unwrap_or_default();
+        if let Some(en) = ds.translations.get_mut("en") {
+            if en.title.trim().is_empty() {
+                en.title = if !ko_title.is_empty() { ko_title } else { ds.id.clone() };
+            }
+            if en.description.trim().is_empty() && !ko_desc.is_empty() {
+                en.description = ko_desc;
+            }
+        }
+        if ds.programs.is_empty() {
+            if let Some(first) = self.categories.first() {
+                ds.programs.push(first.id.clone());
+                ds.category = first.id.clone();
+            }
+        } else {
+            ds.category = ds.programs[0].clone();
+        }
+        if let Some(pos) = self.datasets.iter().position(|d| d.id == ds.id) {
+            self.datasets[pos] = ds;
+        } else {
+            self.datasets.insert(0, ds);
+        }
+        match self.save_datasets_local() {
+            Ok(_) => {
+                self.dirty_datasets = true;
+                self.pending_changes += 1;
+                self.reset_draft();
+                self.last_success_banner =
+                    "목록에 등록되었습니다. 우측 상단 [포털에 반영하기] 버튼을 누르면 웹 포털에 최종 반영됩니다."
+                        .to_string();
+            }
+            Err(e) => self.last_error_banner = e,
+        }
+    }
+
+    fn start_sync_pending_to_github(&mut self) {
+        if self.is_busy {
+            return;
+        }
+        if !self.dirty_datasets && !self.dirty_categories {
+            self.last_success_banner = "반영할 변경사항이 없습니다. 모두 최신 상태입니다.".to_string();
+            return;
+        }
+        if !self.is_github_connected() {
+            self.last_error_banner =
+                "GitHub 연결 설정이 필요합니다. 상단 'GitHub 토큰 연결 필요'에서 PAT를 입력해 주세요."
+                    .to_string();
+            self.tab = AdminTab::Settings;
+            return;
+        }
+
+        let datasets_json = if self.dirty_datasets {
+            match self.save_datasets_local() {
+                Ok(t) => Some(t),
+                Err(e) => {
+                    self.last_error_banner = e;
+                    return;
+                }
+            }
+        } else {
+            None
+        };
+
+        let categories_json = if self.dirty_categories {
+            match self.save_categories_local() {
+                Ok(t) => Some(t),
+                Err(e) => {
+                    self.last_error_banner = e;
+                    return;
+                }
+            }
+        } else {
+            None
+        };
+
+        let owner = self.github_owner.trim().to_string();
+        let repo = self.github_repo.trim().to_string();
+        let token = self.github_token.trim().to_string();
+        let count = self.pending_changes.max(1);
+
+        let (tx, rx) = mpsc::channel();
+        self.worker_rx = Some(rx);
+        self.is_busy = true;
+        self.progress_step = 3;
+        self.progress_text = format!("GitHub 포털에 변경사항 {}건 반영 중...", count);
+
+        thread::spawn(move || {
+            let client = match github::build_client() {
+                Ok(c) => c,
+                Err(e) => {
+                    let _ = tx.send(WorkerEvent::Error(e));
+                    return;
+                }
+            };
+            if let Some(cat_text) = categories_json {
+                let _ = tx.send(WorkerEvent::Progress(3, "data/categories.json 커밋 중...".to_string()));
+                if let Err(e) = github::commit_json_file(
+                    &client,
+                    &owner,
+                    &repo,
+                    &token,
+                    "data/categories.json",
+                    &cat_text,
+                    "Update training programs (categories.json) via KASTLE Admin",
+                ) {
+                    let _ = tx.send(WorkerEvent::Error(e));
+                    return;
+                }
+            }
+            if let Some(ds_text) = datasets_json {
+                let _ = tx.send(WorkerEvent::Progress(3, "data/datasets.json 커밋 중...".to_string()));
+                if let Err(e) = github::commit_json_file(
+                    &client,
+                    &owner,
+                    &repo,
+                    &token,
+                    "data/datasets.json",
+                    &ds_text,
+                    &format!("Publish {} catalog change(s) via KASTLE Admin", count),
+                ) {
+                    let _ = tx.send(WorkerEvent::Error(e));
+                    return;
+                }
+            }
+            let _ = tx.send(WorkerEvent::CommitDone(format!(
+                "포털 반영 완료! ({}건 커밋됨 — 1~2분 내 GitHub Pages 자동 배포)",
+                count
+            )));
+        });
+    }
+
     fn poll_worker(&mut self) {
         let mut finished = false;
-        let mut pending_commit: Option<(String, String)> = None;
         let mut events = Vec::new();
 
         if let Some(rx) = &self.worker_rx {
@@ -522,17 +670,21 @@ impl KastleAdminApp {
                     self.push_log(m);
                 }
                 WorkerEvent::PublishNewDone { dataset, release_url } => {
-                    let tag = dataset.release_tag.clone();
                     if let Some(pos) = self.datasets.iter().position(|d| d.id == dataset.id) {
                         self.datasets[pos] = dataset;
                     } else {
                         self.datasets.insert(0, dataset);
                     }
-                    self.push_log(format!("Release 업로드 완료: {}", release_url));
+                    self.push_log(format!("Release 파일 업로드 완료: {}", release_url));
                     self.reset_draft();
                     match self.save_datasets_local() {
-                        Ok(json_text) => {
-                            pending_commit = Some((json_text, format!("Publish dataset release {}", tag)));
+                        Ok(_) => {
+                            self.dirty_datasets = true;
+                            self.pending_changes += 1;
+                            self.progress_step = 3;
+                            self.last_success_banner =
+                                "파일 업로드 및 목록 등록 완료! 상단 [포털에 반영하기] 버튼을 눌러 최종 반영하세요."
+                                    .to_string();
                         }
                         Err(e) => self.last_error_banner = e,
                     }
@@ -544,24 +696,29 @@ impl KastleAdminApp {
                     split_archive,
                     release_url,
                 } => {
-                    let mut tag = String::new();
                     if let Some(ds) = self.datasets.get_mut(dataset_index) {
                         ds.files = files;
                         ds.split_archive = split_archive;
-                        tag = ds.release_tag.clone();
                     }
                     self.manage_path = None;
                     self.manage_summary = None;
-                    self.push_log(format!("Release 업데이트 완료: {}", release_url));
+                    self.push_log(format!("Release 파일 업데이트 완료: {}", release_url));
                     match self.save_datasets_local() {
-                        Ok(json_text) => {
-                            pending_commit = Some((json_text, format!("Update dataset release {}", tag)));
+                        Ok(_) => {
+                            self.dirty_datasets = true;
+                            self.pending_changes += 1;
+                            self.last_success_banner =
+                                "파일 교체 및 저장 완료! 상단 [포털에 반영하기] 버튼을 눌러 최종 반영하세요."
+                                    .to_string();
                         }
                         Err(e) => self.last_error_banner = e,
                     }
                     finished = true;
                 }
                 WorkerEvent::CommitDone(msg) => {
+                    self.dirty_datasets = false;
+                    self.dirty_categories = false;
+                    self.pending_changes = 0;
                     self.progress_step = 4;
                     self.progress_text = msg.clone();
                     self.last_success_banner = msg.clone();
@@ -580,9 +737,6 @@ impl KastleAdminApp {
         if finished {
             self.is_busy = false;
             self.worker_rx = None;
-        }
-        if let Some((json_text, msg)) = pending_commit {
-            self.start_commit_json("data/datasets.json", json_text, msg);
         }
     }
 }
@@ -650,15 +804,32 @@ impl eframe::App for KastleAdminApp {
                     );
 
                     ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                        let has_pending = self.dirty_datasets || self.dirty_categories;
+                        let sync_label = if has_pending {
+                            format!("포털에 반영하기 ({}건)", self.pending_changes.max(1))
+                        } else {
+                            "모두 반영됨".to_string()
+                        };
+                        let sync_btn = if has_pending {
+                            primary_button(&sync_label, 34.0)
+                        } else {
+                            secondary_button(&sync_label, 34.0)
+                        };
+                        if ui.add_enabled(!self.is_busy && has_pending, sync_btn).clicked() {
+                            self.start_sync_pending_to_github();
+                        }
+
+                        ui.add_space(6.0);
+
                         let connected = self.is_github_connected();
                         let (txt, fg, bg) = if connected {
                             (
-                                format!("● 연결됨 · {}/{}", self.github_owner, self.github_repo),
+                                format!("● {}/{}", self.github_owner, self.github_repo),
                                 SUCCESS_GREEN,
                                 SUCCESS_BG,
                             )
                         } else {
-                            ("● GitHub 토큰 연결 필요".to_string(), WARN_AMBER, WARN_BG)
+                            ("● GitHub 설정".to_string(), WARN_AMBER, WARN_BG)
                         };
                         let btn = egui::Button::new(RichText::new(txt).color(fg).strong().size(12.5))
                             .fill(bg)
@@ -853,26 +1024,59 @@ impl KastleAdminApp {
 
                     ui.add_space(14.0);
 
-                    // STEP 3 Card (Action & Progress)
-                    white_card(ui, "STEP 3", "업로드 및 포털 게시", |ui| {
-                        let can_publish = !self.is_busy && self.draft_path.is_some();
+                    // STEP 3 Card (Register -> Apply 2-step)
+                    white_card(ui, "STEP 3", "등록 → 포털 반영", |ui| {
+                        let has_file = self.draft_path.is_some();
                         let full_w = ui.available_width();
-                        let publish_btn = primary_button("GitHub에 업로드하고 게시하기", 44.0)
-                            .min_size(Vec2::new(full_w, 44.0))
-                            .fill(if can_publish { BRAND_BLUE } else { BORDER_STRONG });
-                        if ui.add_enabled(can_publish, publish_btn).clicked() {
+                        let upload_reg_btn = primary_button("1. 파일 업로드 및 목록 등록", 42.0)
+                            .min_size(Vec2::new(full_w, 42.0))
+                            .fill(if !self.is_busy && has_file { BRAND_BLUE } else { BORDER_STRONG });
+                        if ui.add_enabled(!self.is_busy && has_file, upload_reg_btn).clicked() {
                             self.start_upload_and_publish(true);
                         }
 
                         ui.add_space(6.0);
-                        if ui
-                            .add_enabled(
-                                !self.is_busy,
-                                secondary_button("입력 초기화", 34.0).min_size(Vec2::new(full_w, 34.0)),
+                        ui.horizontal(|ui| {
+                            let half_w = ((full_w - 8.0) * 0.5).max(100.0);
+                            if ui
+                                .add_enabled(
+                                    !self.is_busy,
+                                    outline_blue_button("목록만 임시 등록", 34.0).min_size(Vec2::new(half_w, 34.0)),
+                                )
+                                .clicked()
+                            {
+                                self.register_draft_local_only();
+                            }
+                            if ui
+                                .add_enabled(
+                                    !self.is_busy,
+                                    secondary_button("입력 초기화", 34.0).min_size(Vec2::new(half_w, 34.0)),
+                                )
+                                .clicked()
+                            {
+                                self.reset_draft();
+                            }
+                        });
+
+                        let has_pending = self.dirty_datasets || self.dirty_categories;
+                        if has_pending {
+                            ui.add_space(10.0);
+                            let apply_btn = egui::Button::new(
+                                RichText::new(format!(
+                                    "2. 포털에 최종 반영하기 ({}건 대기)",
+                                    self.pending_changes.max(1)
+                                ))
+                                .color(Color32::WHITE)
+                                .strong()
+                                .size(14.0),
                             )
-                            .clicked()
-                        {
-                            self.reset_draft();
+                            .fill(SUCCESS_GREEN)
+                            .stroke(Stroke::NONE)
+                            .rounding(Rounding::same(8.0))
+                            .min_size(Vec2::new(full_w, 42.0));
+                            if ui.add_enabled(!self.is_busy, apply_btn).clicked() {
+                                self.start_sync_pending_to_github();
+                            }
                         }
 
                         ui.add_space(12.0);
@@ -880,8 +1084,8 @@ impl KastleAdminApp {
                         ui.add_space(8.0);
                         for (num, label) in [
                             (1u8, "1. 파일 압축 · 분할 · SHA-256 계산"),
-                            (2u8, "2. GitHub Releases 자동 업로드"),
-                            (3u8, "3. 포털 datasets.json 자동 반영"),
+                            (2u8, "2. GitHub Releases 업로드 및 목록 등록"),
+                            (3u8, "3. [포털에 반영하기] 클릭 시 웹 반영"),
                         ] {
                             let (prefix, color) = if self.progress_step > num {
                                 ("✓", SUCCESS_GREEN)
@@ -1272,15 +1476,30 @@ impl KastleAdminApp {
                     ui.add_space(14.0);
                     ui.horizontal(|ui| {
                         if ui
-                            .add_enabled(!self.is_busy, primary_button("변경사항 저장 및 포털 반영", 40.0).min_size(Vec2::new(220.0, 40.0)))
+                            .add_enabled(!self.is_busy, primary_button("수정 내용 저장", 40.0).min_size(Vec2::new(170.0, 40.0)))
                             .clicked()
                         {
-                            if let Ok(json_text) = self.save_datasets_local() {
-                                self.start_commit_json(
-                                    "data/datasets.json",
-                                    json_text,
-                                    format!("Update dataset {}", self.datasets[idx].id),
-                                );
+                            match self.save_datasets_local() {
+                                Ok(_) => {
+                                    self.dirty_datasets = true;
+                                    self.pending_changes += 1;
+                                    self.last_success_banner =
+                                        "수정 내용이 저장되었습니다. 우측 상단 [포털에 반영하기]를 눌러 웹에 반영하세요."
+                                            .to_string();
+                                }
+                                Err(e) => self.last_error_banner = e,
+                            }
+                        }
+                        if self.dirty_datasets || self.dirty_categories {
+                            let apply_btn = egui::Button::new(
+                                RichText::new("포털에 반영하기").color(Color32::WHITE).strong().size(13.5),
+                            )
+                            .fill(SUCCESS_GREEN)
+                            .stroke(Stroke::NONE)
+                            .rounding(Rounding::same(8.0))
+                            .min_size(Vec2::new(150.0, 40.0));
+                            if ui.add_enabled(!self.is_busy, apply_btn).clicked() {
+                                self.start_sync_pending_to_github();
                             }
                         }
                         if ui.add_enabled(!self.is_busy, secondary_button("삭제", 40.0)).clicked() {
@@ -1290,6 +1509,12 @@ impl KastleAdminApp {
                             } else {
                                 Some(idx.min(self.datasets.len() - 1))
                             };
+                            if self.save_datasets_local().is_ok() {
+                                self.dirty_datasets = true;
+                                self.pending_changes += 1;
+                                self.last_success_banner =
+                                    "삭제되었습니다. [포털에 반영하기]를 눌러 웹에 반영하세요.".to_string();
+                            }
                         }
                     });
                 });
@@ -1410,11 +1635,30 @@ impl KastleAdminApp {
                 ui.add_space(14.0);
                 ui.horizontal(|ui| {
                     if ui
-                        .add_enabled(!self.is_busy, primary_button("교육 과정 저장 및 포털 반영", 40.0).min_size(Vec2::new(220.0, 40.0)))
+                        .add_enabled(!self.is_busy, primary_button("교육 과정 저장", 40.0).min_size(Vec2::new(170.0, 40.0)))
                         .clicked()
                     {
-                        if let Ok(json_text) = self.save_categories_local() {
-                            self.start_commit_json("data/categories.json", json_text, "Update data/categories.json".to_string());
+                        match self.save_categories_local() {
+                            Ok(_) => {
+                                self.dirty_categories = true;
+                                self.pending_changes += 1;
+                                self.last_success_banner =
+                                    "교육 과정이 저장되었습니다. 우측 상단 [포털에 반영하기]를 눌러 웹에 반영하세요."
+                                        .to_string();
+                            }
+                            Err(e) => self.last_error_banner = e,
+                        }
+                    }
+                    if self.dirty_datasets || self.dirty_categories {
+                        let apply_btn = egui::Button::new(
+                            RichText::new("포털에 반영하기").color(Color32::WHITE).strong().size(13.5),
+                        )
+                        .fill(SUCCESS_GREEN)
+                        .stroke(Stroke::NONE)
+                        .rounding(Rounding::same(8.0))
+                        .min_size(Vec2::new(150.0, 40.0));
+                        if ui.add_enabled(!self.is_busy, apply_btn).clicked() {
+                            self.start_sync_pending_to_github();
                         }
                     }
                     if self.categories.len() > 1 && ui.add(secondary_button("삭제", 40.0)).clicked() {
@@ -1430,6 +1674,13 @@ impl KastleAdminApp {
                             }
                         }
                         self.selected_program = Some(idx.min(self.categories.len() - 1));
+                        let _ = self.save_categories_local();
+                        let _ = self.save_datasets_local();
+                        self.dirty_categories = true;
+                        self.dirty_datasets = true;
+                        self.pending_changes += 1;
+                        self.last_success_banner =
+                            "교육 과정이 삭제되었습니다. [포털에 반영하기]를 눌러 웹에 반영하세요.".to_string();
                     }
                 });
             });
