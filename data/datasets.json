@@ -1,5 +1,70 @@
 [
   {
+    "id": "1-titanic",
+    "slug": "1-titanic",
+    "category": "program-5",
+    "programs": [
+      "program-5"
+    ],
+    "tags": [],
+    "status": "published",
+    "featured": false,
+    "version": "1.0.0",
+    "translations": {
+      "en": {
+        "title": "2 ev utf",
+        "description": "타이타닉 탑승자의 조건에 따른 생존 여부 분류모델 생성 실습(ML)",
+        "learningObjective": "",
+        "target": ""
+      },
+      "ja": {
+        "title": "",
+        "description": "",
+        "learningObjective": "",
+        "target": ""
+      },
+      "ko": {
+        "title": "타이타닉 탑승자의 조건에 따른 생존 여부 분류모델 생성 실습(ML)",
+        "description": "타이타닉 탑승자의 조건에 따른 생존 여부 분류모델 생성 실습(ML)",
+        "learningObjective": "",
+        "target": ""
+      },
+      "zh-cn": {
+        "title": "",
+        "description": "",
+        "learningObjective": "",
+        "target": ""
+      },
+      "zh-tw": {
+        "title": "",
+        "description": "",
+        "learningObjective": "",
+        "target": ""
+      }
+    },
+    "problemType": "classification",
+    "format": [
+      "CSV"
+    ],
+    "fileSize": "29.5 KB",
+    "fileSizeBytes": 29474,
+    "rowCount": 418,
+    "imageCount": null,
+    "models": [],
+    "license": "VERIFY_BEFORE_PUBLISH",
+    "source": "VERIFY_BEFORE_PUBLISH",
+    "releaseTag": "1-titanic-v1.0.0",
+    "files": [
+      {
+        "name": "1-titanic.csv",
+        "url": "https://huggingface.co/datasets/t6300k/kastle-datasets/resolve/main/1-titanic-v1.0.0/1-titanic.csv?download=true",
+        "size": "29.5 KB",
+        "sha256": "e6c78e4bcc9bc813010825a180a66bb1bbb4ea6fce5b22ad0fd9746173889975"
+      }
+    ],
+    "updatedAt": "2026-12-18"
+  },
+  {
     "id": "3-cats-dogs",
     "slug": "3-cats-dogs",
     "category": "program-3",
