@@ -1,5 +1,71 @@
 [
   {
+    "id": "dataset-0331d832",
+    "slug": "dataset-0331d832",
+    "category": "new-program-2",
+    "programs": [
+      "new-program-2",
+      "program-5"
+    ],
+    "tags": [],
+    "status": "published",
+    "featured": false,
+    "version": "1.0.0",
+    "translations": {
+      "en": {
+        "title": "dataset 0331d832",
+        "description": "신체 지표를 통한 심장병 예측 분류 모델 생성 실습(ML)",
+        "learningObjective": "",
+        "target": ""
+      },
+      "ja": {
+        "title": "",
+        "description": "",
+        "learningObjective": "",
+        "target": ""
+      },
+      "ko": {
+        "title": "신체 지표를 통한 심장병 예측 분류 모델 생성 실습(ML)",
+        "description": "신체 지표를 통한 심장병 예측 분류 모델 생성 실습(ML)",
+        "learningObjective": "",
+        "target": ""
+      },
+      "zh-cn": {
+        "title": "",
+        "description": "",
+        "learningObjective": "",
+        "target": ""
+      },
+      "zh-tw": {
+        "title": "",
+        "description": "",
+        "learningObjective": "",
+        "target": ""
+      }
+    },
+    "problemType": "classification",
+    "format": [
+      "ZIP"
+    ],
+    "fileSize": "8.1 KB",
+    "fileSizeBytes": 8094,
+    "rowCount": null,
+    "imageCount": null,
+    "models": [],
+    "license": "VERIFY_BEFORE_PUBLISH",
+    "source": "VERIFY_BEFORE_PUBLISH",
+    "releaseTag": "dataset-0331d832-v1.0.0",
+    "files": [
+      {
+        "name": "dataset-0331d832.zip",
+        "url": "https://huggingface.co/datasets/t6300k/kastle-datasets/resolve/main/dataset-0331d832-v1.0.0/dataset-0331d832.zip?download=true",
+        "size": "8.1 KB",
+        "sha256": "f36a29d1084583564d38e1b9bd4a9c84c84125d364632ca082bbb5a78fc15e51"
+      }
+    ],
+    "updatedAt": "2026-12-18"
+  },
+  {
     "id": "car-insurance-claim",
     "slug": "car-insurance-claim",
     "category": "program-4",
