@@ -79,18 +79,18 @@
     const text = tokens.join(" ").toLowerCase();
 
     if (/교육용|교육|kastle|education|training|tutorial|manual|매뉴얼|教育/.test(text)) {
-      return "education.png";
+      return "education.svg";
     }
     if (/이미지|image|vision|비전|object-detection|画像|图像|圖像/.test(text)) {
-      return "image-classification.png";
+      return "image-classification.svg";
     }
     if (/예측|prediction|regression|회귀|time-series|시계열|forecast|予測|预测|預測/.test(text)) {
-      return "numeric-prediction.png";
+      return "numeric-prediction.svg";
     }
     if (/분류|classification|tabular|수치|numeric|分類|分类/.test(text)) {
-      return "numeric-classification.png";
+      return "numeric-classification.svg";
     }
-    return "other.png";
+    return "other.svg";
   }
 
   function createCategoryIcon(categoryId, size) {
@@ -243,9 +243,10 @@
       el("div", { className: "sidebar-list" }, categories.map(function (cat) {
         const count = window.KastleDataset.countByCategory(cat.id);
         const isActive = activeCategory === cat.id;
+        const isEmpty = count === 0;
         return el("button", {
           type: "button",
-          className: "sidebar-cat-btn" + (isActive ? " is-active" : ""),
+          className: "sidebar-cat-btn" + (isActive ? " is-active" : "") + (isEmpty ? " is-empty" : ""),
           "aria-pressed": isActive ? "true" : "false",
           onClick: function () {
             onSelectCategory(cat.id);
@@ -630,16 +631,14 @@
               })
             : null
         ]),
+        el("div", { className: "dataset-badges detail-header-badges" }, headerBadges),
         el("div", { className: "detail-header-main" }, [
           el("div", { className: "detail-header-icon" }, [
-            createCategoryIcon(detailIconCat, 64)
+            createCategoryIcon(detailIconCat, 40)
           ]),
-          el("div", { className: "detail-header-text" }, [
-            el("div", { className: "dataset-badges detail-header-badges" }, headerBadges),
-            el("h1", { className: "portal-heading", text: title }),
-            showDetailDesc ? el("p", { className: "portal-lead", text: description }) : null
-          ])
-        ])
+          el("h1", { className: "portal-heading", text: title })
+        ]),
+        showDetailDesc ? el("p", { className: "portal-lead detail-header-desc", text: description }) : null
       ]);
 
       const hasCount =

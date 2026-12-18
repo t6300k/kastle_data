@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" fill="none">
+  <!-- Axes -->
+  <path d="M9 10V38H39" stroke="#123E96" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M6.5 12.5L9 10L11.5 12.5" stroke="#123E96" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M36.5 35.5L39 38L36.5 40.5" stroke="#123E96" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- Decision boundary -->
+  <path d="M13 34C21 31 23 20 35 12" stroke="#123E96" stroke-width="2" stroke-linecap="round" stroke-dasharray="3.5 3.5"/>
+  <!-- Class A circles -->
+  <circle cx="16.5" cy="17.5" r="2.8" fill="#2B68DF" fill-opacity="0.28" stroke="#2B68DF" stroke-width="1.9"/>
+  <circle cx="22.5" cy="13.5" r="2.8" fill="#2B68DF" fill-opacity="0.28" stroke="#2B68DF" stroke-width="1.9"/>
+  <circle cx="16.5" cy="25.5" r="2.8" fill="#2B68DF" fill-opacity="0.28" stroke="#2B68DF" stroke-width="1.9"/>
+  <!-- Class B triangles -->
+  <path d="M32 20L35.2 25.5H28.8L32 20Z" fill="#38BDF8" fill-opacity="0.4" stroke="#123E96" stroke-width="1.8" stroke-linejoin="round"/>
+  <path d="M26 28.5L29.2 34H22.8L26 28.5Z" fill="#38BDF8" fill-opacity="0.4" stroke="#123E96" stroke-width="1.8" stroke-linejoin="round"/>
+  <path d="M34.5 28.5L37.7 34H31.3L34.5 28.5Z" fill="#38BDF8" fill-opacity="0.4" stroke="#123E96" stroke-width="1.8" stroke-linejoin="round"/>
+</svg>

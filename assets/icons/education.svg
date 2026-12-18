@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" fill="none">
+  <!-- Book body (duotone fill) -->
+  <path d="M10 27.5C10 25.567 11.567 24 13.5 24H37V37.5H13.5C11.567 37.5 10 35.933 10 34V27.5Z" fill="#DCECFB"/>
+  <path d="M13.5 31H37V37.5H13.5C11.567 37.5 10 36.045 10 34.25C10 32.455 11.567 31 13.5 31Z" fill="#FFFFFF"/>
+  <path d="M13.5 24H37V37.5H13.5C11.567 37.5 10 35.933 10 34V27.5C10 25.567 11.567 24 13.5 24Z" stroke="#123E96" stroke-width="2" stroke-linejoin="round"/>
+  <path d="M13.5 31H36.5" stroke="#123E96" stroke-width="2" stroke-linecap="round"/>
+  <!-- Bookmark accent -->
+  <path d="M29 31V41L31.5 39L34 41V31" fill="#38BDF8" stroke="#123E96" stroke-width="1.8" stroke-linejoin="round"/>
+  <!-- Graduation cap -->
+  <path d="M24 9L8 16.5L24 24L40 16.5L24 9Z" fill="#2B68DF" fill-opacity="0.18" stroke="#123E96" stroke-width="2" stroke-linejoin="round"/>
+  <path d="M15 20V25.5C15 27.5 19 29.5 24 29.5C29 29.5 33 27.5 33 25.5V20" stroke="#123E96" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- Tassel -->
+  <path d="M36 18.5V26" stroke="#2B68DF" stroke-width="2" stroke-linecap="round"/>
+  <circle cx="36" cy="27.5" r="2" fill="#38BDF8" stroke="#123E96" stroke-width="1.6"/>
+</svg>

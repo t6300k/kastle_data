@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" fill="none">
+  <!-- Open box -->
+  <path d="M12 24.5L24 29.5L36 24.5V35.5L24 40.5L12 35.5V24.5Z" fill="#DCECFB" stroke="#123E96" stroke-width="2" stroke-linejoin="round"/>
+  <path d="M24 29.5V40.5" stroke="#123E96" stroke-width="2" stroke-linecap="round"/>
+  <path d="M12 24.5L8.5 20.5L20 16.5L24 21L12 24.5Z" fill="#FFFFFF" stroke="#123E96" stroke-width="2" stroke-linejoin="round"/>
+  <path d="M36 24.5L39.5 20.5L28 16.5L24 21L36 24.5Z" fill="#FFFFFF" stroke="#123E96" stroke-width="2" stroke-linejoin="round"/>
+  <!-- Gear rising from box -->
+  <circle cx="24" cy="14.5" r="6" fill="#2B68DF" fill-opacity="0.22" stroke="#123E96" stroke-width="2"/>
+  <circle cx="24" cy="14.5" r="2.4" fill="#38BDF8" stroke="#123E96" stroke-width="1.8"/>
+  <path d="M24 6.5V8.5M24 20.5V22.5M16 14.5H18M30 14.5H32M18.3 8.8L19.8 10.3M28.2 18.7L29.7 20.2M29.7 8.8L28.2 10.3M19.8 18.7L18.3 20.2" stroke="#123E96" stroke-width="2" stroke-linecap="round"/>
+</svg>

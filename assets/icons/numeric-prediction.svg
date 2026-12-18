@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" fill="none">
+  <!-- Axes -->
+  <path d="M9 10V38H39" stroke="#123E96" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- Bars (duotone) -->
+  <rect x="13" y="29" width="5.5" height="9" rx="1.5" fill="#DCECFB" stroke="#123E96" stroke-width="1.8"/>
+  <rect x="21.5" y="24" width="5.5" height="14" rx="1.5" fill="#2B68DF" fill-opacity="0.22" stroke="#123E96" stroke-width="1.8"/>
+  <rect x="30" y="19" width="5.5" height="19" rx="1.5" fill="#2B68DF" fill-opacity="0.35" stroke="#123E96" stroke-width="1.8"/>
+  <!-- Trend line & arrow -->
+  <path d="M12.5 23L20.5 18L28 19.5L37.5 10.5" stroke="#2B68DF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M32.5 10.5H37.5V15.5" stroke="#2B68DF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- Data nodes -->
+  <circle cx="20.5" cy="18" r="2.4" fill="#38BDF8" stroke="#123E96" stroke-width="1.8"/>
+  <circle cx="28" cy="19.5" r="2.4" fill="#38BDF8" stroke="#123E96" stroke-width="1.8"/>
+</svg>
