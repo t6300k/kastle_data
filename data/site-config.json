@@ -1,0 +1,7 @@
+{
+  "githubOwner": "t6300k",
+  "githubRepository": "kastle_data",
+  "pagesBaseUrl": "https://t6300k.github.io/kastle_data/",
+  "defaultLanguage": "en",
+  "supportedLanguages": ["en", "ko", "zh-cn", "zh-tw", "ja"]
+}

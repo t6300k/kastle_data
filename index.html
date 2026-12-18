@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>KASTLE Global Dataset Portal</title>
+  <meta name="description" content="Explore practical datasets for Machine Learning and Deep Learning with KASTLE.">
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg">
+  <link rel="stylesheet" href="./assets/css/style.css">
+  <script>
+    (function () {
+      var supported = ["en", "ko", "zh-cn", "zh-tw", "ja"];
+      var target = null;
+
+      try {
+        var saved = window.localStorage.getItem("kastle_lang");
+        if (saved && supported.indexOf(saved) !== -1) {
+          target = saved;
+        }
+      } catch (e) {
+        // Storage unavailable; fall back to browser language detection
+      }
+
+      if (!target) {
+        var list = (navigator.languages && navigator.languages.length)
+          ? Array.prototype.slice.call(navigator.languages)
+          : (navigator.language ? [navigator.language] : []);
+        for (var i = 0; i < list.length; i += 1) {
+          var raw = String(list[i] || "").toLowerCase().replace(/_/g, "-");
+          if (raw.indexOf("ko") === 0) {
+            target = "ko";
+            break;
+          }
+          if (raw.indexOf("ja") === 0) {
+            target = "ja";
+            break;
+          }
+          if (raw.indexOf("zh-tw") === 0 || raw.indexOf("zh-hk") === 0 || raw.indexOf("zh-mo") === 0 || raw.indexOf("hant") !== -1) {
+            target = "zh-tw";
+            break;
+          }
+          if (raw.indexOf("zh") === 0) {
+            target = "zh-cn";
+            break;
+          }
+          if (raw.indexOf("en") === 0) {
+            target = "en";
+            break;
+          }
+        }
+      }
+
+      if (!target || supported.indexOf(target) === -1) {
+        target = "en";
+      }
+
+      var query = window.location.search || "";
+      var hash = window.location.hash || "";
+      window.location.replace("./" + target + "/" + query + hash);
+    })();
+  </script>
+</head>
+<body>
+  <main class="container" style="padding-top: 72px; padding-bottom: 72px;">
+    <div class="card" style="max-width: 600px; margin: 0 auto; text-align: center;">
+      <p class="hero-eyebrow">KASTLE</p>
+      <h1 class="page-title">KASTLE Global Dataset Portal</h1>
+      <p class="page-description" style="margin: 0 auto 24px;">
+        Select your preferred language to access the educational AI and Machine Learning dataset catalog.
+      </p>
+      <div class="hero-actions" style="justify-content: center;">
+        <a class="btn btn-primary" href="./en/">English</a>
+        <a class="btn btn-secondary" href="./ko/">한국어</a>
+        <a class="btn btn-secondary" href="./zh-cn/">简体中文</a>
+        <a class="btn btn-secondary" href="./zh-tw/">繁體中文</a>
+        <a class="btn btn-secondary" href="./ja/">日本語</a>
+      </div>
+    </div>
+  </main>
+</body>
+</html>

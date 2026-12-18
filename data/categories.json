@@ -1,0 +1,202 @@
+[
+  {
+    "id": "tabular-ml",
+    "translations": {
+      "en": {
+        "name": "Tabular ML",
+        "description": "Structured CSV datasets for general machine learning workflows."
+      },
+      "ko": {
+        "name": "정형 머신러닝 (Tabular ML)",
+        "description": "일반 머신러닝 실습을 위한 정형 CSV 데이터셋입니다."
+      },
+      "zh-cn": {
+        "name": "表格机器学习 (Tabular ML)",
+        "description": "用于通用机器学习实践的结构化 CSV 数据集。"
+      },
+      "zh-tw": {
+        "name": "表格機器學習 (Tabular ML)",
+        "description": "用於一般機器學習實作的結構化 CSV 資料集。"
+      },
+      "ja": {
+        "name": "テーブル機械学習 (Tabular ML)",
+        "description": "一般的な機械学習実習向けの構造化 CSV データセットです。"
+      }
+    }
+  },
+  {
+    "id": "deep-learning",
+    "translations": {
+      "en": {
+        "name": "Deep Learning",
+        "description": "Neural network and deep learning training datasets."
+      },
+      "ko": {
+        "name": "딥러닝 교육 (Deep Learning)",
+        "description": "신경망 및 딥러닝 실습 과정에 사용되는 데이터셋입니다."
+      },
+      "zh-cn": {
+        "name": "深度学习 (Deep Learning)",
+        "description": "用于神经网络与深度学习培训课程的数据集。"
+      },
+      "zh-tw": {
+        "name": "深度學習 (Deep Learning)",
+        "description": "用於神經網路與深度學習培訓課程的資料集。"
+      },
+      "ja": {
+        "name": "ディープラーニング (Deep Learning)",
+        "description": "ニューラルネットワーク・深層学習講座向けのデータセットです。"
+      }
+    }
+  },
+  {
+    "id": "computer-vision",
+    "translations": {
+      "en": {
+        "name": "Computer Vision",
+        "description": "Image datasets for visual inspection and deep learning practice."
+      },
+      "ko": {
+        "name": "컴퓨터 비전 (Computer Vision)",
+        "description": "시각 검사 및 딥러닝 실습을 위한 이미지 데이터셋입니다."
+      },
+      "zh-cn": {
+        "name": "计算机视觉 (Computer Vision)",
+        "description": "用于视觉检测与深度学习实践的图像数据集。"
+      },
+      "zh-tw": {
+        "name": "電腦視覺 (Computer Vision)",
+        "description": "用於視覺檢測與深度學習實作的影像資料集。"
+      },
+      "ja": {
+        "name": "コンピュータビジョン (Computer Vision)",
+        "description": "視覚検査や深層学習実習向けの画像データセットです。"
+      }
+    }
+  },
+  {
+    "id": "image-classification",
+    "translations": {
+      "en": {
+        "name": "Image Classification",
+        "description": "Labeled image collections for multi-class and binary classification."
+      },
+      "ko": {
+        "name": "이미지 분류 (Image Classification)",
+        "description": "이진 및 다중 클래스 이미지 분류 실습용 데이터셋입니다."
+      },
+      "zh-cn": {
+        "name": "图像分类 (Image Classification)",
+        "description": "用于二分类与多分类实践的标注图像集合。"
+      },
+      "zh-tw": {
+        "name": "影像分類 (Image Classification)",
+        "description": "用於二元與多元分類實作的標註影像集合。"
+      },
+      "ja": {
+        "name": "画像分類 (Image Classification)",
+        "description": "二値分類および多クラス画像分類向けのラベル付き画像集です。"
+      }
+    }
+  },
+  {
+    "id": "object-detection",
+    "translations": {
+      "en": {
+        "name": "Object Detection",
+        "description": "Annotated datasets for locating and classifying objects in images."
+      },
+      "ko": {
+        "name": "객체 탐지 (Object Detection)",
+        "description": "이미지 내 객체 위치 탐색 및 분류 실습용 데이터셋입니다."
+      },
+      "zh-cn": {
+        "name": "目标检测 (Object Detection)",
+        "description": "用于在图像中定位与识别目标的标注数据集。"
+      },
+      "zh-tw": {
+        "name": "物件偵測 (Object Detection)",
+        "description": "用於在影像中定位與辨識物件的標註資料集。"
+      },
+      "ja": {
+        "name": "物体検出 (Object Detection)",
+        "description": "画像内の物体位置特定と分類実習向けの注釈付きデータセットです。"
+      }
+    }
+  },
+  {
+    "id": "time-series",
+    "translations": {
+      "en": {
+        "name": "Time Series",
+        "description": "Sequential and timestamped datasets for forecasting and trend analysis."
+      },
+      "ko": {
+        "name": "시계열 (Time Series)",
+        "description": "예측 및 추세 분석을 위한 시계열 데이터셋입니다."
+      },
+      "zh-cn": {
+        "name": "时间序列 (Time Series)",
+        "description": "用于预测与趋势分析的时序数据集。"
+      },
+      "zh-tw": {
+        "name": "時間序列 (Time Series)",
+        "description": "用於預測與趨勢分析的時序資料集。"
+      },
+      "ja": {
+        "name": "時系列 (Time Series)",
+        "description": "予測やトレンド分析向けの時系列データセットです。"
+      }
+    }
+  },
+  {
+    "id": "regression",
+    "translations": {
+      "en": {
+        "name": "Regression",
+        "description": "Continuous target prediction datasets for regression modeling."
+      },
+      "ko": {
+        "name": "회귀 (Regression)",
+        "description": "연속형 타깃 값 예측을 위한 회귀 모델링 데이터셋입니다."
+      },
+      "zh-cn": {
+        "name": "回归 (Regression)",
+        "description": "用于连续目标值预测的回归建模数据集。"
+      },
+      "zh-tw": {
+        "name": "迴歸 (Regression)",
+        "description": "用於連續目標值預測的迴歸建模資料集。"
+      },
+      "ja": {
+        "name": "回帰 (Regression)",
+        "description": "連続値の予測モデリング向け回帰データセットです。"
+      }
+    }
+  },
+  {
+    "id": "classification",
+    "translations": {
+      "en": {
+        "name": "Classification",
+        "description": "Categorical target prediction datasets for classification modeling."
+      },
+      "ko": {
+        "name": "분류 (Classification)",
+        "description": "범주형 타깃 값 예측을 위한 분류 모델링 데이터셋입니다."
+      },
+      "zh-cn": {
+        "name": "分类 (Classification)",
+        "description": "用于类别目标值预测的分类建模数据集。"
+      },
+      "zh-tw": {
+        "name": "分類 (Classification)",
+        "description": "用於類別目標值預測的分類建模資料集。"
+      },
+      "ja": {
+        "name": "分類 (Classification)",
+        "description": "カテゴリ値の予測モデリング向け分類データセットです。"
+      }
+    }
+  }
+]

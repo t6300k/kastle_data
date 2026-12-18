@@ -1,0 +1,189 @@
+{
+  "site": {
+    "name": "KASTLE 글로벌 데이터셋 포털",
+    "subtitle": "글로벌 데이터셋 포털",
+    "tagline": "교육용 AI·머신러닝 실습 데이터셋",
+    "pageTitleHome": "KASTLE 글로벌 데이터셋 포털 — AI 학습을 위한 데이터셋",
+    "pageTitleDatasets": "데이터셋 — KASTLE 글로벌 데이터셋 포털",
+    "pageTitleCategories": "카테고리 — KASTLE 글로벌 데이터셋 포털",
+    "pageTitleAbout": "소개 — KASTLE 글로벌 데이터셋 포털",
+    "metaDescription": "KASTLE과 함께 머신러닝 및 딥러닝 실습용 데이터셋을 탐색하고 다운로드하세요."
+  },
+  "nav": {
+    "skipToContent": "본문으로 바로가기",
+    "home": "홈",
+    "datasets": "데이터셋",
+    "categories": "카테고리",
+    "about": "소개",
+    "selectLanguage": "언어 선택",
+    "toggleMenu": "메뉴 열기/닫기"
+  },
+  "hero": {
+    "eyebrow": "KASTLE 교육용 데이터 카탈로그",
+    "title": "Datasets for AI Learning",
+    "subtitle": "KASTLE과 함께 머신러닝 및 딥러닝 실습용 데이터셋을 탐색해 보세요.",
+    "searchPlaceholder": "데이터셋 이름, 설명 또는 태그로 검색...",
+    "searchButton": "검색",
+    "exploreButton": "데이터셋 탐색",
+    "aboutButton": "KASTLE 소개"
+  },
+  "home": {
+    "browseCategories": "카테고리별 탐색",
+    "browseCategoriesDesc": "AI 및 머신러닝 과제 유형별로 정리된 데이터셋을 찾아보세요.",
+    "allCategories": "전체 카테고리 →",
+    "featuredDatasets": "추천 데이터셋",
+    "featuredDatasetsDesc": "KASTLE 실습 교육 과정에서 추천하는 주요 데이터셋입니다.",
+    "viewAll": "전체 보기 →",
+    "latestDatasets": "최신 데이터셋",
+    "latestDatasetsDesc": "최근 등록되거나 업데이트된 교육용 데이터셋입니다.",
+    "aboutTitle": "KASTLE 글로벌 데이터셋 포털 소개",
+    "aboutDesc": "본 포털은 KASTLE AI·머신러닝 교육 프로그램에서 사용하는 실습 데이터셋을 회원가입 없이 누구나 쉽게 검색하고 다운로드할 수 있도록 제공합니다.",
+    "learnMore": "자세히 보기"
+  },
+  "categories": {
+    "pageTitle": "카테고리",
+    "pageDescription": "머신러닝 및 딥러닝 분야별 KASTLE 교육용 데이터셋을 탐색하세요.",
+    "countSingular": "{count}개 데이터셋",
+    "countPlural": "{count}개 데이터셋",
+    "names": {
+      "tabular-ml": "정형 머신러닝 (Tabular ML)",
+      "computer-vision": "컴퓨터 비전 (Computer Vision)",
+      "image-classification": "이미지 분류 (Image Classification)",
+      "object-detection": "객체 탐지 (Object Detection)",
+      "time-series": "시계열 (Time Series)",
+      "regression": "회귀 (Regression)",
+      "classification": "분류 (Classification)"
+    },
+    "descriptions": {
+      "tabular-ml": "일반 머신러닝 실습을 위한 정형 CSV 데이터셋입니다.",
+      "computer-vision": "시각 검사 및 딥러닝 실습을 위한 이미지 데이터셋입니다.",
+      "image-classification": "이진 및 다중 클래스 이미지 분류 실습용 데이터셋입니다.",
+      "object-detection": "이미지 내 객체 위치 탐색 및 분류 실습용 데이터셋입니다.",
+      "time-series": "예측 및 추세 분석을 위한 시계열 데이터셋입니다.",
+      "regression": "연속형 타깃 값 예측을 위한 회귀 모델링 데이터셋입니다.",
+      "classification": "범주형 타깃 값 예측을 위한 분류 모델링 데이터셋입니다."
+    }
+  },
+  "datasets": {
+    "pageTitle": "데이터셋",
+    "pageDescription": "머신러닝과 딥러닝 실습을 위한 공개 교육용 데이터셋을 검색하고 필터링하세요.",
+    "searchLabel": "검색",
+    "searchPlaceholder": "이름, 설명 또는 태그로 검색...",
+    "categoryLabel": "카테고리",
+    "allCategories": "전체 카테고리",
+    "problemTypeLabel": "문제 유형",
+    "allProblemTypes": "전체 문제 유형",
+    "formatLabel": "파일 형식",
+    "allFormats": "전체 형식",
+    "sortLabel": "정렬",
+    "sortLatest": "정렬: 최신 업데이트순",
+    "sortTitle": "정렬: 이름순",
+    "sortSize": "정렬: 파일 크기순",
+    "showingCount": "총 {count}개의 데이터셋",
+    "showingCountSingular": "총 {count}개의 데이터셋",
+    "resetFilters": "필터 초기화",
+    "emptyTitle": "검색 결과가 없습니다",
+    "emptyDesc": "검색어를 변경하거나 적용된 필터를 초기화해 보세요.",
+    "featuredBadge": "추천",
+    "sizeLabel": "크기",
+    "versionLabel": "버전",
+    "updatedLabel": "업데이트",
+    "viewDetails": "상세 보기",
+    "problemTypes": {
+      "classification": "분류 (Classification)",
+      "regression": "회귀 (Regression)",
+      "object-detection": "객체 탐지 (Object Detection)",
+      "time-series": "시계열 (Time Series)",
+      "preprocessing": "전처리 및 정형 실습"
+    }
+  },
+  "detail": {
+    "notFoundTitle": "데이터셋을 찾을 수 없습니다",
+    "notFoundDesc": "요청하신 데이터셋이 존재하지 않거나 현재 공개 상태가 아닙니다.",
+    "backToDatasets": "데이터셋 목록으로",
+    "infoTitle": "데이터셋 상세정보",
+    "downloadTitle": "다운로드",
+    "notProvided": "제공되지 않음",
+    "downloadPreparingTitle": "다운로드 링크 준비 중입니다.",
+    "downloadPreparingDesc": "GitHub Releases 게시가 완료되면 다운로드 링크, SHA-256 체크섬 및 분할 파일 복원 안내가 제공됩니다.",
+    "downloadNotAvailable": "다운로드 준비 중",
+    "fields": {
+      "name": "데이터셋 이름",
+      "description": "설명",
+      "category": "카테고리",
+      "problemType": "문제 유형",
+      "learningObjective": "학습 목적",
+      "format": "파일 형식",
+      "fileSize": "파일 크기",
+      "count": "행 수 / 이미지 수",
+      "target": "타깃 컬럼",
+      "models": "추천 모델",
+      "license": "라이선스",
+      "source": "출처",
+      "version": "버전",
+      "updatedAt": "최근 업데이트",
+      "checksum": "SHA-256 체크섬"
+    }
+  },
+  "about": {
+    "pageTitle": "KASTLE 글로벌 데이터셋 포털 소개",
+    "pageDescription": "국내외 KASTLE AI·머신러닝 학습자를 위해 구성된 정적 교육용 데이터셋 카탈로그입니다.",
+    "purposeTitle": "운영 목적",
+    "purposeDesc": "KASTLE 글로벌 데이터셋 포털은 AI 및 머신러닝 실습 교육에 필요한 데이터셋을 체계적으로 제공합니다. 학습자는 별도의 회원가입이나 로그인 없이 데이터셋을 검색하고 다운로드할 수 있습니다.",
+    "distributionTitle": "데이터셋 배포 방식",
+    "distributionItems": [
+      "포털 웹사이트는 GitHub Pages 기반 정적 웹사이트로 운영됩니다.",
+      "실제 데이터셋 파일은 공개 GitHub Releases를 통해 배포됩니다.",
+      "2GB를 초과하는 데이터셋은 1.9GB 이하 조각으로 분할 배포하며, 복원 방법과 SHA-256 검증 안내를 함께 제공합니다.",
+      "안내: 무료 호스팅 인프라 특성상 서비스 가용성과 다운로드 속도는 GitHub 환경에 따라 달라질 수 있습니다."
+    ]
+  },
+  "sidebar": {
+    "allDatasets": "전체 데이터셋",
+    "trainingPrograms": "교육 과정별 분류",
+    "allPrograms": "전체 교육 과정",
+    "programFilterLabel": "교육 과정",
+    "portalSubtitle": "Dataset Portal",
+    "portalHeading": "KASTLE Datasets",
+    "portalLead": "KASTLE 교육 과정별 실습용 데이터셋을 다운로드하세요.",
+    "toggleCategories": "교육 과정 선택"
+  },
+  "download": {
+    "button": "다운로드",
+    "detailsLink": "상세보기",
+    "preparing": "준비 중",
+    "splitDownload": "분할 다운로드",
+    "fileListTitle": "릴리스 파일 목록",
+    "copySha": "SHA-256 복사",
+    "copied": "복사됨",
+    "shaNotProvided": "SHA-256 체크섬이 아직 등록되지 않았습니다.",
+    "invalidUrlWarning": "유효하지 않은 다운로드 링크입니다. 관리자에게 문의해 주세요.",
+    "emptyFilesNotice": "이 데이터셋에 등록된 릴리스 파일이 아직 없습니다.",
+    "releaseTagLabel": "릴리스 태그",
+    "verifyLicenseNotice": "라이선스 및 출처 정보는 최종 배포 전 검증이 필요합니다.",
+    "splitBadge": "분할 파일 (>2GB)",
+    "prevPage": "이전",
+    "nextPage": "다음"
+  },
+  "split": {
+    "title": "대용량 분할 파일 복원 안내 (>2 GB)",
+    "summary": "이 데이터셋은 GitHub Releases 단일 파일 2 GiB 제한을 초과하여 순서대로 분할된 바이너리 조각으로 제공됩니다.",
+    "originalSize": "전체 원본 크기",
+    "partCount": "분할 파일 개수",
+    "diskSpace": "필요 디스크 여유 공간",
+    "stepOrder": "1. 모든 분할 파일을 순서대로 같은 폴더에 다운로드하세요.",
+    "stepRestore": "2. 사용 중인 OS 명령어로 원본 파일을 병합하세요:",
+    "windowsLabel": "Windows (명령 프롬프트 / .bat)",
+    "unixLabel": "macOS / Linux (터미널)",
+    "sevenZipNote": "이 파일은 7-Zip 분할 압축 방식입니다. 7-Zip으로 첫 번째 조각(.001)을 열어 압축을 해제하세요.",
+    "stepVerify": "3. 복원된 원본 파일의 SHA-256 체크섬을 게시된 값과 비교하세요:",
+    "copyCmd": "복사",
+    "copiedCmd": "복사됨",
+    "downloadBat": "RESTORE-WINDOWS.bat 다운로드",
+    "downloadSums": "SHA256SUMS.txt 다운로드",
+    "originalShaLabel": "복원 원본 SHA-256"
+  },
+  "common": {
+    "noscript": "데이터셋 카탈로그를 탐색하고 검색하려면 JavaScript를 활성화해 주세요."
+  }
+}

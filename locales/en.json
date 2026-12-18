@@ -1,0 +1,189 @@
+{
+  "site": {
+    "name": "KASTLE Global Dataset Portal",
+    "subtitle": "Global Dataset Portal",
+    "tagline": "Educational AI & Machine Learning Datasets",
+    "pageTitleHome": "KASTLE Global Dataset Portal — Datasets for AI Learning",
+    "pageTitleDatasets": "Datasets — KASTLE Global Dataset Portal",
+    "pageTitleCategories": "Categories — KASTLE Global Dataset Portal",
+    "pageTitleAbout": "About — KASTLE Global Dataset Portal",
+    "metaDescription": "Explore practical datasets for Machine Learning and Deep Learning with KASTLE."
+  },
+  "nav": {
+    "skipToContent": "Skip to main content",
+    "home": "Home",
+    "datasets": "Datasets",
+    "categories": "Categories",
+    "about": "About",
+    "selectLanguage": "Select language",
+    "toggleMenu": "Toggle navigation menu"
+  },
+  "hero": {
+    "eyebrow": "KASTLE Educational Data Catalog",
+    "title": "Datasets for AI Learning",
+    "subtitle": "Explore practical datasets for Machine Learning and Deep Learning with KASTLE.",
+    "searchPlaceholder": "Search datasets by name, description, or tag...",
+    "searchButton": "Search",
+    "exploreButton": "Explore Datasets",
+    "aboutButton": "About KASTLE"
+  },
+  "home": {
+    "browseCategories": "Browse by Category",
+    "browseCategoriesDesc": "Find datasets organized by AI and machine learning task.",
+    "allCategories": "All Categories →",
+    "featuredDatasets": "Featured Datasets",
+    "featuredDatasetsDesc": "Recommended datasets for hands-on KASTLE training sessions.",
+    "viewAll": "View All →",
+    "latestDatasets": "Latest Datasets",
+    "latestDatasetsDesc": "Recently added or updated educational datasets.",
+    "aboutTitle": "About KASTLE Global Dataset Portal",
+    "aboutDesc": "This portal provides direct access to practical datasets used in KASTLE AI and Machine Learning education programs without requiring account registration.",
+    "learnMore": "Learn More"
+  },
+  "categories": {
+    "pageTitle": "Categories",
+    "pageDescription": "Browse KASTLE educational datasets by machine learning and deep learning category.",
+    "countSingular": "{count} dataset",
+    "countPlural": "{count} datasets",
+    "names": {
+      "tabular-ml": "Tabular ML",
+      "computer-vision": "Computer Vision",
+      "image-classification": "Image Classification",
+      "object-detection": "Object Detection",
+      "time-series": "Time Series",
+      "regression": "Regression",
+      "classification": "Classification"
+    },
+    "descriptions": {
+      "tabular-ml": "Structured CSV datasets for general machine learning workflows.",
+      "computer-vision": "Image datasets for visual inspection and deep learning practice.",
+      "image-classification": "Labeled image collections for multi-class and binary classification.",
+      "object-detection": "Annotated datasets for locating and classifying objects in images.",
+      "time-series": "Sequential and timestamped datasets for forecasting and trend analysis.",
+      "regression": "Continuous target prediction datasets for regression modeling.",
+      "classification": "Categorical target prediction datasets for classification modeling."
+    }
+  },
+  "datasets": {
+    "pageTitle": "Datasets",
+    "pageDescription": "Search and filter public educational datasets for machine learning and deep learning.",
+    "searchLabel": "Search",
+    "searchPlaceholder": "Search by name, description, or tag...",
+    "categoryLabel": "Category",
+    "allCategories": "All Categories",
+    "problemTypeLabel": "Problem Type",
+    "allProblemTypes": "All Problem Types",
+    "formatLabel": "File Format",
+    "allFormats": "All Formats",
+    "sortLabel": "Sort By",
+    "sortLatest": "Sort: Latest Updated",
+    "sortTitle": "Sort: Name (A-Z)",
+    "sortSize": "Sort: File Size",
+    "showingCount": "Showing {count} datasets",
+    "showingCountSingular": "Showing {count} dataset",
+    "resetFilters": "Reset Filters",
+    "emptyTitle": "No datasets found",
+    "emptyDesc": "Try adjusting your search keywords or resetting the active filters.",
+    "featuredBadge": "Featured",
+    "sizeLabel": "Size",
+    "versionLabel": "Version",
+    "updatedLabel": "Updated",
+    "viewDetails": "View Details",
+    "problemTypes": {
+      "classification": "Classification",
+      "regression": "Regression",
+      "object-detection": "Object Detection",
+      "time-series": "Time Series",
+      "preprocessing": "Preprocessing & Tabular"
+    }
+  },
+  "detail": {
+    "notFoundTitle": "Dataset not found",
+    "notFoundDesc": "The requested dataset could not be found or is not currently published.",
+    "backToDatasets": "Back to Datasets",
+    "infoTitle": "Dataset Information",
+    "downloadTitle": "Download",
+    "notProvided": "Not provided",
+    "downloadPreparingTitle": "Download link in preparation.",
+    "downloadPreparingDesc": "GitHub Releases links, SHA-256 checksums, and split-file restoration guides will be connected once the release is published.",
+    "downloadNotAvailable": "Download Not Available Yet",
+    "fields": {
+      "name": "Dataset Name",
+      "description": "Description",
+      "category": "Category",
+      "problemType": "Problem Type",
+      "learningObjective": "Learning Objective",
+      "format": "File Format",
+      "fileSize": "File Size",
+      "count": "Number of Rows / Images",
+      "target": "Target Column",
+      "models": "Recommended Models",
+      "license": "License",
+      "source": "Source",
+      "version": "Version",
+      "updatedAt": "Last Updated",
+      "checksum": "SHA-256 Checksum"
+    }
+  },
+  "about": {
+    "pageTitle": "About KASTLE Global Dataset Portal",
+    "pageDescription": "An open static dataset catalog designed for KASTLE AI and Machine Learning learners worldwide.",
+    "purposeTitle": "Purpose",
+    "purposeDesc": "KASTLE Global Dataset Portal provides structured access to practical educational datasets used in AI and machine learning exercises. Learners can browse, search, and download datasets without creating an account.",
+    "distributionTitle": "How Datasets Are Distributed",
+    "distributionItems": [
+      "The portal is hosted as a static website on GitHub Pages.",
+      "Dataset files are distributed through public GitHub Releases.",
+      "Datasets larger than 2 GB are split into parts under 1.9 GB with restoration instructions and SHA-256 verification guides.",
+      "Notice: Availability and download speeds depend on GitHub's free hosting infrastructure."
+    ]
+  },
+  "sidebar": {
+    "allDatasets": "All Datasets",
+    "trainingPrograms": "Training Programs",
+    "allPrograms": "All Training Programs",
+    "programFilterLabel": "Training Program",
+    "portalSubtitle": "Dataset Portal",
+    "portalHeading": "KASTLE Datasets",
+    "portalLead": "Download practical datasets organized by KASTLE training program.",
+    "toggleCategories": "Training Programs"
+  },
+  "download": {
+    "button": "Download",
+    "detailsLink": "View Details",
+    "preparing": "Preparing",
+    "splitDownload": "Download Parts",
+    "fileListTitle": "Release Files",
+    "copySha": "Copy SHA-256",
+    "copied": "Copied",
+    "shaNotProvided": "SHA-256 checksum has not been published yet.",
+    "invalidUrlWarning": "This release link is invalid or unavailable. Please contact the administrator.",
+    "emptyFilesNotice": "No release files have been attached to this dataset yet.",
+    "releaseTagLabel": "Release Tag",
+    "verifyLicenseNotice": "License and source metadata are marked for verification before public redistribution.",
+    "splitBadge": "Split Archive (>2GB)",
+    "prevPage": "Previous",
+    "nextPage": "Next"
+  },
+  "split": {
+    "title": "Large Split Archive Guide (>2 GB)",
+    "summary": "This dataset exceeds GitHub Releases' 2 GiB single-file limit and is distributed in sequential binary-split parts.",
+    "originalSize": "Original Archive Size",
+    "partCount": "Number of Parts",
+    "diskSpace": "Required Free Disk Space",
+    "stepOrder": "1. Download all parts in order into the same folder.",
+    "stepRestore": "2. Merge the parts using the command for your OS:",
+    "windowsLabel": "Windows (Command Prompt / .bat)",
+    "unixLabel": "macOS / Linux (Terminal)",
+    "sevenZipNote": "This archive uses 7-Zip multi-volume compression. Open the first part (.001) with 7-Zip to extract.",
+    "stepVerify": "3. Verify SHA-256 checksum of the restored file:",
+    "copyCmd": "Copy",
+    "copiedCmd": "Copied",
+    "downloadBat": "Download RESTORE-WINDOWS.bat",
+    "downloadSums": "Download SHA256SUMS.txt",
+    "originalShaLabel": "Restored File SHA-256"
+  },
+  "common": {
+    "noscript": "JavaScript is required to browse and search the dataset catalog."
+  }
+}

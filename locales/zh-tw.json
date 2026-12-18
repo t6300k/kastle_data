@@ -1,0 +1,189 @@
+{
+  "site": {
+    "name": "KASTLE 全球資料集入口網站",
+    "subtitle": "全球資料集入口網站",
+    "tagline": "AI 與機器學習教學資料集",
+    "pageTitleHome": "KASTLE 全球資料集入口網站 — 用於 AI 學習的資料集",
+    "pageTitleDatasets": "資料集 — KASTLE 全球資料集入口網站",
+    "pageTitleCategories": "分類 — KASTLE 全球資料集入口網站",
+    "pageTitleAbout": "關於 — KASTLE 全球資料集入口網站",
+    "metaDescription": "透過 KASTLE 探索適用於機器學習與深度學習實作的實用資料集。"
+  },
+  "nav": {
+    "skipToContent": "跳至主要內容",
+    "home": "首頁",
+    "datasets": "資料集",
+    "categories": "分類",
+    "about": "關於",
+    "selectLanguage": "選擇語言",
+    "toggleMenu": "切換導覽選單"
+  },
+  "hero": {
+    "eyebrow": "KASTLE 教學資料目錄",
+    "title": "Datasets for AI Learning",
+    "subtitle": "與 KASTLE 一起探索適用於機器學習與深度學習實作的資料集。",
+    "searchPlaceholder": "依名稱、說明或標籤搜尋資料集...",
+    "searchButton": "搜尋",
+    "exploreButton": "探索資料集",
+    "aboutButton": "關於 KASTLE"
+  },
+  "home": {
+    "browseCategories": "依分類瀏覽",
+    "browseCategoriesDesc": "依 AI 與機器學習任務類型尋找資料集。",
+    "allCategories": "全部分類 →",
+    "featuredDatasets": "精選資料集",
+    "featuredDatasetsDesc": "適用於 KASTLE 實作課程的推薦資料集。",
+    "viewAll": "檢視全部 →",
+    "latestDatasets": "最新資料集",
+    "latestDatasetsDesc": "近期新增或更新的教學資料集。",
+    "aboutTitle": "關於 KASTLE 全球資料集入口網站",
+    "aboutDesc": "本入口網站為 KASTLE AI 與機器學習教育課程提供實作資料集的直接存取，無需註冊帳號即可搜尋並下載。",
+    "learnMore": "了解更多"
+  },
+  "categories": {
+    "pageTitle": "分類",
+    "pageDescription": "依機器學習與深度學習類別瀏覽 KASTLE 教學資料集。",
+    "countSingular": "{count} 個資料集",
+    "countPlural": "{count} 個資料集",
+    "names": {
+      "tabular-ml": "表格機器學習 (Tabular ML)",
+      "computer-vision": "電腦視覺 (Computer Vision)",
+      "image-classification": "影像分類 (Image Classification)",
+      "object-detection": "物件偵測 (Object Detection)",
+      "time-series": "時間序列 (Time Series)",
+      "regression": "迴歸 (Regression)",
+      "classification": "分類 (Classification)"
+    },
+    "descriptions": {
+      "tabular-ml": "用於一般機器學習實作的結構化 CSV 資料集。",
+      "computer-vision": "用於視覺檢測與深度學習實作的影像資料集。",
+      "image-classification": "用於二元與多元分類實作的標註影像集合。",
+      "object-detection": "用於在影像中定位與辨識物件的標註資料集。",
+      "time-series": "用於預測與趨勢分析的時序資料集。",
+      "regression": "用於連續目標值預測的迴歸建模資料集。",
+      "classification": "用於類別目標值預測的分類建模資料集。"
+    }
+  },
+  "datasets": {
+    "pageTitle": "資料集",
+    "pageDescription": "搜尋並篩選適用於機器學習與深度學習的公開教學資料集。",
+    "searchLabel": "搜尋",
+    "searchPlaceholder": "依名稱、說明或標籤搜尋...",
+    "categoryLabel": "分類",
+    "allCategories": "全部分類",
+    "problemTypeLabel": "問題類型",
+    "allProblemTypes": "全部問題類型",
+    "formatLabel": "檔案格式",
+    "allFormats": "全部格式",
+    "sortLabel": "排序",
+    "sortLatest": "排序：最新更新",
+    "sortTitle": "排序：名稱",
+    "sortSize": "排序：檔案大小",
+    "showingCount": "共顯示 {count} 個資料集",
+    "showingCountSingular": "共顯示 {count} 個資料集",
+    "resetFilters": "重設篩選",
+    "emptyTitle": "找不到符合的資料集",
+    "emptyDesc": "請嘗試調整搜尋關鍵字或重設目前的篩選條件。",
+    "featuredBadge": "精選",
+    "sizeLabel": "大小",
+    "versionLabel": "版本",
+    "updatedLabel": "更新日期",
+    "viewDetails": "檢視詳情",
+    "problemTypes": {
+      "classification": "分類",
+      "regression": "迴歸",
+      "object-detection": "物件偵測",
+      "time-series": "時間序列",
+      "preprocessing": "資料前處理與表格實作"
+    }
+  },
+  "detail": {
+    "notFoundTitle": "找不到該資料集",
+    "notFoundDesc": "請求的資料集不存在或目前尚未公開發佈。",
+    "backToDatasets": "返回資料集列表",
+    "infoTitle": "資料集詳細資訊",
+    "downloadTitle": "下載",
+    "notProvided": "未提供",
+    "downloadPreparingTitle": "下載連結準備中。",
+    "downloadPreparingDesc": "GitHub Releases 發佈完成後，將提供下載連結、SHA-256 雜湊值及分割檔還原指南。",
+    "downloadNotAvailable": "暫無法下載",
+    "fields": {
+      "name": "資料集名稱",
+      "description": "說明",
+      "category": "分類",
+      "problemType": "問題類型",
+      "learningObjective": "學習目標",
+      "format": "檔案格式",
+      "fileSize": "檔案大小",
+      "count": "資料筆數 / 影像數",
+      "target": "目標欄位",
+      "models": "推薦模型",
+      "license": "授權條款",
+      "source": "來源",
+      "version": "版本",
+      "updatedAt": "最近更新",
+      "checksum": "SHA-256 雜湊值"
+    }
+  },
+  "about": {
+    "pageTitle": "關於 KASTLE 全球資料集入口網站",
+    "pageDescription": "為全球 KASTLE AI 與機器學習學習者設計的靜態教學資料集目錄。",
+    "purposeTitle": "服務宗旨",
+    "purposeDesc": "KASTLE 全球資料集入口網站為 AI 與機器學習課程提供結構化的實作資料集存取。學習者無需建立帳號即可搜尋並下載資料集。",
+    "distributionTitle": "資料集發佈方式",
+    "distributionItems": [
+      "入口網站以靜態網頁形式託管於 GitHub Pages。",
+      "實際資料集檔案透過公開的 GitHub Releases 發佈。",
+      "超過 2GB 的資料集會分割為 1.9GB 以下的檔案片段，並提供還原方法與 SHA-256 驗證說明。",
+      "備註：受免費託管基礎設施限制，服務可用性與下載速度取決於 GitHub 環境。"
+    ]
+  },
+  "sidebar": {
+    "allDatasets": "全部資料集",
+    "trainingPrograms": "培訓課程分類",
+    "allPrograms": "全部培訓課程",
+    "programFilterLabel": "培訓課程",
+    "portalSubtitle": "Dataset Portal",
+    "portalHeading": "KASTLE Datasets",
+    "portalLead": "依 KASTLE 培訓課程下載實作資料集。",
+    "toggleCategories": "選擇課程分類"
+  },
+  "download": {
+    "button": "下載",
+    "detailsLink": "檢視詳情",
+    "preparing": "準備中",
+    "splitDownload": "分割檔下載",
+    "fileListTitle": "發佈檔案列表",
+    "copySha": "複製 SHA-256",
+    "copied": "已複製",
+    "shaNotProvided": "尚未發佈 SHA-256 雜湊值。",
+    "invalidUrlWarning": "此下載連結無效或無法使用，請聯絡管理員。",
+    "emptyFilesNotice": "此資料集尚未附加發佈檔案。",
+    "releaseTagLabel": "發佈標籤",
+    "verifyLicenseNotice": "授權條款與來源資訊需於正式公開發佈前完成確認。",
+    "splitBadge": "分割檔案 (>2GB)",
+    "prevPage": "上一頁",
+    "nextPage": "下一頁"
+  },
+  "split": {
+    "title": "大型分割檔還原指南 (>2 GB)",
+    "summary": "此資料集超過 GitHub Releases 單檔 2 GiB 限制，依序分割為多個二進位片段發佈。",
+    "originalSize": "原始檔案總大小",
+    "partCount": "分割檔數量",
+    "diskSpace": "所需可用磁碟空間",
+    "stepOrder": "1. 依序將所有分割檔下載至同一個資料夾。",
+    "stepRestore": "2. 使用對應作業系統的指令合併還原原始檔案：",
+    "windowsLabel": "Windows（命令提示字元 / .bat）",
+    "unixLabel": "macOS / Linux（終端機）",
+    "sevenZipNote": "此壓縮檔採用 7-Zip 分割壓縮方式，請使用 7-Zip 開啟第一個片段 (.001) 進行解壓縮。",
+    "stepVerify": "3. 驗證還原後檔案的 SHA-256 並與公佈值比對：",
+    "copyCmd": "複製",
+    "copiedCmd": "已複製",
+    "downloadBat": "下載 RESTORE-WINDOWS.bat",
+    "downloadSums": "下載 SHA256SUMS.txt",
+    "originalShaLabel": "還原檔案 SHA-256"
+  },
+  "common": {
+    "noscript": "請啟用 JavaScript 以瀏覽與搜尋資料集目錄。"
+  }
+}

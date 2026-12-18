@@ -1,0 +1,189 @@
+{
+  "site": {
+    "name": "KASTLE グローバルデータセットポータル",
+    "subtitle": "グローバルデータセットポータル",
+    "tagline": "教育用 AI・機械学習データセット",
+    "pageTitleHome": "KASTLE グローバルデータセットポータル — AI学習のためのデータセット",
+    "pageTitleDatasets": "データセット — KASTLE グローバルデータセットポータル",
+    "pageTitleCategories": "カテゴリー — KASTLE グローバルデータセットポータル",
+    "pageTitleAbout": "概要 — KASTLE グローバルデータセットポータル",
+    "metaDescription": "KASTLE と共に機械学習・深層学習の実践データセットを検索しダウンロードできます。"
+  },
+  "nav": {
+    "skipToContent": "メインコンテンツへ移動",
+    "home": "ホーム",
+    "datasets": "データセット",
+    "categories": "カテゴリー",
+    "about": "概要",
+    "selectLanguage": "言語を選択",
+    "toggleMenu": "メニューを開閉"
+  },
+  "hero": {
+    "eyebrow": "KASTLE 教育用データカタログ",
+    "title": "Datasets for AI Learning",
+    "subtitle": "KASTLE と共に機械学習および深層学習のための実践データセットを探索しましょう。",
+    "searchPlaceholder": "データセット名、説明、またはタグで検索...",
+    "searchButton": "検索",
+    "exploreButton": "データセットを探す",
+    "aboutButton": "KASTLE について"
+  },
+  "home": {
+    "browseCategories": "カテゴリーから探す",
+    "browseCategoriesDesc": "AI・機械学習のタスク別に整理されたデータセットを見つけられます。",
+    "allCategories": "すべてのカテゴリー →",
+    "featuredDatasets": "おすすめデータセット",
+    "featuredDatasetsDesc": "KASTLE の実践トレーニング講座で推奨されるデータセットです。",
+    "viewAll": "すべて見る →",
+    "latestDatasets": "最新データセット",
+    "latestDatasetsDesc": "最近追加または更新された教育用データセットです。",
+    "aboutTitle": "KASTLE グローバルデータセットポータルについて",
+    "aboutDesc": "本ポータルは、KASTLE の AI・機械学習教育プログラムで使用される実践データセットをアカウント登録なしで検索・ダウンロードできるよう提供しています。",
+    "learnMore": "詳しく見る"
+  },
+  "categories": {
+    "pageTitle": "カテゴリー",
+    "pageDescription": "機械学習および深層学習の分野別に KASTLE 教育用データセットを閲覧できます。",
+    "countSingular": "{count} 件のデータセット",
+    "countPlural": "{count} 件のデータセット",
+    "names": {
+      "tabular-ml": "テーブル機械学習 (Tabular ML)",
+      "computer-vision": "コンピュータビジョン (Computer Vision)",
+      "image-classification": "画像分類 (Image Classification)",
+      "object-detection": "物体検出 (Object Detection)",
+      "time-series": "時系列 (Time Series)",
+      "regression": "回帰 (Regression)",
+      "classification": "分類 (Classification)"
+    },
+    "descriptions": {
+      "tabular-ml": "一般的な機械学習実習向けの構造化 CSV データセットです。",
+      "computer-vision": "視覚検査や深層学習実習向けの画像データセットです。",
+      "image-classification": "二値分類および多クラス画像分類向けのラベル付き画像集です。",
+      "object-detection": "画像内の物体位置特定と分類実習向けの注釈付きデータセットです。",
+      "time-series": "予測やトレンド分析向けの時系列データセットです。",
+      "regression": "連続値の予測モデリング向け回帰データセットです。",
+      "classification": "カテゴリ値の予測モデリング向け分類データセットです。"
+    }
+  },
+  "datasets": {
+    "pageTitle": "データセット",
+    "pageDescription": "機械学習・深層学習向けの公開教育用データセットを検索・絞り込みできます。",
+    "searchLabel": "検索",
+    "searchPlaceholder": "名前、説明、タグで検索...",
+    "categoryLabel": "カテゴリー",
+    "allCategories": "すべてのカテゴリー",
+    "problemTypeLabel": "タスク種別",
+    "allProblemTypes": "すべてのタスク種別",
+    "formatLabel": "ファイル形式",
+    "allFormats": "すべての形式",
+    "sortLabel": "並び替え",
+    "sortLatest": "並び替え：更新日順",
+    "sortTitle": "並び替え：名前順",
+    "sortSize": "並び替え：ファイルサイズ順",
+    "showingCount": "{count} 件のデータセットを表示中",
+    "showingCountSingular": "{count} 件のデータセットを表示中",
+    "resetFilters": "フィルターをリセット",
+    "emptyTitle": "一致するデータセットが見つかりません",
+    "emptyDesc": "検索キーワードを変更するか、フィルターをリセットしてください。",
+    "featuredBadge": "おすすめ",
+    "sizeLabel": "サイズ",
+    "versionLabel": "バージョン",
+    "updatedLabel": "更新日",
+    "viewDetails": "詳細を見る",
+    "problemTypes": {
+      "classification": "分類",
+      "regression": "回帰",
+      "object-detection": "物体検出",
+      "time-series": "時系列",
+      "preprocessing": "前処理・テーブル実習"
+    }
+  },
+  "detail": {
+    "notFoundTitle": "データセットが見つかりません",
+    "notFoundDesc": "指定されたデータセットは存在しないか、現在公開されていません。",
+    "backToDatasets": "データセット一覧へ戻る",
+    "infoTitle": "データセット詳細情報",
+    "downloadTitle": "ダウンロード",
+    "notProvided": "未提供",
+    "downloadPreparingTitle": "ダウンロードリンクを準備中です。",
+    "downloadPreparingDesc": "GitHub Releases への公開完了後、ダウンロードリンク、SHA-256 チェックサム、分割ファイル復元手順が表示されます。",
+    "downloadNotAvailable": "ダウンロード準備中",
+    "fields": {
+      "name": "データセット名",
+      "description": "説明",
+      "category": "カテゴリー",
+      "problemType": "タスク種別",
+      "learningObjective": "学習目的",
+      "format": "ファイル形式",
+      "fileSize": "ファイルサイズ",
+      "count": "行数 / 画像数",
+      "target": "目的変数カラム",
+      "models": "推奨モデル",
+      "license": "ライセンス",
+      "source": "出典",
+      "version": "バージョン",
+      "updatedAt": "最終更新日",
+      "checksum": "SHA-256 チェックサム"
+    }
+  },
+  "about": {
+    "pageTitle": "KASTLE グローバルデータセットポータルについて",
+    "pageDescription": "世界中の KASTLE AI・機械学習学習者のために設計された静的教育用データセットカタログです。",
+    "purposeTitle": "目的",
+    "purposeDesc": "KASTLE グローバルデータセットポータルは、AI および機械学習の実践演習で使用されるデータセットを整理して提供します。学習者はアカウント登録なしでデータセットを検索・ダウンロードできます。",
+    "distributionTitle": "データセットの配布方法",
+    "distributionItems": [
+      "ポータルサイトは GitHub Pages 上の静的ウェブサイトとして公開されています。",
+      "実際のデータセットファイルは公開 GitHub Releases を通じて配布されます。",
+      "2GB を超えるデータセットは 1.9GB 以下の分割ファイルとして配布され、復元手順と SHA-256 検証手順が併記されます。",
+      "注記：無料ホスティング環境のため、可用性やダウンロード速度は GitHub のインフラ状況に依存します。"
+    ]
+  },
+  "sidebar": {
+    "allDatasets": "すべてのデータセット",
+    "trainingPrograms": "教育コース別分類",
+    "allPrograms": "すべての教育コース",
+    "programFilterLabel": "教育コース",
+    "portalSubtitle": "Dataset Portal",
+    "portalHeading": "KASTLE Datasets",
+    "portalLead": "KASTLE 教育コース別の実習用データセットをダウンロードできます。",
+    "toggleCategories": "コース分類を選択"
+  },
+  "download": {
+    "button": "ダウンロード",
+    "detailsLink": "詳細を見る",
+    "preparing": "準備中",
+    "splitDownload": "分割ダウンロード",
+    "fileListTitle": "リリースファイル一覧",
+    "copySha": "SHA-256 をコピー",
+    "copied": "コピー済み",
+    "shaNotProvided": "SHA-256 チェックサムはまだ公開されていません。",
+    "invalidUrlWarning": "このダウンロードリンクは無効または利用できません。管理者へお問い合わせください。",
+    "emptyFilesNotice": "このデータセットにはまだリリースファイルが登録されていません。",
+    "releaseTagLabel": "リリースタグ",
+    "verifyLicenseNotice": "ライセンスおよび出典情報は公開前に確認が必要です。",
+    "splitBadge": "分割ファイル (>2GB)",
+    "prevPage": "前へ",
+    "nextPage": "次へ"
+  },
+  "split": {
+    "title": "大容量分割ファイル復元ガイド (>2 GB)",
+    "summary": "このデータセットは GitHub Releases の単一ファイル 2 GiB 制限を超えるため、順次バイナリ分割ファイルとして配布されます。",
+    "originalSize": "元のアーカイブサイズ",
+    "partCount": "分割ファイル数",
+    "diskSpace": "必要なディスク空き容量",
+    "stepOrder": "1. すべての分割ファイルを順番に同じフォルダへダウンロードしてください。",
+    "stepRestore": "2. ご利用の OS に合わせたコマンドで元のファイルを結合してください：",
+    "windowsLabel": "Windows（コマンドプロンプト / .bat）",
+    "unixLabel": "macOS / Linux（ターミナル）",
+    "sevenZipNote": "このアーカイブは 7-Zip 分割圧縮形式です。7-Zip で最初のファイル (.001) を開いて展開してください。",
+    "stepVerify": "3. 復元したファイルの SHA-256 チェックサムを公開値と比較してください：",
+    "copyCmd": "コピー",
+    "copiedCmd": "コピー済み",
+    "downloadBat": "RESTORE-WINDOWS.bat をダウンロード",
+    "downloadSums": "SHA256SUMS.txt をダウンロード",
+    "originalShaLabel": "復元ファイル SHA-256"
+  },
+  "common": {
+    "noscript": "データセットカタログを閲覧・検索するには JavaScript を有効にしてください。"
+  }
+}

@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
+        xmlns:xhtml="http://www.w3.org/1999/xhtml">
+  <url>
+    <loc>https://t6300k.github.io/kastle_data/en/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://t6300k.github.io/kastle_data/en/"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://t6300k.github.io/kastle_data/ko/"/>
+    <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://t6300k.github.io/kastle_data/zh-cn/"/>
+    <xhtml:link rel="alternate" hreflang="zh-Hant" href="https://t6300k.github.io/kastle_data/zh-tw/"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://t6300k.github.io/kastle_data/ja/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://t6300k.github.io/kastle_data/en/"/>
+  </url>
+  <url>
+    <loc>https://t6300k.github.io/kastle_data/ko/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://t6300k.github.io/kastle_data/en/"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://t6300k.github.io/kastle_data/ko/"/>
+    <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://t6300k.github.io/kastle_data/zh-cn/"/>
+    <xhtml:link rel="alternate" hreflang="zh-Hant" href="https://t6300k.github.io/kastle_data/zh-tw/"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://t6300k.github.io/kastle_data/ja/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://t6300k.github.io/kastle_data/en/"/>
+  </url>
+  <url>
+    <loc>https://t6300k.github.io/kastle_data/zh-cn/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://t6300k.github.io/kastle_data/en/"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://t6300k.github.io/kastle_data/ko/"/>
+    <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://t6300k.github.io/kastle_data/zh-cn/"/>
+    <xhtml:link rel="alternate" hreflang="zh-Hant" href="https://t6300k.github.io/kastle_data/zh-tw/"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://t6300k.github.io/kastle_data/ja/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://t6300k.github.io/kastle_data/en/"/>
+  </url>
+  <url>
+    <loc>https://t6300k.github.io/kastle_data/zh-tw/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://t6300k.github.io/kastle_data/en/"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://t6300k.github.io/kastle_data/ko/"/>
+    <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://t6300k.github.io/kastle_data/zh-cn/"/>
+    <xhtml:link rel="alternate" hreflang="zh-Hant" href="https://t6300k.github.io/kastle_data/zh-tw/"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://t6300k.github.io/kastle_data/ja/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://t6300k.github.io/kastle_data/en/"/>
+  </url>
+  <url>
+    <loc>https://t6300k.github.io/kastle_data/ja/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://t6300k.github.io/kastle_data/en/"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://t6300k.github.io/kastle_data/ko/"/>
+    <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://t6300k.github.io/kastle_data/zh-cn/"/>
+    <xhtml:link rel="alternate" hreflang="zh-Hant" href="https://t6300k.github.io/kastle_data/zh-tw/"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://t6300k.github.io/kastle_data/ja/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://t6300k.github.io/kastle_data/en/"/>
+  </url>
+</urlset>

@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://t6300k.github.io/kastle_data/sitemap.xml

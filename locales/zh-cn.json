@@ -1,0 +1,189 @@
+{
+  "site": {
+    "name": "KASTLE 全球数据集门户",
+    "subtitle": "全球数据集门户",
+    "tagline": "AI 与机器学习教学数据集",
+    "pageTitleHome": "KASTLE 全球数据集门户 — 用于 AI 学习的数据集",
+    "pageTitleDatasets": "数据集 — KASTLE 全球数据集门户",
+    "pageTitleCategories": "分类 — KASTLE 全球数据集门户",
+    "pageTitleAbout": "关于 — KASTLE 全球数据集门户",
+    "metaDescription": "通过 KASTLE 探索适用于机器学习和深度学习实践的实用数据集。"
+  },
+  "nav": {
+    "skipToContent": "跳转到主要内容",
+    "home": "首页",
+    "datasets": "数据集",
+    "categories": "分类",
+    "about": "关于",
+    "selectLanguage": "选择语言",
+    "toggleMenu": "切换导航菜单"
+  },
+  "hero": {
+    "eyebrow": "KASTLE 教学数据目录",
+    "title": "Datasets for AI Learning",
+    "subtitle": "与 KASTLE 一起探索适用于机器学习与深度学习实践的数据集。",
+    "searchPlaceholder": "按名称、描述或标签搜索数据集...",
+    "searchButton": "搜索",
+    "exploreButton": "浏览数据集",
+    "aboutButton": "关于 KASTLE"
+  },
+  "home": {
+    "browseCategories": "按分类浏览",
+    "browseCategoriesDesc": "按 AI 与机器学习任务类型查找数据集。",
+    "allCategories": "全部分类 →",
+    "featuredDatasets": "推荐数据集",
+    "featuredDatasetsDesc": "适用于 KASTLE 实践课程的推荐数据集。",
+    "viewAll": "查看全部 →",
+    "latestDatasets": "最新数据集",
+    "latestDatasetsDesc": "近期新增或更新的教学数据集。",
+    "aboutTitle": "关于 KASTLE 全球数据集门户",
+    "aboutDesc": "本门户为 KASTLE AI 与机器学习教育项目提供实践数据集的直接访问，无需注册账号即可搜索和下载。",
+    "learnMore": "了解更多"
+  },
+  "categories": {
+    "pageTitle": "分类",
+    "pageDescription": "按机器学习与深度学习类别浏览 KASTLE 教学数据集。",
+    "countSingular": "{count} 个数据集",
+    "countPlural": "{count} 个数据集",
+    "names": {
+      "tabular-ml": "表格机器学习 (Tabular ML)",
+      "computer-vision": "计算机视觉 (Computer Vision)",
+      "image-classification": "图像分类 (Image Classification)",
+      "object-detection": "目标检测 (Object Detection)",
+      "time-series": "时间序列 (Time Series)",
+      "regression": "回归 (Regression)",
+      "classification": "分类 (Classification)"
+    },
+    "descriptions": {
+      "tabular-ml": "用于通用机器学习实践的结构化 CSV 数据集。",
+      "computer-vision": "用于视觉检测与深度学习实践的图像数据集。",
+      "image-classification": "用于二分类与多分类实践的标注图像集合。",
+      "object-detection": "用于在图像中定位与识别目标的标注数据集。",
+      "time-series": "用于预测与趋势分析的时序数据集。",
+      "regression": "用于连续目标值预测的回归建模数据集。",
+      "classification": "用于类别目标值预测的分类建模数据集。"
+    }
+  },
+  "datasets": {
+    "pageTitle": "数据集",
+    "pageDescription": "搜索并筛选适用于机器学习和深度学习的公开教学数据集。",
+    "searchLabel": "搜索",
+    "searchPlaceholder": "按名称、描述或标签搜索...",
+    "categoryLabel": "分类",
+    "allCategories": "全部分类",
+    "problemTypeLabel": "问题类型",
+    "allProblemTypes": "全部问题类型",
+    "formatLabel": "文件格式",
+    "allFormats": "全部格式",
+    "sortLabel": "排序",
+    "sortLatest": "排序：最新更新",
+    "sortTitle": "排序：名称",
+    "sortSize": "排序：文件大小",
+    "showingCount": "共显示 {count} 个数据集",
+    "showingCountSingular": "共显示 {count} 个数据集",
+    "resetFilters": "重置筛选",
+    "emptyTitle": "未找到匹配的数据集",
+    "emptyDesc": "请尝试修改搜索关键词或重置当前筛选条件。",
+    "featuredBadge": "推荐",
+    "sizeLabel": "大小",
+    "versionLabel": "版本",
+    "updatedLabel": "更新日期",
+    "viewDetails": "查看详情",
+    "problemTypes": {
+      "classification": "分类",
+      "regression": "回归",
+      "object-detection": "目标检测",
+      "time-series": "时间序列",
+      "preprocessing": "数据预处理与表格实践"
+    }
+  },
+  "detail": {
+    "notFoundTitle": "未找到该数据集",
+    "notFoundDesc": "请求的数据集不存在或当前未公开发布。",
+    "backToDatasets": "返回数据集列表",
+    "infoTitle": "数据集详细信息",
+    "downloadTitle": "下载",
+    "notProvided": "未提供",
+    "downloadPreparingTitle": "下载链接准备中。",
+    "downloadPreparingDesc": "GitHub Releases 发布完成后，将提供下载链接、SHA-256 校验和及分卷合并指南。",
+    "downloadNotAvailable": "暂不可下载",
+    "fields": {
+      "name": "数据集名称",
+      "description": "描述",
+      "category": "分类",
+      "problemType": "问题类型",
+      "learningObjective": "学习目标",
+      "format": "文件格式",
+      "fileSize": "文件大小",
+      "count": "行数 / 图像数",
+      "target": "目标列",
+      "models": "推荐模型",
+      "license": "许可证",
+      "source": "来源",
+      "version": "版本",
+      "updatedAt": "最近更新",
+      "checksum": "SHA-256 校验和"
+    }
+  },
+  "about": {
+    "pageTitle": "关于 KASTLE 全球数据集门户",
+    "pageDescription": "面向全球 KASTLE AI 与机器学习学习者的静态教学数据集目录。",
+    "purposeTitle": "项目目标",
+    "purposeDesc": "KASTLE 全球数据集门户为 AI 与机器学习课程提供结构化的实践数据集访问。学习者无需注册账号即可直接搜索和下载数据集。",
+    "distributionTitle": "数据集分发方式",
+    "distributionItems": [
+      "门户网站以静态网页形式托管在 GitHub Pages 上。",
+      "实际数据集文件通过公开的 GitHub Releases 分发。",
+      "超过 2GB 的数据集将拆分为 1.9GB 以下的分卷文件，并附带合并方法与 SHA-256 校验指南。",
+      "说明：受免费托管基础设施限制，服务可用性与下载速度取决于 GitHub 网络环境。"
+    ]
+  },
+  "sidebar": {
+    "allDatasets": "全部数据集",
+    "trainingPrograms": "培训课程分类",
+    "allPrograms": "全部培训课程",
+    "programFilterLabel": "培训课程",
+    "portalSubtitle": "Dataset Portal",
+    "portalHeading": "KASTLE Datasets",
+    "portalLead": "按 KASTLE 培训课程下载实践数据集。",
+    "toggleCategories": "选择课程分类"
+  },
+  "download": {
+    "button": "下载",
+    "detailsLink": "查看详情",
+    "preparing": "准备中",
+    "splitDownload": "分卷下载",
+    "fileListTitle": "发布文件列表",
+    "copySha": "复制 SHA-256",
+    "copied": "已复制",
+    "shaNotProvided": "尚未发布 SHA-256 校验和。",
+    "invalidUrlWarning": "此下载链接无效或不可用，请联系管理员。",
+    "emptyFilesNotice": "此数据集尚未附加发布文件。",
+    "releaseTagLabel": "发布标签",
+    "verifyLicenseNotice": "许可证与来源信息需在正式公开发布前完成核验。",
+    "splitBadge": "分卷文件 (>2GB)",
+    "prevPage": "上一页",
+    "nextPage": "下一页"
+  },
+  "split": {
+    "title": "大文件分卷恢复指南 (>2 GB)",
+    "summary": "该数据集超过 GitHub Releases 单文件 2 GiB 限制，按顺序拆分为多个二进制分卷分发。",
+    "originalSize": "原始文件总大小",
+    "partCount": "分卷数量",
+    "diskSpace": "所需可用磁盘空间",
+    "stepOrder": "1. 按顺序将所有分卷下载到同一文件夹中。",
+    "stepRestore": "2. 使用对应操作系统的命令合并恢复原始文件：",
+    "windowsLabel": "Windows（命令提示符 / .bat）",
+    "unixLabel": "macOS / Linux（终端）",
+    "sevenZipNote": "此压缩包采用 7-Zip 分卷压缩方式，请使用 7-Zip 打开第一个分卷 (.001) 进行解压。",
+    "stepVerify": "3. 校验恢复后文件的 SHA-256 并与公布值比对：",
+    "copyCmd": "复制",
+    "copiedCmd": "已复制",
+    "downloadBat": "下载 RESTORE-WINDOWS.bat",
+    "downloadSums": "下载 SHA256SUMS.txt",
+    "originalShaLabel": "恢复后文件 SHA-256"
+  },
+  "common": {
+    "noscript": "请启用 JavaScript 以浏览和搜索数据集目录。"
+  }
+}

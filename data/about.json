@@ -1,0 +1,69 @@
+{
+  "translations": {
+    "en": {
+      "pageTitle": "About KASTLE Global Dataset Portal",
+      "pageDescription": "An open static dataset catalog designed for KASTLE AI and Machine Learning learners worldwide.",
+      "purposeTitle": "Purpose",
+      "purposeDesc": "KASTLE Global Dataset Portal provides structured access to practical educational datasets used in AI and machine learning exercises. Learners can browse, search, and download datasets without creating an account.",
+      "distributionTitle": "How Datasets Are Distributed",
+      "distributionItems": [
+        "The portal is hosted as a static website on GitHub Pages.",
+        "Actual dataset files are distributed through public GitHub Releases.",
+        "Datasets larger than 2 GB are split into parts under 1.9 GB with restoration commands and SHA-256 verification instructions.",
+        "Service availability and download speeds depend on GitHub's free hosting infrastructure."
+      ]
+    },
+    "ko": {
+      "pageTitle": "KASTLE 글로벌 데이터셋 포털 소개",
+      "pageDescription": "국내외 KASTLE AI·머신러닝 학습자를 위해 구성된 정적 교육용 데이터셋 카탈로그입니다.",
+      "purposeTitle": "운영 목적",
+      "purposeDesc": "KASTLE 글로벌 데이터셋 포털은 AI 및 머신러닝 실습 교육에 필요한 데이터셋을 체계적으로 제공합니다. 학습자는 별도의 회원가입이나 로그인 없이 데이터셋을 검색하고 다운로드할 수 있습니다.",
+      "distributionTitle": "데이터셋 배포 방식",
+      "distributionItems": [
+        "포털 웹사이트는 GitHub Pages 기반 정적 웹사이트로 운영됩니다.",
+        "실제 데이터셋 파일은 공개 GitHub Releases를 통해 배포됩니다.",
+        "2GB를 초과하는 데이터셋은 1.9GB 이하 조각으로 분할 배포하며, 복원 명령어와 SHA-256 검증 안내를 함께 제공합니다.",
+        "무료 호스팅 인프라 특성상 서비스 가용성과 다운로드 속도는 GitHub 환경에 따라 달라질 수 있습니다."
+      ]
+    },
+    "zh-cn": {
+      "pageTitle": "关于 KASTLE 全球数据集门户",
+      "pageDescription": "面向全球 KASTLE AI 与机器学习学习者的静态教学数据集目录。",
+      "purposeTitle": "项目目标",
+      "purposeDesc": "KASTLE 全球数据集门户为 AI 与机器学习课程提供结构化的实践数据集访问。学习者无需注册账号即可直接搜索和下载数据集。",
+      "distributionTitle": "数据集分发方式",
+      "distributionItems": [
+        "门户网站以静态网页形式托管在 GitHub Pages 上。",
+        "实际数据集文件通过公开的 GitHub Releases 分发。",
+        "超过 2GB 的数据集将拆分为 1.9GB 以下的分卷文件，并附带恢复命令与 SHA-256 校验指南。",
+        "受免费托管基础设施限制，服务可用性与下载速度取决于 GitHub 网络环境。"
+      ]
+    },
+    "zh-tw": {
+      "pageTitle": "關於 KASTLE 全球資料集入口網站",
+      "pageDescription": "為全球 KASTLE AI 與機器學習學習者設計的靜態教學資料集目錄。",
+      "purposeTitle": "服務宗旨",
+      "purposeDesc": "KASTLE 全球資料集入口網站為 AI 與機器學習課程提供結構化的實作資料集存取。學習者無需建立帳號即可搜尋並下載資料集。",
+      "distributionTitle": "資料集發佈方式",
+      "distributionItems": [
+        "入口網站以靜態網頁形式託管於 GitHub Pages。",
+        "實際資料集檔案透過公開的 GitHub Releases 發佈。",
+        "超過 2GB 的資料集會分割為 1.9GB 以下的檔案片段，並提供還原指令與 SHA-256 驗證說明。",
+        "受免費託管基礎設施限制，服務可用性與下載速度取決於 GitHub 環境。"
+      ]
+    },
+    "ja": {
+      "pageTitle": "KASTLE グローバルデータセットポータルについて",
+      "pageDescription": "世界中の KASTLE AI・機械学習学習者のために設計された静的教育用データセットカタログです。",
+      "purposeTitle": "目的",
+      "purposeDesc": "KASTLE グローバルデータセットポータルは、AI および機械学習の実践演習で使用されるデータセットを整理して提供します。学習者はアカウント登録なしでデータセットを検索・ダウンロードできます。",
+      "distributionTitle": "データセットの配布方法",
+      "distributionItems": [
+        "ポータルサイトは GitHub Pages 上の静的ウェブサイトとして公開されています。",
+        "実際のデータセットファイルは公開 GitHub Releases を通じて配布されます。",
+        "2GB を超えるデータセットは 1.9GB 以下の分割ファイルとして配布され、復元コマンドと SHA-256 検証手順が併記されます。",
+        "無料ホスティング環境のため、可用性やダウンロード速度は GitHub のインフラ状況に依存します。"
+      ]
+    }
+  }
+}

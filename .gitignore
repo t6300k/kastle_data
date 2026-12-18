@@ -1,0 +1,18 @@
+# Actual dataset files must never be committed to the website repository
+dataset/
+release-staging/
+admin-tool/target/
+*.zip
+*.tar
+*.gz
+*.7z
+*.part*
+
+# OS and editor artifacts
+.DS_Store
+Thumbs.db
+Desktop.ini
+.vscode/
+.idea/
+*.swp
+*.tmp
