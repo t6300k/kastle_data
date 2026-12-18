@@ -98,5 +98,30 @@
         "description": "數值型分類模型建構實作"
       }
     }
+  },
+  {
+    "id": "program-6",
+    "translations": {
+      "en": {
+        "name": "Others",
+        "description": "Others"
+      },
+      "ja": {
+        "name": "その他",
+        "description": "その他"
+      },
+      "ko": {
+        "name": "기타",
+        "description": "기타"
+      },
+      "zh-cn": {
+        "name": "其他",
+        "description": "其他"
+      },
+      "zh-tw": {
+        "name": "其他",
+        "description": "其他"
+      }
+    }
   }
 ]
