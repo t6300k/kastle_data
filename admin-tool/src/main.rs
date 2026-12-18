@@ -1612,8 +1612,14 @@ impl KastleAdminApp {
             )
             .show_inside(ui, |ui| {
                 if ui.add(primary_button("+ 새 교육 과정 추가", 34.0).min_size(Vec2::new(ui.available_width(), 34.0))).clicked() {
+                    let mut n = self.categories.len() + 1;
+                    let mut new_id = format!("program-{}", n);
+                    while self.categories.iter().any(|c| c.id == new_id) {
+                        n += 1;
+                        new_id = format!("program-{}", n);
+                    }
                     let mut cat = Category {
-                        id: format!("new-program-{}", self.categories.len() + 1),
+                        id: new_id,
                         translations: Default::default(),
                     };
                     cat.ensure_languages();
@@ -1674,7 +1680,12 @@ impl KastleAdminApp {
                         .lost_focus()
                     {
                         let clean = analyzer::normalize_slug(&edited_id);
-                        if !clean.is_empty() && clean != old_id {
+                        let is_dup = self
+                            .categories
+                            .iter()
+                            .enumerate()
+                            .any(|(i, c)| i != idx && c.id == clean);
+                        if !clean.is_empty() && clean != old_id && !is_dup {
                             self.categories[idx].id = clean.clone();
                             for ds in &mut self.datasets {
                                 if ds.category == old_id {
