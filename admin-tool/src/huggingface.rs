@@ -5,8 +5,59 @@ use serde::Deserialize;
 use serde_json::{json, Value};
 use std::collections::BTreeMap;
 use std::fs::File;
-use std::io::Read;
+use std::io::{Cursor, Read};
 use std::path::Path;
+use std::sync::Arc;
+use std::time::Instant;
+
+#[derive(Debug, Clone)]
+pub struct TransferProgress {
+    pub uploaded_bytes: u64,
+    pub total_bytes: u64,
+    pub speed_mbps: f64,
+    pub eta_secs: u64,
+}
+
+type ProgressCallback = Arc<dyn Fn(TransferProgress) + Send + Sync>;
+
+struct ProgressReader<R> {
+    inner: R,
+    base_offset: u64,
+    read_in_chunk: u64,
+    total_bytes: u64,
+    started_at: Instant,
+    last_emit: Instant,
+    on_progress: ProgressCallback,
+}
+
+impl<R: Read> Read for ProgressReader<R> {
+    fn read(&mut self, buf: &mut [u8]) -> std::io::Result<usize> {
+        let n = self.inner.read(buf)?;
+        if n > 0 {
+            self.read_in_chunk += n as u64;
+            let uploaded = (self.base_offset + self.read_in_chunk).min(self.total_bytes);
+            if self.last_emit.elapsed().as_millis() >= 150 || uploaded >= self.total_bytes {
+                let elapsed = self.started_at.elapsed().as_secs_f64().max(0.05);
+                let bytes_per_sec = (uploaded as f64) / elapsed;
+                let speed_mbps = bytes_per_sec / 1_000_000.0;
+                let remaining = self.total_bytes.saturating_sub(uploaded) as f64;
+                let eta_secs = if bytes_per_sec > 1.0 {
+                    (remaining / bytes_per_sec).ceil() as u64
+                } else {
+                    0
+                };
+                (self.on_progress)(TransferProgress {
+                    uploaded_bytes: uploaded,
+                    total_bytes: self.total_bytes,
+                    speed_mbps,
+                    eta_secs,
+                });
+                self.last_emit = Instant::now();
+            }
+        }
+        Ok(n)
+    }
+}
 
 #[derive(Debug, Deserialize)]
 struct PreuploadResponse {
@@ -68,7 +119,7 @@ pub fn verify_connection(hf_repo: &str, hf_token: &str) -> Result<String, String
     Ok(format!("Hugging Face 데이터셋 저장소({}) 연결 성공!", hf_repo.trim()))
 }
 
-pub fn upload_dataset_file<F>(
+pub fn upload_dataset_file<F, P>(
     client: &Client,
     hf_repo: &str,
     hf_token: &str,
@@ -76,10 +127,13 @@ pub fn upload_dataset_file<F>(
     remote_path: &str,
     sha256_hex: &str,
     mut log: F,
+    on_progress: P,
 ) -> Result<String, String>
 where
     F: FnMut(String),
+    P: Fn(TransferProgress) + Send + Sync + 'static,
 {
+    let progress_cb: ProgressCallback = Arc::new(on_progress);
     let repo = hf_repo.trim();
     let token = hf_token.trim();
     let file_size = std::fs::metadata(local_path)
@@ -142,7 +196,16 @@ where
             }
         })
     } else {
-        upload_via_lfs(client, repo, token, local_path, file_size, sha256_hex, &mut log)?;
+        upload_via_lfs(
+            client,
+            repo,
+            token,
+            local_path,
+            file_size,
+            sha256_hex,
+            &mut log,
+            &progress_cb,
+        )?;
         json!({
             "key": "lfsFile",
             "value": {
@@ -194,6 +257,7 @@ fn upload_via_lfs<F>(
     file_size: u64,
     sha256_hex: &str,
     log: &mut F,
+    on_progress: &ProgressCallback,
 ) -> Result<(), String>
 where
     F: FnMut(String),
@@ -264,9 +328,11 @@ where
             let mut file = File::open(local_path).map_err(|e| format!("파일 열기 실패: {}", e))?;
             let mut completed_parts = Vec::new();
             let total_parts = part_urls.len();
+            let started_at = Instant::now();
 
             for (part_num, part_url) in part_urls {
-                let remaining = file_size.saturating_sub(((part_num - 1) as u64) * chunk_size);
+                let base_offset = ((part_num - 1) as u64) * chunk_size;
+                let remaining = file_size.saturating_sub(base_offset);
                 let this_len = remaining.min(chunk_size) as usize;
                 let mut chunk = vec![0u8; this_len];
                 file.read_exact(&mut chunk)
@@ -276,10 +342,20 @@ where
                     "Hugging Face 대용량 멀티파트 업로드 중 ({}/{})...",
                     part_num, total_parts
                 ));
+                let progress_reader = ProgressReader {
+                    inner: Cursor::new(chunk),
+                    base_offset,
+                    read_in_chunk: 0,
+                    total_bytes: file_size,
+                    started_at,
+                    last_emit: Instant::now(),
+                    on_progress: Arc::clone(on_progress),
+                };
                 let put_resp = client
                     .put(&part_url)
                     .header(CONTENT_TYPE, "application/octet-stream")
-                    .body(chunk)
+                    .header("Content-Length", this_len.to_string())
+                    .body(Body::sized(progress_reader, this_len as u64))
                     .send()
                     .map_err(|e| format!("파트 {} 업로드 실패: {}", part_num, e))?;
 
@@ -322,13 +398,22 @@ where
                 return Err(format!("멀티파트 완료 오류 ({}): {}", st, txt));
             }
         } else {
-            // Basic single-file streaming PUT upload
+            // Basic single-file streaming PUT upload with real-time progress
             log("Hugging Face LFS 스트리밍 업로드 중...".to_string());
             let file = File::open(local_path).map_err(|e| format!("파일 열기 실패: {}", e))?;
+            let progress_reader = ProgressReader {
+                inner: file,
+                base_offset: 0,
+                read_in_chunk: 0,
+                total_bytes: file_size,
+                started_at: Instant::now(),
+                last_emit: Instant::now(),
+                on_progress: Arc::clone(on_progress),
+            };
             let mut req = client
                 .put(&upload_action.href)
                 .header("Content-Length", file_size.to_string())
-                .body(Body::sized(file, file_size));
+                .body(Body::sized(progress_reader, file_size));
             for (k, v) in &upload_action.header {
                 req = req.header(k.as_str(), v.as_str());
             }

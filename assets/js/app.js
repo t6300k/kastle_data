@@ -353,7 +353,7 @@
       program: (params.get("program") || params.get("category") || "").trim(),
       query: (params.get("q") || "").trim(),
       format: (params.get("format") || "").trim(),
-      sort: (params.get("sort") || "latest").trim(),
+      sort: (params.get("sort") || "order").trim(),
       page: Math.max(1, parseInt(params.get("p") || "1", 10) || 1)
     };
 
@@ -399,6 +399,7 @@
       className: "filter-select",
       "aria-label": t("datasets.sortLabel")
     }, [
+      el("option", { value: "order", text: t("datasets.sortOrder"), selected: state.sort === "order" }),
       el("option", { value: "latest", text: t("datasets.sortLatest"), selected: state.sort === "latest" }),
       el("option", { value: "title", text: t("datasets.sortTitle"), selected: state.sort === "title" }),
       el("option", { value: "size", text: t("datasets.sortSize"), selected: state.sort === "size" })
@@ -423,12 +424,12 @@
         state.program = "";
         state.query = "";
         state.format = "";
-        state.sort = "latest";
+        state.sort = "order";
         state.page = 1;
         searchInput.value = "";
         programSelect.value = "";
         formatSelect.value = "";
-        sortSelect.value = "latest";
+        sortSelect.value = "order";
         updateView();
       }
     });
@@ -442,7 +443,7 @@
       if (state.program) next.set("program", state.program);
       if (state.query) next.set("q", state.query);
       if (state.format) next.set("format", state.format);
-      if (state.sort && state.sort !== "latest") next.set("sort", state.sort);
+      if (state.sort && state.sort !== "order") next.set("sort", state.sort);
       if (state.page > 1) next.set("p", String(state.page));
       const qs = next.toString();
       const targetUrl = qs ? "./?" + qs : "./";
@@ -477,7 +478,7 @@
         getDatasetField
       );
 
-      const hasActiveFilters = Boolean(state.program || state.query || state.format || state.sort !== "latest");
+      const hasActiveFilters = Boolean(state.program || state.query || state.format || state.sort !== "order");
       resetBtn.style.display = hasActiveFilters ? "inline-flex" : "none";
 
       const scopeTitle = state.program ? getCategoryName(state.program) : t("sidebar.allDatasets");

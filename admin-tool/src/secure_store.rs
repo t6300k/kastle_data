@@ -15,6 +15,8 @@ pub struct StoredSettings {
     pub hf_repo: String,
     #[serde(default)]
     pub hf_token_encrypted: String,
+    #[serde(default)]
+    pub gemini_key_encrypted: String,
     /// Legacy plaintext field (auto-migrated on load)
     #[serde(default, skip_serializing)]
     pub token: String,
@@ -27,6 +29,7 @@ pub struct LoadedCredentials {
     pub github_token: String,
     pub hf_repo: String,
     pub hf_token: String,
+    pub gemini_key: String,
 }
 
 pub fn settings_path() -> Option<PathBuf> {
@@ -172,6 +175,12 @@ pub fn load_credentials() -> Option<LoadedCredentials> {
         String::new()
     };
 
+    let gemini_key = if !stored.gemini_key_encrypted.trim().is_empty() {
+        decrypt_secret(&stored.gemini_key_encrypted).unwrap_or_default()
+    } else {
+        String::new()
+    };
+
     if needs_migration {
         let _ = save_credentials(
             &stored.owner,
@@ -179,6 +188,7 @@ pub fn load_credentials() -> Option<LoadedCredentials> {
             &github_token,
             &stored.hf_repo,
             &hf_token,
+            &gemini_key,
         );
     }
 
@@ -188,6 +198,7 @@ pub fn load_credentials() -> Option<LoadedCredentials> {
         github_token,
         hf_repo: stored.hf_repo.trim().to_string(),
         hf_token,
+        gemini_key,
     })
 }
 
@@ -197,6 +208,7 @@ pub fn save_credentials(
     github_token: &str,
     hf_repo: &str,
     hf_token: &str,
+    gemini_key: &str,
 ) -> Result<(), String> {
     let path = settings_path().ok_or_else(|| "APPDATA 경로를 찾을 수 없습니다.".to_string())?;
     if let Some(parent) = path.parent() {
@@ -208,6 +220,7 @@ pub fn save_credentials(
         token_encrypted: encrypt_secret(github_token.trim())?,
         hf_repo: hf_repo.trim().to_string(),
         hf_token_encrypted: encrypt_secret(hf_token.trim())?,
+        gemini_key_encrypted: encrypt_secret(gemini_key.trim())?,
         token: String::new(),
     };
     let text = serde_json::to_string_pretty(&payload).map_err(|e| e.to_string())? + "\n";

@@ -95,7 +95,8 @@
       "object-detection": "객체 탐지 (Object Detection)",
       "time-series": "시계열 (Time Series)",
       "preprocessing": "전처리 및 정형 실습"
-    }
+    },
+    "sortOrder": "정렬: 지정 순서"
   },
   "detail": {
     "notFoundTitle": "데이터셋을 찾을 수 없습니다",

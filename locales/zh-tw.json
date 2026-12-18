@@ -95,7 +95,8 @@
       "object-detection": "物件偵測",
       "time-series": "時間序列",
       "preprocessing": "資料前處理與表格實作"
-    }
+    },
+    "sortOrder": "排序：指定順序"
   },
   "detail": {
     "notFoundTitle": "找不到該資料集",

@@ -210,6 +210,63 @@ pub fn upload_release_asset(
     Ok(asset.browser_download_url)
 }
 
+#[derive(Debug, Clone)]
+pub struct DeployRunStatus {
+    pub status: String,     // queued | in_progress | completed
+    pub conclusion: String, // success | failure | cancelled | ""
+}
+
+#[derive(Debug, Deserialize)]
+struct WorkflowRunsResponse {
+    #[serde(default)]
+    workflow_runs: Vec<WorkflowRunItem>,
+}
+
+#[derive(Debug, Deserialize)]
+struct WorkflowRunItem {
+    #[serde(default)]
+    status: String,
+    #[serde(default)]
+    conclusion: Option<String>,
+}
+
+pub fn fetch_latest_deploy_status(
+    client: &Client,
+    owner: &str,
+    repo: &str,
+    token: &str,
+) -> Result<DeployRunStatus, String> {
+    let url = format!(
+        "https://api.github.com/repos/{}/{}/actions/workflows/deploy.yml/runs?per_page=1",
+        owner, repo
+    );
+    let mut req = client
+        .get(&url)
+        .header(USER_AGENT, "KASTLE-Dataset-Admin/0.1")
+        .header(ACCEPT, "application/vnd.github+json");
+    if !token.trim().is_empty() {
+        req = req.header(AUTHORIZATION, format!("Bearer {}", token.trim()));
+    }
+    let resp = req
+        .send()
+        .map_err(|e| format!("배포 상태 조회 실패: {}", e))?;
+    if !resp.status().is_success() {
+        return Err(format!("배포 상태 조회 오류 ({})", resp.status()));
+    }
+    let parsed: WorkflowRunsResponse = resp
+        .json()
+        .map_err(|e| format!("배포 상태 파싱 실패: {}", e))?;
+    let first = parsed
+        .workflow_runs
+        .into_iter()
+        .next()
+        .ok_or_else(|| "배포 이력이 아직 없습니다.".to_string())?;
+    Ok(DeployRunStatus {
+        status: first.status,
+        conclusion: first.conclusion.unwrap_or_default(),
+    })
+}
+
 pub fn commit_json_file(
     client: &Client,
     owner: &str,

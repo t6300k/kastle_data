@@ -5,15 +5,21 @@ mod github;
 mod huggingface;
 mod models;
 mod secure_store;
+mod translate;
 
 use analyzer::FileMetadataSummary;
 use chrono::Local;
 use eframe::egui::{self, Color32, FontId, Margin, RichText, Rounding, Stroke, TextStyle, Vec2};
+use github::DeployRunStatus;
+use huggingface::TransferProgress;
 use models::{lang_label, Category, Dataset, FileEntry, LANG_CODES};
+use std::collections::BTreeMap;
 use std::fs;
 use std::path::{Path, PathBuf};
 use std::sync::mpsc::{self, Receiver};
 use std::thread;
+use std::time::{Duration, Instant};
+use translate::TranslatedPair;
 
 const BRAND_BLUE: Color32 = Color32::from_rgb(37, 99, 235);
 const BRAND_BLUE_SOFT: Color32 = Color32::from_rgb(239, 246, 255);
@@ -39,8 +45,20 @@ enum AdminTab {
     Settings,
 }
 
+#[derive(Clone, Copy)]
+enum TranslateTarget {
+    Draft,
+    Dataset(usize),
+    Program(usize),
+}
+
 enum WorkerEvent {
     Progress(u8, String),
+    UploadProgress(TransferProgress),
+    TranslateDone {
+        target: TranslateTarget,
+        results: BTreeMap<String, TranslatedPair>,
+    },
     PublishNewDone {
         dataset: Dataset,
         release_url: String,
@@ -70,6 +88,10 @@ struct KastleAdminApp {
     show_hf_token: bool,
     hf_token_saved_encrypted: bool,
 
+    gemini_key: String,
+    show_gemini_key: bool,
+    gemini_key_saved_encrypted: bool,
+
     tab: AdminTab,
     categories: Vec<Category>,
     datasets: Vec<Dataset>,
@@ -98,11 +120,19 @@ struct KastleAdminApp {
     is_busy: bool,
     progress_step: u8,
     progress_text: String,
+    upload_progress: Option<TransferProgress>,
     last_success_banner: String,
     last_error_banner: String,
     worker_rx: Option<Receiver<WorkerEvent>>,
     logs: Vec<String>,
     show_logs: bool,
+
+    // GitHub Pages Deploy Status Polling
+    deploy_state: u8, // 0=unknown, 1=running, 2=success, 3=failed
+    deploy_label: String,
+    deploy_poll_until: Option<Instant>,
+    last_deploy_poll: Option<Instant>,
+    deploy_rx: Option<Receiver<Result<DeployRunStatus, String>>>,
 }
 
 impl KastleAdminApp {
@@ -124,6 +154,9 @@ impl KastleAdminApp {
             hf_token: std::env::var("HF_TOKEN").unwrap_or_default(),
             show_hf_token: false,
             hf_token_saved_encrypted: false,
+            gemini_key: std::env::var("GEMINI_API_KEY").unwrap_or_default(),
+            show_gemini_key: false,
+            gemini_key_saved_encrypted: false,
             tab: AdminTab::QuickUpload,
             categories: Vec::new(),
             datasets: Vec::new(),
@@ -144,15 +177,22 @@ impl KastleAdminApp {
             is_busy: false,
             progress_step: 0,
             progress_text: String::new(),
+            upload_progress: None,
             last_success_banner: String::new(),
             last_error_banner: String::new(),
             worker_rx: None,
             logs: Vec::new(),
             show_logs: false,
+            deploy_state: 0,
+            deploy_label: "배포 상태 확인".to_string(),
+            deploy_poll_until: None,
+            last_deploy_poll: None,
+            deploy_rx: None,
         };
         app.load_saved_credentials();
         app.load_initial_data();
         app.reset_draft();
+        app.trigger_deploy_status_check();
         app
     }
 
@@ -175,6 +215,10 @@ impl KastleAdminApp {
                 self.hf_token = creds.hf_token;
                 self.hf_token_saved_encrypted = true;
             }
+            if !creds.gemini_key.is_empty() {
+                self.gemini_key = creds.gemini_key;
+                self.gemini_key_saved_encrypted = true;
+            }
         }
     }
 
@@ -185,10 +229,12 @@ impl KastleAdminApp {
             &self.github_token,
             &self.hf_repo,
             &self.hf_token,
+            &self.gemini_key,
         ) {
             Ok(()) => {
                 self.token_saved_encrypted = !self.github_token.trim().is_empty();
                 self.hf_token_saved_encrypted = !self.hf_token.trim().is_empty();
+                self.gemini_key_saved_encrypted = !self.gemini_key.trim().is_empty();
             }
             Err(e) => {
                 self.last_error_banner = format!("암호화 저장 오류: {}", e);
@@ -544,6 +590,7 @@ impl KastleAdminApp {
                 ),
             ));
 
+            let tx_prog = tx.clone();
             let dl_url = match huggingface::upload_dataset_file(
                 &client,
                 &hf_repo,
@@ -553,6 +600,9 @@ impl KastleAdminApp {
                 &pkg.sha256,
                 |m| {
                     let _ = tx.send(WorkerEvent::Progress(2, m));
+                },
+                move |tp| {
+                    let _ = tx_prog.send(WorkerEvent::UploadProgress(tp));
                 },
             ) {
                 Ok(u) => u,
@@ -781,6 +831,156 @@ impl KastleAdminApp {
         });
     }
 
+    fn start_gemini_translate(&mut self, target: TranslateTarget) {
+        if self.is_busy {
+            return;
+        }
+        self.last_error_banner.clear();
+        let api_key = self.gemini_key.trim().to_string();
+        if api_key.is_empty() {
+            self.last_error_banner =
+                "Gemini API 키가 필요합니다. 상단 [연결 설정]에서 무료 API 키를 입력해 주세요.".to_string();
+            self.tab = AdminTab::Settings;
+            return;
+        }
+
+        let (title_ko, desc_ko, kind) = match target {
+            TranslateTarget::Draft => {
+                let ko = self.draft.translations.get("ko");
+                (
+                    ko.map(|t| t.title.clone()).unwrap_or_default(),
+                    ko.map(|t| t.description.clone()).unwrap_or_default(),
+                    "dataset",
+                )
+            }
+            TranslateTarget::Dataset(idx) => {
+                let Some(ds) = self.datasets.get(idx) else { return };
+                let ko = ds.translations.get("ko");
+                (
+                    ko.map(|t| t.title.clone()).unwrap_or_default(),
+                    ko.map(|t| t.description.clone()).unwrap_or_default(),
+                    "dataset",
+                )
+            }
+            TranslateTarget::Program(idx) => {
+                let Some(cat) = self.categories.get(idx) else { return };
+                let ko = cat.translations.get("ko");
+                (
+                    ko.map(|t| t.name.clone()).unwrap_or_default(),
+                    ko.map(|t| t.description.clone()).unwrap_or_default(),
+                    "training program category",
+                )
+            }
+        };
+
+        if title_ko.trim().is_empty() && desc_ko.trim().is_empty() {
+            self.last_error_banner = "먼저 한국어(ko) 탭에 이름 또는 간단 설명을 입력해 주세요.".to_string();
+            return;
+        }
+
+        let (tx, rx) = mpsc::channel();
+        self.worker_rx = Some(rx);
+        self.is_busy = true;
+        self.upload_progress = None;
+        self.progress_text = "Gemini API로 4개 언어(영어·간체·번체·일본어) 자동 번역 중...".to_string();
+
+        thread::spawn(move || {
+            match translate::translate_ko_with_gemini(&api_key, &title_ko, &desc_ko, kind) {
+                Ok(results) => {
+                    let _ = tx.send(WorkerEvent::TranslateDone { target, results });
+                }
+                Err(e) => {
+                    let _ = tx.send(WorkerEvent::Error(e));
+                }
+            }
+        });
+    }
+
+    fn trigger_deploy_status_check(&mut self) {
+        if self.deploy_rx.is_some()
+            || self.github_owner.trim().is_empty()
+            || self.github_repo.trim().is_empty()
+        {
+            return;
+        }
+        let owner = self.github_owner.trim().to_string();
+        let repo = self.github_repo.trim().to_string();
+        let token = self.github_token.trim().to_string();
+        let (tx, rx) = mpsc::channel();
+        self.deploy_rx = Some(rx);
+        self.last_deploy_poll = Some(Instant::now());
+
+        thread::spawn(move || {
+            let res = github::build_client()
+                .and_then(|c| github::fetch_latest_deploy_status(&c, &owner, &repo, &token));
+            let _ = tx.send(res);
+        });
+    }
+
+    fn poll_deploy_status(&mut self) {
+        if let Some(rx) = &self.deploy_rx {
+            if let Ok(res) = rx.try_recv() {
+                self.deploy_rx = None;
+                match res {
+                    Ok(st) => {
+                        if st.status == "completed" {
+                            if st.conclusion == "success" {
+                                self.deploy_state = 2;
+                                self.deploy_label = "● 배포 완료".to_string();
+                                self.deploy_poll_until = None;
+                            } else {
+                                self.deploy_state = 3;
+                                self.deploy_label = format!("● 배포 실패 ({})", st.conclusion);
+                                self.deploy_poll_until = None;
+                            }
+                        } else {
+                            self.deploy_state = 1;
+                            self.deploy_label = "● 배포 중...".to_string();
+                        }
+                    }
+                    Err(_) => {
+                        self.deploy_state = 0;
+                        self.deploy_label = "● 배포 상태 확인".to_string();
+                    }
+                }
+            }
+        }
+
+        if let Some(until) = self.deploy_poll_until {
+            if Instant::now() < until {
+                let due = self
+                    .last_deploy_poll
+                    .map(|t| t.elapsed() >= Duration::from_secs(5))
+                    .unwrap_or(true);
+                if due {
+                    self.trigger_deploy_status_check();
+                }
+            } else {
+                self.deploy_poll_until = None;
+            }
+        }
+    }
+
+    fn open_portal_in_browser(&self) {
+        let owner = if self.github_owner.trim().is_empty() {
+            "t6300k"
+        } else {
+            self.github_owner.trim()
+        };
+        let repo = if self.github_repo.trim().is_empty() {
+            "kastle_data"
+        } else {
+            self.github_repo.trim()
+        };
+        let url = format!("https://{}.github.io/{}/ko/", owner, repo);
+        #[cfg(windows)]
+        {
+            let _ = std::process::Command::new("cmd")
+                .args(["/C", "start", "", &url])
+                .spawn();
+        }
+    }
+
     fn poll_worker(&mut self) {
         let mut finished = false;
         let mut events = Vec::new();
@@ -798,13 +998,62 @@ impl KastleAdminApp {
                     self.progress_text = m.clone();
                     self.push_log(m);
                 }
+                WorkerEvent::UploadProgress(tp) => {
+                    self.upload_progress = Some(tp);
+                }
+                WorkerEvent::TranslateDone { target, results } => {
+                    match target {
+                        TranslateTarget::Draft => {
+                            for (lang, pair) in &results {
+                                let tr = self.draft.translations.entry(lang.clone()).or_default();
+                                if !pair.title.trim().is_empty() {
+                                    tr.title = pair.title.trim().to_string();
+                                }
+                                if !pair.description.trim().is_empty() {
+                                    tr.description = pair.description.trim().to_string();
+                                }
+                            }
+                        }
+                        TranslateTarget::Dataset(idx) => {
+                            if let Some(ds) = self.datasets.get_mut(idx) {
+                                for (lang, pair) in &results {
+                                    let tr = ds.translations.entry(lang.clone()).or_default();
+                                    if !pair.title.trim().is_empty() {
+                                        tr.title = pair.title.trim().to_string();
+                                    }
+                                    if !pair.description.trim().is_empty() {
+                                        tr.description = pair.description.trim().to_string();
+                                    }
+                                }
+                            }
+                        }
+                        TranslateTarget::Program(idx) => {
+                            if let Some(cat) = self.categories.get_mut(idx) {
+                                for (lang, pair) in &results {
+                                    let tr = cat.translations.entry(lang.clone()).or_default();
+                                    if !pair.title.trim().is_empty() {
+                                        tr.name = pair.title.trim().to_string();
+                                    }
+                                    if !pair.description.trim().is_empty() {
+                                        tr.description = pair.description.trim().to_string();
+                                    }
+                                }
+                            }
+                        }
+                    }
+                    self.last_success_banner =
+                        "Gemini 자동 번역 완료! (영어 · 简体中文 · 繁體中文 · 日本語 채워짐)".to_string();
+                    self.push_log(self.last_success_banner.clone());
+                    finished = true;
+                }
                 WorkerEvent::PublishNewDone { dataset, release_url } => {
                     if let Some(pos) = self.datasets.iter().position(|d| d.id == dataset.id) {
                         self.datasets[pos] = dataset;
                     } else {
                         self.datasets.insert(0, dataset);
                     }
-                    self.push_log(format!("Release 파일 업로드 완료: {}", release_url));
+                    self.upload_progress = None;
+                    self.push_log(format!("Hugging Face 업로드 완료: {}", release_url));
                     self.reset_draft();
                     match self.save_datasets_local() {
                         Ok(_) => {
@@ -834,6 +1083,7 @@ impl KastleAdminApp {
                         ds.files = files;
                         ds.split_archive = None;
                     }
+                    self.upload_progress = None;
                     self.manage_path = None;
                     self.manage_summary = None;
                     self.push_log(format!("Hugging Face 파일 업데이트 완료: {}", release_url));
@@ -853,14 +1103,21 @@ impl KastleAdminApp {
                     self.dirty_datasets = false;
                     self.dirty_categories = false;
                     self.pending_changes = 0;
+                    self.upload_progress = None;
                     self.progress_step = 4;
                     self.progress_text = msg.clone();
                     self.last_success_banner = msg.clone();
                     self.push_log(msg);
+                    // Start automatic deploy status polling for 3 minutes
+                    self.deploy_state = 1;
+                    self.deploy_label = "● 배포 중...".to_string();
+                    self.deploy_poll_until = Some(Instant::now() + Duration::from_secs(180));
+                    self.last_deploy_poll = None;
                     finished = true;
                 }
                 WorkerEvent::Error(err) => {
                     self.progress_step = 0;
+                    self.upload_progress = None;
                     self.last_error_banner = err.clone();
                     self.push_log(format!("[ERROR] {}", err));
                     finished = true;
@@ -878,8 +1135,9 @@ impl KastleAdminApp {
 impl eframe::App for KastleAdminApp {
     fn update(&mut self, ctx: &egui::Context, _frame: &mut eframe::Frame) {
         self.poll_worker();
-        if self.is_busy {
-            ctx.request_repaint();
+        self.poll_deploy_status();
+        if self.is_busy || self.deploy_rx.is_some() || self.deploy_poll_until.is_some() {
+            ctx.request_repaint_after(Duration::from_millis(200));
         }
 
         // Global drag-and-drop (supports both files AND folders)
@@ -938,30 +1196,53 @@ impl eframe::App for KastleAdminApp {
                     );
 
                     ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                        if ui.add(secondary_button("포털 열기 ↗", 32.0)).clicked() {
+                            self.open_portal_in_browser();
+                        }
+
+                        ui.add_space(4.0);
+
+                        let (dfg, dbg) = match self.deploy_state {
+                            1 => (BRAND_BLUE, BRAND_BLUE_SOFT),
+                            2 => (SUCCESS_GREEN, SUCCESS_BG),
+                            3 => (DANGER_RED, WARN_BG),
+                            _ => (TEXT_SECONDARY, SUBTLE_BG),
+                        };
+                        let deploy_btn = egui::Button::new(RichText::new(&self.deploy_label).color(dfg).strong().size(12.0))
+                            .fill(dbg)
+                            .stroke(Stroke::new(1.0_f32, dfg.gamma_multiply(0.35)))
+                            .rounding(Rounding::same(16.0))
+                            .min_size(Vec2::new(0.0, 32.0));
+                        if ui.add(deploy_btn).on_hover_text("클릭해 GitHub Pages 배포 상태 새로고침").clicked() {
+                            self.trigger_deploy_status_check();
+                        }
+
+                        ui.add_space(4.0);
+
                         let has_pending = self.dirty_datasets || self.dirty_categories;
                         let sync_label = if has_pending {
-                            format!("포털에 반영하기 ({}건)", self.pending_changes.max(1))
+                            format!("포털에 반영 ({}건)", self.pending_changes.max(1))
                         } else {
                             "모두 반영됨".to_string()
                         };
                         let sync_btn = if has_pending {
-                            primary_button(&sync_label, 34.0)
+                            primary_button(&sync_label, 32.0)
                         } else {
-                            secondary_button(&sync_label, 34.0)
+                            secondary_button(&sync_label, 32.0)
                         };
                         if ui.add_enabled(!self.is_busy && has_pending, sync_btn).clicked() {
                             self.start_sync_pending_to_github();
                         }
 
-                        ui.add_space(6.0);
+                        ui.add_space(4.0);
 
                         let connected = self.is_all_connected();
                         let (txt, fg, bg) = if connected {
-                            ("● HF + GitHub 연결됨".to_string(), SUCCESS_GREEN, SUCCESS_BG)
+                            ("● 연결됨".to_string(), SUCCESS_GREEN, SUCCESS_BG)
                         } else {
-                            ("● 연결 설정 필요".to_string(), WARN_AMBER, WARN_BG)
+                            ("● 연결 설정".to_string(), WARN_AMBER, WARN_BG)
                         };
-                        let btn = egui::Button::new(RichText::new(txt).color(fg).strong().size(12.5))
+                        let btn = egui::Button::new(RichText::new(txt).color(fg).strong().size(12.0))
                             .fill(bg)
                             .stroke(Stroke::new(1.0_f32, fg.gamma_multiply(0.35)))
                             .rounding(Rounding::same(16.0))
@@ -985,7 +1266,29 @@ impl eframe::App for KastleAdminApp {
                 ui.horizontal(|ui| {
                     if self.is_busy {
                         ui.spinner();
-                        ui.label(RichText::new(&self.progress_text).color(BRAND_BLUE).strong());
+                        if let Some(tp) = &self.upload_progress {
+                            let pct = if tp.total_bytes > 0 {
+                                (tp.uploaded_bytes as f32 / tp.total_bytes as f32).clamp(0.0, 1.0)
+                            } else {
+                                0.0
+                            };
+                            let bar_text = format!(
+                                "{:.1}% · {} / {} · {:.1} MB/s · {}",
+                                pct * 100.0,
+                                analyzer::format_bytes(tp.uploaded_bytes),
+                                analyzer::format_bytes(tp.total_bytes),
+                                tp.speed_mbps,
+                                format_eta(tp.eta_secs)
+                            );
+                            ui.add(
+                                egui::ProgressBar::new(pct)
+                                    .desired_width(420.0)
+                                    .text(bar_text)
+                                    .animate(true),
+                            );
+                        } else {
+                            ui.label(RichText::new(&self.progress_text).color(BRAND_BLUE).strong());
+                        }
                     } else if !self.last_error_banner.is_empty() {
                         ui.label(
                             RichText::new(format!("오류: {}", self.last_error_banner))
@@ -1211,6 +1514,32 @@ impl KastleAdminApp {
                             }
                         }
 
+                        if let Some(tp) = &self.upload_progress {
+                            ui.add_space(10.0);
+                            let pct = if tp.total_bytes > 0 {
+                                (tp.uploaded_bytes as f32 / tp.total_bytes as f32).clamp(0.0, 1.0)
+                            } else {
+                                0.0
+                            };
+                            ui.add(
+                                egui::ProgressBar::new(pct)
+                                    .desired_width(full_w)
+                                    .text(format!("{:.1}%", pct * 100.0))
+                                    .animate(true),
+                            );
+                            ui.label(
+                                RichText::new(format!(
+                                    "{} / {} · {:.1} MB/s · {}",
+                                    analyzer::format_bytes(tp.uploaded_bytes),
+                                    analyzer::format_bytes(tp.total_bytes),
+                                    tp.speed_mbps,
+                                    format_eta(tp.eta_secs)
+                                ))
+                                .size(12.0)
+                                .color(BRAND_BLUE),
+                            );
+                        }
+
                         ui.add_space(12.0);
                         ui.separator();
                         ui.add_space(8.0);
@@ -1273,8 +1602,18 @@ impl KastleAdminApp {
                         ui.separator();
                         ui.add_space(10.0);
 
-                        // 2-2. 5-Language Name & Short Description
-                        ui.label(RichText::new("다국어 이름 및 간단 설명").strong().color(TEXT_DARK));
+                        // 2-2. 5-Language Name & Short Description + Gemini Auto Translate
+                        ui.horizontal(|ui| {
+                            ui.label(RichText::new("다국어 이름 및 간단 설명").strong().color(TEXT_DARK));
+                            ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                                if ui
+                                    .add_enabled(!self.is_busy, outline_blue_button("한국어 → 4개 언어 자동 번역", 28.0))
+                                    .clicked()
+                                {
+                                    self.start_gemini_translate(TranslateTarget::Draft);
+                                }
+                            });
+                        });
                         ui.add_space(6.0);
                         let tab_w = ((ui.available_width() - 24.0) / 5.0).max(68.0);
                         ui.horizontal(|ui| {
@@ -1367,6 +1706,8 @@ impl KastleAdminApp {
                 );
                 ui.add_space(10.0);
                 let q = self.search_query.trim().to_lowercase();
+                let mut move_action: Option<(usize, usize)> = None;
+                let total_ds = self.datasets.len();
                 egui::ScrollArea::vertical().show(ui, |ui| {
                     for (i, ds) in self.datasets.iter().enumerate() {
                         let title = ds.display_title();
@@ -1400,6 +1741,22 @@ impl KastleAdminApp {
                                     if !has_url {
                                         ui.label(RichText::new("· 미업로드").size(11.0).color(TEXT_SECONDARY));
                                     }
+                                    if q.is_empty() {
+                                        ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                                            if ui
+                                                .add_enabled(i + 1 < total_ds, egui::Button::new("▼").small())
+                                                .clicked()
+                                            {
+                                                move_action = Some((i, i + 1));
+                                            }
+                                            if ui
+                                                .add_enabled(i > 0, egui::Button::new("▲").small())
+                                                .clicked()
+                                            {
+                                                move_action = Some((i, i - 1));
+                                            }
+                                        });
+                                    }
                                 });
                                 ui.label(RichText::new(&title).strong().size(13.5).color(TEXT_DARK));
                                 ui.label(RichText::new(format!("{} · v{}", ds.id, ds.version)).size(11.5).color(TEXT_SECONDARY));
@@ -1415,6 +1772,20 @@ impl KastleAdminApp {
                         ui.add_space(6.0);
                     }
                 });
+                if let Some((from, to)) = move_action {
+                    self.datasets.swap(from, to);
+                    if self.selected_dataset == Some(from) {
+                        self.selected_dataset = Some(to);
+                    } else if self.selected_dataset == Some(to) {
+                        self.selected_dataset = Some(from);
+                    }
+                    if self.save_datasets_local().is_ok() {
+                        self.dirty_datasets = true;
+                        self.pending_changes += 1;
+                        self.last_success_banner =
+                            "데이터셋 순서가 변경되었습니다. [포털에 반영]을 누르면 웹에 적용됩니다.".to_string();
+                    }
+                }
             });
 
         egui::CentralPanel::default()
@@ -1499,6 +1870,22 @@ impl KastleAdminApp {
                     ui.add_space(12.0);
 
                     white_card(ui, "정보 수정", "다국어 이름·간단 설명 및 소속 교육 과정", |ui| {
+                        let mut request_translate = false;
+                        ui.horizontal(|ui| {
+                            ui.label(RichText::new("다국어 이름 및 간단 설명").strong().color(TEXT_DARK));
+                            ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                                if ui
+                                    .add_enabled(!self.is_busy, outline_blue_button("한국어 → 4개 언어 자동 번역", 28.0))
+                                    .clicked()
+                                {
+                                    request_translate = true;
+                                }
+                            });
+                        });
+                        if request_translate {
+                            self.start_gemini_translate(TranslateTarget::Dataset(idx));
+                        }
+                        ui.add_space(4.0);
                         let tab_w = ((ui.available_width() - 24.0) / 5.0).max(64.0);
                         ui.horizontal(|ui| {
                             ui.spacing_mut().item_spacing.x = 6.0;
@@ -1645,6 +2032,8 @@ impl KastleAdminApp {
                     self.selected_program = Some(self.categories.len() - 1);
                 }
                 ui.add_space(10.0);
+                let mut prog_move: Option<(usize, usize)> = None;
+                let total_cats = self.categories.len();
                 egui::ScrollArea::vertical().show(ui, |ui| {
                     for (i, cat) in self.categories.iter().enumerate() {
                         let selected = self.selected_program == Some(i);
@@ -1656,7 +2045,23 @@ impl KastleAdminApp {
                             .inner_margin(Margin::symmetric(10.0, 8.0))
                             .show(ui, |ui| {
                                 ui.set_min_width(ui.available_width());
-                                ui.label(RichText::new(format!("{} ({}건)", cat.display_name(), cnt)).strong().color(TEXT_DARK));
+                                ui.horizontal(|ui| {
+                                    ui.label(RichText::new(format!("{} ({}건)", cat.display_name(), cnt)).strong().color(TEXT_DARK));
+                                    ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                                        if ui
+                                            .add_enabled(i + 1 < total_cats, egui::Button::new("▼").small())
+                                            .clicked()
+                                        {
+                                            prog_move = Some((i, i + 1));
+                                        }
+                                        if ui
+                                            .add_enabled(i > 0, egui::Button::new("▲").small())
+                                            .clicked()
+                                        {
+                                            prog_move = Some((i, i - 1));
+                                        }
+                                    });
+                                });
                                 ui.label(RichText::new(&cat.id).size(11.5).color(TEXT_SECONDARY));
                             })
                             .response
@@ -1667,6 +2072,20 @@ impl KastleAdminApp {
                         ui.add_space(6.0);
                     }
                 });
+                if let Some((from, to)) = prog_move {
+                    self.categories.swap(from, to);
+                    if self.selected_program == Some(from) {
+                        self.selected_program = Some(to);
+                    } else if self.selected_program == Some(to) {
+                        self.selected_program = Some(from);
+                    }
+                    if self.save_categories_local().is_ok() {
+                        self.dirty_categories = true;
+                        self.pending_changes += 1;
+                        self.last_success_banner =
+                            "교육 과정 순서가 변경되었습니다. [포털에 반영]을 누르면 웹에 적용됩니다.".to_string();
+                    }
+                }
             });
 
         egui::CentralPanel::default()
@@ -1719,6 +2138,22 @@ impl KastleAdminApp {
                     }
 
                     ui.add_space(10.0);
+                    let mut req_prog_tr = false;
+                    ui.horizontal(|ui| {
+                        ui.label(RichText::new("다국어 이름 및 설명").strong().color(TEXT_DARK));
+                        ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                            if ui
+                                .add_enabled(!self.is_busy, outline_blue_button("한국어 → 4개 언어 자동 번역", 28.0))
+                                .clicked()
+                            {
+                                req_prog_tr = true;
+                            }
+                        });
+                    });
+                    if req_prog_tr {
+                        self.start_gemini_translate(TranslateTarget::Program(idx));
+                    }
+                    ui.add_space(4.0);
                     ui.horizontal_wrapped(|ui| {
                         for (i, code) in LANG_CODES.iter().enumerate() {
                             if lang_chip(ui, lang_label(code), self.program_lang_tab == i).clicked() {
@@ -1971,6 +2406,46 @@ impl KastleAdminApp {
                     });
 
                     ui.add_space(14.0);
+
+                    // Card 3: Gemini API Key (Optional Auto Translation)
+                    white_card(ui, "Gemini AI", "한국어 → 4개 언어 자동 번역용 API 키 (선택)", |ui| {
+                        ui.label(RichText::new("Gemini API Key").size(12.5).color(TEXT_SECONDARY));
+                        ui.horizontal(|ui| {
+                            if ui
+                                .add(
+                                    egui::TextEdit::singleline(&mut self.gemini_key)
+                                        .password(!self.show_gemini_key)
+                                        .hint_text("AIza...")
+                                        .margin(Vec2::new(10.0, 8.0))
+                                        .desired_width(420.0),
+                                )
+                                .changed()
+                            {
+                                self.save_credentials();
+                            }
+                            let eye = if self.show_gemini_key { "숨기기" } else { "보기" };
+                            if ui.add(secondary_button(eye, 34.0)).clicked() {
+                                self.show_gemini_key = !self.show_gemini_key;
+                            }
+                        });
+                        if self.gemini_key_saved_encrypted && !self.gemini_key.trim().is_empty() {
+                            ui.add_space(4.0);
+                            info_chip(
+                                ui,
+                                &format!("Windows DPAPI 암호화 저장됨 ({}자)", self.gemini_key.trim().len()),
+                                SUCCESS_GREEN,
+                                SUCCESS_BG,
+                            );
+                        }
+                        ui.add_space(6.0);
+                        ui.label(
+                            RichText::new("무료 발급 경로: Google AI Studio (aistudio.google.com) → Get API key → Create API key")
+                                .color(TEXT_SECONDARY)
+                                .size(12.0),
+                        );
+                    });
+
+                    ui.add_space(14.0);
                     if ui
                         .add(primary_button("설정 완료 → 새 데이터셋 올리기로 이동", 42.0).min_size(Vec2::new(280.0, 42.0)))
                         .clicked()
@@ -1983,6 +2458,19 @@ impl KastleAdminApp {
                 });
             });
         });
+    }
+}
+
+fn format_eta(secs: u64) -> String {
+    if secs == 0 {
+        return "곧 완료".to_string();
+    }
+    let m = secs / 60;
+    let s = secs % 60;
+    if m > 0 {
+        format!("약 {}분 {}초 남음", m, s)
+    } else {
+        format!("약 {}초 남음", s)
     }
 }
 

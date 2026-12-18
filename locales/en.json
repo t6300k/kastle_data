@@ -95,7 +95,8 @@
       "object-detection": "Object Detection",
       "time-series": "Time Series",
       "preprocessing": "Preprocessing & Tabular"
-    }
+    },
+    "sortOrder": "Sort: Recommended Order"
   },
   "detail": {
     "notFoundTitle": "Dataset not found",

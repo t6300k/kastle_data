@@ -51,7 +51,7 @@
     const program = (options && (options.program || options.category)) || "";
     const problemType = (options && options.problemType) || "";
     const format = (options && options.format) || "";
-    const sort = (options && options.sort) || "latest";
+    const sort = (options && options.sort) || "order";
 
     const filtered = (datasets || []).filter(function (item) {
       if (item.status !== "published") return false;
@@ -83,6 +83,10 @@
 
       return true;
     });
+
+    if (sort === "order") {
+      return filtered;
+    }
 
     filtered.sort(function (a, b) {
       if (sort === "title") {

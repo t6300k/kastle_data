@@ -95,7 +95,8 @@
       "object-detection": "目标检测",
       "time-series": "时间序列",
       "preprocessing": "数据预处理与表格实践"
-    }
+    },
+    "sortOrder": "排序：指定顺序"
   },
   "detail": {
     "notFoundTitle": "未找到该数据集",
