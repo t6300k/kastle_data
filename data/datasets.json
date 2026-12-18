@@ -1,5 +1,70 @@
 [
   {
+    "id": "01-gender",
+    "slug": "01-gender",
+    "category": "program-3",
+    "programs": [
+      "program-3"
+    ],
+    "tags": [],
+    "status": "published",
+    "featured": false,
+    "version": "1.0.0",
+    "translations": {
+      "en": {
+        "title": "01 gender",
+        "description": "치아 이미지 데이터로 성별 판별 딥러닝 분류 모델 생성",
+        "learningObjective": "",
+        "target": ""
+      },
+      "ja": {
+        "title": "",
+        "description": "",
+        "learningObjective": "",
+        "target": ""
+      },
+      "ko": {
+        "title": "치아 이미지 데이터로 성별 판별 딥러닝 분류 모델 생성",
+        "description": "치아 이미지 데이터로 성별 판별 딥러닝 분류 모델 생성",
+        "learningObjective": "",
+        "target": ""
+      },
+      "zh-cn": {
+        "title": "",
+        "description": "",
+        "learningObjective": "",
+        "target": ""
+      },
+      "zh-tw": {
+        "title": "",
+        "description": "",
+        "learningObjective": "",
+        "target": ""
+      }
+    },
+    "problemType": "classification",
+    "format": [
+      "ZIP"
+    ],
+    "fileSize": "164.4 MB",
+    "fileSizeBytes": 164407985,
+    "rowCount": null,
+    "imageCount": null,
+    "models": [],
+    "license": "VERIFY_BEFORE_PUBLISH",
+    "source": "VERIFY_BEFORE_PUBLISH",
+    "releaseTag": "01-gender-v1.0.0",
+    "files": [
+      {
+        "name": "01-gender.zip",
+        "url": "https://huggingface.co/datasets/t6300k/kastle-datasets/resolve/main/01-gender-v1.0.0/01-gender.zip?download=true",
+        "size": "164.4 MB",
+        "sha256": "b0eb76a860ba73d39bf9950908d734bf4f4634a5a1c25b0de7572159fd97fc2c"
+      }
+    ],
+    "updatedAt": "2026-12-18"
+  },
+  {
     "id": "chest-xray",
     "slug": "chest-xray",
     "category": "program-3",
