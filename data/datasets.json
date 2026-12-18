@@ -1,5 +1,70 @@
 [
   {
+    "id": "03-energy-smartgrid-timeseries",
+    "slug": "03-energy-smartgrid-timeseries",
+    "category": "program-4",
+    "programs": [
+      "program-4"
+    ],
+    "tags": [],
+    "status": "published",
+    "featured": false,
+    "version": "1.0.0",
+    "translations": {
+      "en": {
+        "title": "Energy & Smart Grid Time-Series Power Demand and Generation Dataset",
+        "description": "Energy & Smart Grid Time-Series Power Demand and Generation Dataset",
+        "learningObjective": "",
+        "target": ""
+      },
+      "ja": {
+        "title": "エネルギー／スマートグリッド時系列電力需要・発電量データセット",
+        "description": "エネルギー／スマートグリッド時系列電力需要・発電量データセット",
+        "learningObjective": "",
+        "target": ""
+      },
+      "ko": {
+        "title": "에너지/스마트그리드 시계열 전력수요·발전량 데이터셋",
+        "description": "에너지/스마트그리드 시계열 전력수요·발전량 데이터셋",
+        "learningObjective": "",
+        "target": ""
+      },
+      "zh-cn": {
+        "title": "能源与智能电网时间序列电力需求与发电量数据集",
+        "description": "能源与智能电网时间序列电力需求与发电量数据集",
+        "learningObjective": "",
+        "target": ""
+      },
+      "zh-tw": {
+        "title": "能源與智慧電網時間序列電力需求與發電量資料集",
+        "description": "能源與智慧電網時間序列電力需求與發電量資料集",
+        "learningObjective": "",
+        "target": ""
+      }
+    },
+    "problemType": "classification",
+    "format": [
+      "ZIP"
+    ],
+    "fileSize": "1.5 MB",
+    "fileSizeBytes": 1459836,
+    "rowCount": null,
+    "imageCount": null,
+    "models": [],
+    "license": "VERIFY_BEFORE_PUBLISH",
+    "source": "VERIFY_BEFORE_PUBLISH",
+    "releaseTag": "03-energy-smartgrid-timeseries-v1.0.0",
+    "files": [
+      {
+        "name": "03-energy-smartgrid-timeseries.zip",
+        "url": "https://huggingface.co/datasets/t6300k/kastle-datasets/resolve/main/03-energy-smartgrid-timeseries-v1.0.0/03-energy-smartgrid-timeseries.zip?download=true",
+        "size": "1.5 MB",
+        "sha256": "96207c8c495addc822e47c531fcb9ea4f7da96c20252873bd417389ec7e76c75"
+      }
+    ],
+    "updatedAt": "2026-12-18"
+  },
+  {
     "id": "02-finance-fraud-credit-risk",
     "slug": "02-finance-fraud-credit-risk",
     "category": "program-4",
