@@ -13,14 +13,14 @@
     "version": "1.0.0",
     "translations": {
       "en": {
-        "title": "ml",
-        "description": "금속 제조공정 데이터를 활용한 수치데이터 예측 / 불량 판별 분류 모델 생성 실습(ML)",
+        "title": "KASTLE ML Practical: Numerical Data Prediction & Defect Detection Classification Using Metal Manufacturing Process Data",
+        "description": "KASTLE ML Practical: Numerical Data Prediction & Defect Detection Classification Using Metal Manufacturing Process Data",
         "learningObjective": "",
         "target": ""
       },
       "ja": {
-        "title": "",
-        "description": "",
+        "title": "KASTLE ML実践：金属製造プロセスデータを用いた数値データ予測および不良判定分類モデルの生成",
+        "description": "KASTLE ML実践：金属製造プロセスデータを用いた数値データ予測および不良判定分類モデルの生成",
         "learningObjective": "",
         "target": ""
       },
@@ -31,14 +31,14 @@
         "target": ""
       },
       "zh-cn": {
-        "title": "",
-        "description": "",
+        "title": "KASTLE ML实操：利用金属制造工艺数据的数值数据预测与缺陷判定分类模型构建",
+        "description": "KASTLE ML实操：利用金属制造工艺数据的数值数据预测与缺陷判定分类模型构建",
         "learningObjective": "",
         "target": ""
       },
       "zh-tw": {
-        "title": "",
-        "description": "",
+        "title": "KASTLE ML實作：利用金屬製造工廠數據的數值預測與瑕疵判定分類模型建立",
+        "description": "KASTLE ML實作：利用金屬製造工廠數據的數值預測與瑕疵判定分類模型建立",
         "learningObjective": "",
         "target": ""
       }
