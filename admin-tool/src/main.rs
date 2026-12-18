@@ -747,50 +747,42 @@ impl eframe::App for KastleAdminApp {
 
 impl KastleAdminApp {
     fn render_quick_upload(&mut self, ui: &mut egui::Ui) {
-        egui::ScrollArea::vertical().show(ui, |ui| {
-            let max_w = ui.available_width().min(860.0);
-            ui.vertical_centered(|ui| {
-                ui.set_max_width(max_w);
-                ui.with_layout(egui::Layout::top_down(egui::Align::Min), |ui| {
-                    ui.label(RichText::new("새 데이터셋 올리기").strong().size(22.0).color(TEXT_DARK));
-                    ui.label(
-                        RichText::new("파일이나 폴더를 선택하면 압축·분할·체크섬·포털 반영까지 한 번에 처리됩니다.")
-                            .color(TEXT_SECONDARY),
-                    );
-                    ui.add_space(16.0);
+        let total_w = ui.available_width();
+        let left_w = (total_w * 0.37).clamp(340.0, 410.0);
 
-                    // STEP 1: Modern Dropzone (File OR Folder)
-                    white_card(ui, "STEP 1", "데이터셋 파일 또는 폴더 선택", |ui| {
+        egui::SidePanel::left("quick_left_col")
+            .resizable(false)
+            .exact_width(left_w)
+            .frame(egui::Frame::none())
+            .show_inside(ui, |ui| {
+                egui::ScrollArea::vertical().id_salt("quick_left_scroll").show(ui, |ui| {
+                    // STEP 1 Card
+                    white_card(ui, "STEP 1", "파일 / 폴더 선택", |ui| {
                         egui::Frame::none()
                             .fill(if self.draft_summary.is_some() { BRAND_BLUE_SOFT } else { SUBTLE_BG })
                             .stroke(Stroke::new(
-                                1.5_f32,
+                                1.2_f32,
                                 if self.draft_summary.is_some() { BRAND_BLUE_BORDER } else { BORDER_STRONG },
                             ))
-                            .rounding(Rounding::same(10.0))
-                            .inner_margin(Margin::symmetric(20.0, 20.0))
+                            .rounding(Rounding::same(8.0))
+                            .inner_margin(16.0)
                             .show(ui, |ui| {
                                 ui.set_min_width(ui.available_width());
                                 ui.vertical_centered(|ui| {
                                     ui.label(
-                                        RichText::new("업로드할 데이터셋 파일(.zip, .csv) 또는 데이터셋 폴더를 선택하세요")
+                                        RichText::new("파일 또는 폴더를 선택하거나\n여기로 끌어다 놓으세요")
                                             .strong()
-                                            .size(14.5)
+                                            .size(13.5)
                                             .color(TEXT_DARK),
                                     );
-                                    ui.label(
-                                        RichText::new("탐색기에서 파일이나 폴더를 이 창으로 바로 드래그 앤 드롭할 수도 있습니다.")
-                                            .color(TEXT_SECONDARY)
-                                            .size(12.5),
-                                    );
                                     ui.add_space(12.0);
+                                    let half_w = ((ui.available_width() - 8.0) * 0.5).max(100.0);
                                     ui.horizontal(|ui| {
-                                        let total_btn_w = 152.0 + 10.0 + 152.0;
-                                        let pad = ((ui.available_width() - total_btn_w) * 0.5).max(0.0);
-                                        ui.add_space(pad);
-
                                         if ui
-                                            .add_enabled(!self.is_busy, primary_button("파일 선택하기", 38.0).min_size(Vec2::new(152.0, 38.0)))
+                                            .add_enabled(
+                                                !self.is_busy,
+                                                primary_button("파일 선택", 36.0).min_size(Vec2::new(half_w, 36.0)),
+                                            )
                                             .clicked()
                                         {
                                             if let Some(p) = rfd::FileDialog::new().pick_file() {
@@ -798,7 +790,10 @@ impl KastleAdminApp {
                                             }
                                         }
                                         if ui
-                                            .add_enabled(!self.is_busy, outline_blue_button("폴더 선택하기", 38.0).min_size(Vec2::new(152.0, 38.0)))
+                                            .add_enabled(
+                                                !self.is_busy,
+                                                outline_blue_button("폴더 선택", 36.0).min_size(Vec2::new(half_w, 36.0)),
+                                            )
                                             .clicked()
                                         {
                                             if let Some(p) = rfd::FileDialog::new().pick_folder() {
@@ -807,83 +802,155 @@ impl KastleAdminApp {
                                         }
                                     });
                                 });
-
-                                if let Some(summary) = &self.draft_summary {
-                                    ui.add_space(14.0);
-                                    egui::Frame::none()
-                                        .fill(CARD_BG)
-                                        .stroke(Stroke::new(1.0_f32, BORDER_LIGHT))
-                                        .rounding(Rounding::same(8.0))
-                                        .inner_margin(12.0)
-                                        .show(ui, |ui| {
-                                            ui.set_min_width(ui.available_width());
-                                            ui.horizontal_wrapped(|ui| {
-                                                let kind = if summary.is_directory { "폴더(자동 ZIP)" } else { "단일 파일" };
-                                                info_chip(ui, kind, BRAND_BLUE, BRAND_BLUE_SOFT);
-                                                ui.label(RichText::new(&summary.display_name).strong().color(TEXT_DARK));
-                                            });
-                                            ui.add_space(6.0);
-                                            ui.horizontal_wrapped(|ui| {
-                                                info_chip(ui, &format!("용량 {}", summary.file_size_display), TEXT_DARK, SUBTLE_BG);
-                                                info_chip(ui, &format!("형식 {}", summary.format.join(", ")), TEXT_DARK, SUBTLE_BG);
-                                                if let Some(r) = summary.row_count {
-                                                    info_chip(ui, &format!("CSV {}행", r), TEXT_DARK, SUBTLE_BG);
-                                                }
-                                                if let Some(c) = summary.image_count {
-                                                    info_chip(ui, &format!("이미지 {}장", c), TEXT_DARK, SUBTLE_BG);
-                                                }
-                                                if summary.needs_split {
-                                                    info_chip(
-                                                        ui,
-                                                        &format!("2GB 초과 · {}조각 자동 분할", summary.estimated_parts),
-                                                        WARN_AMBER,
-                                                        WARN_BG,
-                                                    );
-                                                } else {
-                                                    info_chip(ui, "단일 업로드 가능", SUCCESS_GREEN, SUCCESS_BG);
-                                                }
-                                            });
-                                        });
-                                }
                             });
+
+                        if let Some(summary) = &self.draft_summary {
+                            ui.add_space(12.0);
+                            egui::Grid::new("summary_kv_grid")
+                                .num_columns(2)
+                                .spacing([12.0, 6.0])
+                                .striped(true)
+                                .show(ui, |ui| {
+                                    ui.label(RichText::new("대상").color(TEXT_SECONDARY));
+                                    ui.label(RichText::new(&summary.display_name).strong());
+                                    ui.end_row();
+
+                                    ui.label(RichText::new("용량").color(TEXT_SECONDARY));
+                                    ui.label(RichText::new(&summary.file_size_display).strong());
+                                    ui.end_row();
+
+                                    ui.label(RichText::new("형식").color(TEXT_SECONDARY));
+                                    ui.label(summary.format.join(", "));
+                                    ui.end_row();
+
+                                    if let Some(r) = summary.row_count {
+                                        ui.label(RichText::new("행 수").color(TEXT_SECONDARY));
+                                        ui.label(format!("{}행", r));
+                                        ui.end_row();
+                                    }
+                                    if let Some(c) = summary.image_count {
+                                        ui.label(RichText::new("이미지 수").color(TEXT_SECONDARY));
+                                        ui.label(format!("{}장", c));
+                                        ui.end_row();
+                                    }
+
+                                    ui.label(RichText::new("업로드 방식").color(TEXT_SECONDARY));
+                                    if summary.needs_split {
+                                        ui.label(
+                                            RichText::new(format!("1.9GB {}조각 자동 분할", summary.estimated_parts))
+                                                .color(WARN_AMBER)
+                                                .strong(),
+                                        );
+                                    } else if summary.is_directory {
+                                        ui.label(RichText::new("자동 ZIP 압축 후 업로드").color(BRAND_BLUE).strong());
+                                    } else {
+                                        ui.label(RichText::new("단일 파일 업로드").color(SUCCESS_GREEN).strong());
+                                    }
+                                    ui.end_row();
+                                });
+                        }
                     });
 
                     ui.add_space(14.0);
 
-                    // STEP 2: Training Programs + Multilingual Name & Short Description
-                    white_card(ui, "STEP 2", "소속 교육 과정 및 다국어 이름·간단 설명", |ui| {
-                        ui.label(RichText::new("소속 교육 과정 (다중 선택 가능)").strong().color(TEXT_DARK));
+                    // STEP 3 Card (Action & Progress)
+                    white_card(ui, "STEP 3", "업로드 및 포털 게시", |ui| {
+                        let can_publish = !self.is_busy && self.draft_path.is_some();
+                        let full_w = ui.available_width();
+                        let publish_btn = primary_button("GitHub에 업로드하고 게시하기", 44.0)
+                            .min_size(Vec2::new(full_w, 44.0))
+                            .fill(if can_publish { BRAND_BLUE } else { BORDER_STRONG });
+                        if ui.add_enabled(can_publish, publish_btn).clicked() {
+                            self.start_upload_and_publish(true);
+                        }
+
+                        ui.add_space(6.0);
+                        if ui
+                            .add_enabled(
+                                !self.is_busy,
+                                secondary_button("입력 초기화", 34.0).min_size(Vec2::new(full_w, 34.0)),
+                            )
+                            .clicked()
+                        {
+                            self.reset_draft();
+                        }
+
+                        ui.add_space(12.0);
+                        ui.separator();
+                        ui.add_space(8.0);
+                        for (num, label) in [
+                            (1u8, "1. 파일 압축 · 분할 · SHA-256 계산"),
+                            (2u8, "2. GitHub Releases 자동 업로드"),
+                            (3u8, "3. 포털 datasets.json 자동 반영"),
+                        ] {
+                            let (prefix, color) = if self.progress_step > num {
+                                ("✓", SUCCESS_GREEN)
+                            } else if self.progress_step == num {
+                                ("●", BRAND_BLUE)
+                            } else {
+                                ("○", TEXT_SECONDARY)
+                            };
+                            ui.label(RichText::new(format!("{}  {}", prefix, label)).color(color).size(13.0));
+                        }
+                    });
+                });
+            });
+
+        egui::CentralPanel::default()
+            .frame(egui::Frame::none().inner_margin(Margin {
+                left: 16.0,
+                right: 0.0,
+                top: 0.0,
+                bottom: 0.0,
+            }))
+            .show_inside(ui, |ui| {
+                egui::ScrollArea::vertical().id_salt("quick_right_scroll").show(ui, |ui| {
+                    // STEP 2 Card (Aligned Form)
+                    white_card(ui, "STEP 2", "데이터셋 정보 입력", |ui| {
+                        // 2-1. Uniform 2-column grid for Training Programs
+                        ui.label(RichText::new("소속 교육 과정 (다중 선택)").strong().color(TEXT_DARK));
                         ui.add_space(4.0);
-                        ui.horizontal_wrapped(|ui| {
-                            for cat in &self.categories {
-                                let selected = self.draft.programs.contains(&cat.id);
-                                if toggle_chip(ui, &cat.display_name(), selected).clicked() {
-                                    if selected {
-                                        self.draft.programs.retain(|p| p != &cat.id);
-                                    } else {
-                                        self.draft.programs.push(cat.id.clone());
+                        let col_w = ((ui.available_width() - 10.0) * 0.5).max(140.0);
+                        egui::Grid::new("draft_programs_grid")
+                            .num_columns(2)
+                            .spacing([10.0, 8.0])
+                            .show(ui, |ui| {
+                                for (idx, cat) in self.categories.iter().enumerate() {
+                                    let selected = self.draft.programs.contains(&cat.id);
+                                    if toggle_chip_sized(ui, &cat.display_name(), selected, col_w).clicked() {
+                                        if selected {
+                                            self.draft.programs.retain(|p| p != &cat.id);
+                                        } else {
+                                            self.draft.programs.push(cat.id.clone());
+                                        }
+                                        if let Some(first) = self.draft.programs.first() {
+                                            self.draft.category = first.clone();
+                                        }
                                     }
-                                    if let Some(first) = self.draft.programs.first() {
-                                        self.draft.category = first.clone();
+                                    if idx % 2 == 1 {
+                                        ui.end_row();
                                     }
                                 }
-                            }
-                        });
+                            });
 
                         ui.add_space(14.0);
                         ui.separator();
                         ui.add_space(10.0);
 
+                        // 2-2. 5-Language Name & Short Description
                         ui.label(RichText::new("다국어 이름 및 간단 설명").strong().color(TEXT_DARK));
-                        ui.add_space(4.0);
-                        ui.horizontal_wrapped(|ui| {
+                        ui.add_space(6.0);
+                        let tab_w = ((ui.available_width() - 24.0) / 5.0).max(68.0);
+                        ui.horizontal(|ui| {
+                            ui.spacing_mut().item_spacing.x = 6.0;
                             for (i, code) in LANG_CODES.iter().enumerate() {
-                                if lang_chip(ui, lang_label(code), self.draft_lang_tab == i).clicked() {
+                                if lang_chip_sized(ui, lang_label(code), self.draft_lang_tab == i, tab_w).clicked() {
                                     self.draft_lang_tab = i;
                                 }
                             }
                         });
-                        ui.add_space(8.0);
+
+                        ui.add_space(10.0);
                         let lang_code = LANG_CODES[self.draft_lang_tab];
                         let tr = self.draft.translations.entry(lang_code.to_string()).or_default();
                         ui.label(RichText::new(format!("데이터셋 이름 ({})", lang_code)).size(12.5).color(TEXT_SECONDARY));
@@ -893,7 +960,7 @@ impl KastleAdminApp {
                                 .margin(Vec2::new(10.0, 8.0))
                                 .desired_width(f32::INFINITY),
                         );
-                        ui.add_space(6.0);
+                        ui.add_space(8.0);
                         ui.label(RichText::new(format!("간단 설명 ({})", lang_code)).size(12.5).color(TEXT_SECONDARY));
                         ui.add(
                             egui::TextEdit::singleline(&mut tr.description)
@@ -902,105 +969,74 @@ impl KastleAdminApp {
                                 .desired_width(f32::INFINITY),
                         );
 
-                        ui.add_space(12.0);
-                        ui.horizontal_wrapped(|ui| {
-                            ui.label(RichText::new("공개 설정").color(TEXT_SECONDARY));
+                        ui.add_space(14.0);
+                        ui.separator();
+                        ui.add_space(10.0);
+
+                        // 2-3. Uniform 3-column Basic Settings
+                        ui.columns(3, |cols| {
+                            cols[0].label(RichText::new("공개 설정").size(12.5).color(TEXT_SECONDARY));
                             egui::ComboBox::from_id_salt("draft_status")
+                                .width(cols[0].available_width() - 8.0)
                                 .selected_text(if self.draft.status == "published" {
-                                    "바로 공개 (published)"
+                                    "바로 공개"
                                 } else {
-                                    "임시 저장 (draft)"
+                                    "비공개 (초안)"
                                 })
-                                .show_ui(ui, |ui| {
-                                    ui.selectable_value(&mut self.draft.status, "published".to_string(), "바로 공개 (published)");
-                                    ui.selectable_value(&mut self.draft.status, "draft".to_string(), "임시 저장 (draft)");
+                                .show_ui(&mut cols[0], |ui| {
+                                    ui.selectable_value(&mut self.draft.status, "published".to_string(), "바로 공개");
+                                    ui.selectable_value(&mut self.draft.status, "draft".to_string(), "비공개 (초안)");
                                 });
-                            ui.add_space(8.0);
-                            ui.label(RichText::new("버전").color(TEXT_SECONDARY));
-                            if ui
+
+                            cols[1].label(RichText::new("버전").size(12.5).color(TEXT_SECONDARY));
+                            if cols[1]
                                 .add(
                                     egui::TextEdit::singleline(&mut self.draft.version)
-                                        .margin(Vec2::new(8.0, 6.0))
-                                        .desired_width(72.0),
+                                        .margin(Vec2::new(10.0, 6.0))
+                                        .desired_width(cols[1].available_width() - 8.0),
                                 )
                                 .changed()
                             {
                                 self.draft.release_tag = format!("{}-v{}", self.draft.id, self.draft.version);
                             }
-                            ui.add_space(8.0);
-                            if toggle_chip(ui, "추천(Featured)", self.draft.featured).clicked() {
+
+                            cols[2].label(RichText::new("배지").size(12.5).color(TEXT_SECONDARY));
+                            let w = cols[2].available_width();
+                            if toggle_chip_sized(&mut cols[2], "추천 데이터셋", self.draft.featured, w).clicked() {
                                 self.draft.featured = !self.draft.featured;
                             }
                         });
 
-                        ui.add_space(8.0);
+                        ui.add_space(10.0);
                         egui::CollapsingHeader::new(
                             RichText::new("고급 메타데이터 (ID · Release 태그 · 라이선스 · 출처)").color(TEXT_SECONDARY),
                         )
                         .default_open(false)
                         .show(ui, |ui| {
-                            ui.add_space(4.0);
-                            egui::Grid::new("draft_adv").num_columns(4).spacing([10.0, 8.0]).show(ui, |ui| {
-                                ui.label("ID");
-                                if ui.text_edit_singleline(&mut self.draft.id).changed() {
+                            ui.add_space(6.0);
+                            ui.columns(2, |cols| {
+                                cols[0].label(RichText::new("데이터셋 ID").size(12.0).color(TEXT_SECONDARY));
+                                if cols[0]
+                                    .add(egui::TextEdit::singleline(&mut self.draft.id).margin(Vec2::new(8.0, 6.0)).desired_width(f32::INFINITY))
+                                    .changed()
+                                {
                                     self.draft.slug = self.draft.id.clone();
                                     self.draft.release_tag = format!("{}-v{}", self.draft.id, self.draft.version);
                                 }
-                                ui.label("Release 태그");
-                                ui.text_edit_singleline(&mut self.draft.release_tag);
-                                ui.end_row();
+                                cols[0].add_space(6.0);
+                                cols[0].label(RichText::new("라이선스").size(12.0).color(TEXT_SECONDARY));
+                                cols[0].add(egui::TextEdit::singleline(&mut self.draft.license).margin(Vec2::new(8.0, 6.0)).desired_width(f32::INFINITY));
 
-                                ui.label("라이선스");
-                                ui.text_edit_singleline(&mut self.draft.license);
-                                ui.label("출처");
-                                ui.text_edit_singleline(&mut self.draft.source);
-                                ui.end_row();
+                                cols[1].label(RichText::new("Release 태그").size(12.0).color(TEXT_SECONDARY));
+                                cols[1].add(egui::TextEdit::singleline(&mut self.draft.release_tag).margin(Vec2::new(8.0, 6.0)).desired_width(f32::INFINITY));
+                                cols[1].add_space(6.0);
+                                cols[1].label(RichText::new("출처 (Source)").size(12.0).color(TEXT_SECONDARY));
+                                cols[1].add(egui::TextEdit::singleline(&mut self.draft.source).margin(Vec2::new(8.0, 6.0)).desired_width(f32::INFINITY));
                             });
                         });
                     });
-
-                    ui.add_space(14.0);
-
-                    // STEP 3: One-Click Publish
-                    white_card(ui, "STEP 3", "GitHub 업로드 및 웹 포털 게시", |ui| {
-                        ui.horizontal_wrapped(|ui| {
-                            let can_publish = !self.is_busy && self.draft_path.is_some();
-                            let btn = primary_button("GitHub에 자동 업로드하고 포털에 게시하기", 44.0)
-                                .min_size(Vec2::new(320.0, 44.0))
-                                .fill(if can_publish { BRAND_BLUE } else { BORDER_STRONG });
-                            if ui.add_enabled(can_publish, btn).clicked() {
-                                self.start_upload_and_publish(true);
-                            }
-                            if ui.add_enabled(!self.is_busy, secondary_button("초기화", 44.0)).clicked() {
-                                self.reset_draft();
-                            }
-                        });
-
-                        if self.progress_step > 0 {
-                            ui.add_space(12.0);
-                            ui.horizontal_wrapped(|ui| {
-                                for (num, label) in [
-                                    (1, "1. 압축·분할·해시"),
-                                    (2, "2. GitHub Releases 업로드"),
-                                    (3, "3. 포털 반영 완료"),
-                                ] {
-                                    let (fg, bg) = if self.progress_step > num {
-                                        (SUCCESS_GREEN, SUCCESS_BG)
-                                    } else if self.progress_step == num {
-                                        (BRAND_BLUE, BRAND_BLUE_SOFT)
-                                    } else {
-                                        (TEXT_SECONDARY, SUBTLE_BG)
-                                    };
-                                    info_chip(ui, label, fg, bg);
-                                }
-                            });
-                        }
-                    });
-
-                    ui.add_space(20.0);
                 });
             });
-        });
     }
 
     fn render_manage_datasets(&mut self, ui: &mut egui::Ui) {
@@ -1157,14 +1193,16 @@ impl KastleAdminApp {
                     ui.add_space(12.0);
 
                     white_card(ui, "정보 수정", "다국어 이름·간단 설명 및 소속 교육 과정", |ui| {
-                        ui.horizontal_wrapped(|ui| {
+                        let tab_w = ((ui.available_width() - 24.0) / 5.0).max(64.0);
+                        ui.horizontal(|ui| {
+                            ui.spacing_mut().item_spacing.x = 6.0;
                             for (i, code) in LANG_CODES.iter().enumerate() {
-                                if lang_chip(ui, lang_label(code), self.manage_lang_tab == i).clicked() {
+                                if lang_chip_sized(ui, lang_label(code), self.manage_lang_tab == i, tab_w).clicked() {
                                     self.manage_lang_tab = i;
                                 }
                             }
                         });
-                        ui.add_space(6.0);
+                        ui.add_space(8.0);
                         let lang_code = LANG_CODES[self.manage_lang_tab];
                         let ds = &mut self.datasets[idx];
                         let tr = ds.translations.entry(lang_code.to_string()).or_default();
@@ -1174,7 +1212,7 @@ impl KastleAdminApp {
                                 .margin(Vec2::new(10.0, 8.0))
                                 .desired_width(f32::INFINITY),
                         );
-                        ui.add_space(4.0);
+                        ui.add_space(6.0);
                         ui.label(RichText::new(format!("간단 설명 ({})", lang_code)).size(12.5).color(TEXT_SECONDARY));
                         ui.add(
                             egui::TextEdit::singleline(&mut tr.description)
@@ -1182,34 +1220,50 @@ impl KastleAdminApp {
                                 .desired_width(f32::INFINITY),
                         );
 
+                        ui.add_space(12.0);
+                        ui.separator();
                         ui.add_space(10.0);
                         ui.label(RichText::new("소속 교육 과정 (programs — 다중 선택)").strong().color(TEXT_DARK));
                         ui.add_space(4.0);
-                        ui.horizontal_wrapped(|ui| {
-                            for cat in &self.categories {
-                                let selected = ds.programs.contains(&cat.id);
-                                if toggle_chip(ui, &cat.display_name(), selected).clicked() {
-                                    if selected {
-                                        ds.programs.retain(|p| p != &cat.id);
-                                    } else {
-                                        ds.programs.push(cat.id.clone());
+                        let col_w = ((ui.available_width() - 10.0) * 0.5).max(140.0);
+                        egui::Grid::new("manage_programs_grid")
+                            .num_columns(2)
+                            .spacing([10.0, 8.0])
+                            .show(ui, |ui| {
+                                for (cidx, cat) in self.categories.iter().enumerate() {
+                                    let selected = ds.programs.contains(&cat.id);
+                                    if toggle_chip_sized(ui, &cat.display_name(), selected, col_w).clicked() {
+                                        if selected {
+                                            ds.programs.retain(|p| p != &cat.id);
+                                        } else {
+                                            ds.programs.push(cat.id.clone());
+                                        }
+                                        if let Some(first) = ds.programs.first() {
+                                            ds.category = first.clone();
+                                        }
                                     }
-                                    if let Some(first) = ds.programs.first() {
-                                        ds.category = first.clone();
+                                    if cidx % 2 == 1 {
+                                        ui.end_row();
                                     }
                                 }
-                            }
-                        });
+                            });
 
+                        ui.add_space(12.0);
+                        ui.separator();
                         ui.add_space(10.0);
-                        ui.horizontal_wrapped(|ui| {
-                            ui.label("버전");
-                            ui.add(egui::TextEdit::singleline(&mut ds.version).margin(Vec2::new(8.0, 6.0)).desired_width(70.0));
-                            ui.label("라이선스");
-                            ui.add(egui::TextEdit::singleline(&mut ds.license).margin(Vec2::new(8.0, 6.0)).desired_width(160.0));
-                            ui.label("출처");
-                            ui.add(egui::TextEdit::singleline(&mut ds.source).margin(Vec2::new(8.0, 6.0)).desired_width(160.0));
-                            if toggle_chip(ui, "추천", ds.featured).clicked() {
+                        ui.columns(4, |cols| {
+                            cols[0].label(RichText::new("버전").size(12.0).color(TEXT_SECONDARY));
+                            cols[0].add(egui::TextEdit::singleline(&mut ds.version).margin(Vec2::new(8.0, 6.0)).desired_width(f32::INFINITY));
+
+                            cols[1].label(RichText::new("라이선스").size(12.0).color(TEXT_SECONDARY));
+                            cols[1].add(egui::TextEdit::singleline(&mut ds.license).margin(Vec2::new(8.0, 6.0)).desired_width(f32::INFINITY));
+
+                            cols[2].label(RichText::new("출처").size(12.0).color(TEXT_SECONDARY));
+                            cols[2].add(egui::TextEdit::singleline(&mut ds.source).margin(Vec2::new(8.0, 6.0)).desired_width(f32::INFINITY));
+
+                            cols[3].label(RichText::new("배지").size(12.0).color(TEXT_SECONDARY));
+                            let w = cols[3].available_width();
+                            if toggle_chip_sized(&mut cols[3], "추천", ds.featured, w).clicked() {
                                 ds.featured = !ds.featured;
                             }
                         });
@@ -1490,6 +1544,10 @@ fn secondary_button(label: &str, height: f32) -> egui::Button<'_> {
 }
 
 fn toggle_chip(ui: &mut egui::Ui, label: &str, selected: bool) -> egui::Response {
+    toggle_chip_sized(ui, label, selected, 0.0)
+}
+
+fn toggle_chip_sized(ui: &mut egui::Ui, label: &str, selected: bool, min_width: f32) -> egui::Response {
     let text = if selected {
         RichText::new(format!("✓ {}", label)).color(BRAND_BLUE).strong().size(12.5)
     } else {
@@ -1501,12 +1559,16 @@ fn toggle_chip(ui: &mut egui::Ui, label: &str, selected: bool) -> egui::Response
             1.0_f32,
             if selected { BRAND_BLUE } else { BORDER_STRONG },
         ))
-        .rounding(Rounding::same(16.0))
-        .min_size(Vec2::new(0.0, 30.0));
+        .rounding(Rounding::same(8.0))
+        .min_size(Vec2::new(min_width, 32.0));
     ui.add(btn)
 }
 
 fn lang_chip(ui: &mut egui::Ui, label: &str, active: bool) -> egui::Response {
+    lang_chip_sized(ui, label, active, 0.0)
+}
+
+fn lang_chip_sized(ui: &mut egui::Ui, label: &str, active: bool, min_width: f32) -> egui::Response {
     let text = if active {
         RichText::new(label).color(Color32::WHITE).strong().size(12.5)
     } else {
@@ -1516,7 +1578,7 @@ fn lang_chip(ui: &mut egui::Ui, label: &str, active: bool) -> egui::Response {
         .fill(if active { BRAND_BLUE } else { CARD_BG })
         .stroke(Stroke::new(1.0_f32, if active { BRAND_BLUE } else { BORDER_STRONG }))
         .rounding(Rounding::same(6.0))
-        .min_size(Vec2::new(0.0, 30.0));
+        .min_size(Vec2::new(min_width, 32.0));
     ui.add(btn)
 }
 
