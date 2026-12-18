@@ -1,5 +1,70 @@
 [
   {
+    "id": "02-finance-fraud-credit-risk",
+    "slug": "02-finance-fraud-credit-risk",
+    "category": "program-4",
+    "programs": [
+      "program-4"
+    ],
+    "tags": [],
+    "status": "published",
+    "featured": false,
+    "version": "1.0.0",
+    "translations": {
+      "en": {
+        "title": "Finance/Fintech Fraud Detection System (FDS) and Credit Risk Dataset",
+        "description": "Finance/Fintech Fraud Detection System (FDS) and Credit Risk Dataset",
+        "learningObjective": "",
+        "target": ""
+      },
+      "ja": {
+        "title": "金融/フィンテック不正検知システム（FDS）および信用リスクデータセット",
+        "description": "金融/フィンテック不正検知システム（FDS）および信用リスクデータセット",
+        "learningObjective": "",
+        "target": ""
+      },
+      "ko": {
+        "title": "금융/핀테크 이상거래 탐지(FDS) 및 신용위험 데이터셋",
+        "description": "금융/핀테크 이상거래 탐지(FDS) 및 신용위험 데이터셋",
+        "learningObjective": "",
+        "target": ""
+      },
+      "zh-cn": {
+        "title": "金融/金融科技欺诈检测系统（FDS）与信用风险数据集",
+        "description": "金融/金融科技欺诈检测系统（FDS）与信用风险数据集",
+        "learningObjective": "",
+        "target": ""
+      },
+      "zh-tw": {
+        "title": "金融/金融科技異常交易偵測（FDS）與信用風險資料集",
+        "description": "金融/金融科技異常交易偵測（FDS）與信用風險資料集",
+        "learningObjective": "",
+        "target": ""
+      }
+    },
+    "problemType": "classification",
+    "format": [
+      "ZIP"
+    ],
+    "fileSize": "1.8 MB",
+    "fileSizeBytes": 1782524,
+    "rowCount": null,
+    "imageCount": null,
+    "models": [],
+    "license": "VERIFY_BEFORE_PUBLISH",
+    "source": "VERIFY_BEFORE_PUBLISH",
+    "releaseTag": "02-finance-fraud-credit-risk-v1.0.0",
+    "files": [
+      {
+        "name": "02-finance-fraud-credit-risk.zip",
+        "url": "https://huggingface.co/datasets/t6300k/kastle-datasets/resolve/main/02-finance-fraud-credit-risk-v1.0.0/02-finance-fraud-credit-risk.zip?download=true",
+        "size": "1.8 MB",
+        "sha256": "0af96e3d2638746e76f52719f6fd4bb21d3acfa6db9f41c0339a65caa3fe7d73"
+      }
+    ],
+    "updatedAt": "2026-12-18"
+  },
+  {
     "id": "01-manufacturing-predictive-maintenance",
     "slug": "01-manufacturing-predictive-maintenance",
     "category": "program-4",
