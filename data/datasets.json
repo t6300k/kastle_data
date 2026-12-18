@@ -1,5 +1,71 @@
 [
   {
+    "id": "01-manufacturing-predictive-maintenance",
+    "slug": "01-manufacturing-predictive-maintenance",
+    "category": "program-4",
+    "programs": [
+      "program-4",
+      "program-5"
+    ],
+    "tags": [],
+    "status": "published",
+    "featured": false,
+    "version": "1.0.0",
+    "translations": {
+      "en": {
+        "title": "Manufacturing/Smart Factory Equipment Predictive Maintenance Data",
+        "description": "Manufacturing/Smart Factory Equipment Predictive Maintenance Data",
+        "learningObjective": "",
+        "target": ""
+      },
+      "ja": {
+        "title": "製造・スマートファクトリー設備予兆保全データ",
+        "description": "製造・スマートファクトリー設備予兆保全データ",
+        "learningObjective": "",
+        "target": ""
+      },
+      "ko": {
+        "title": "제조/스마트팩토리 설비 예지보전 데이터",
+        "description": "제조/스마트팩토리 설비 예지보전 데이터",
+        "learningObjective": "",
+        "target": ""
+      },
+      "zh-cn": {
+        "title": "制造/智能工厂设备预测性维护数据",
+        "description": "制造/智能工厂设备预测性维护数据",
+        "learningObjective": "",
+        "target": ""
+      },
+      "zh-tw": {
+        "title": "製造/智慧工廠設備預測性維護數據",
+        "description": "製造/智慧工廠設備預測性維護數據",
+        "learningObjective": "",
+        "target": ""
+      }
+    },
+    "problemType": "classification",
+    "format": [
+      "CSV"
+    ],
+    "fileSize": "5.6 MB",
+    "fileSizeBytes": 5561263,
+    "rowCount": 50000,
+    "imageCount": null,
+    "models": [],
+    "license": "VERIFY_BEFORE_PUBLISH",
+    "source": "VERIFY_BEFORE_PUBLISH",
+    "releaseTag": "01-manufacturing-predictive-maintenance-v1.0.0",
+    "files": [
+      {
+        "name": "01-manufacturing-predictive-maintenance.csv",
+        "url": "https://huggingface.co/datasets/t6300k/kastle-datasets/resolve/main/01-manufacturing-predictive-maintenance-v1.0.0/01-manufacturing-predictive-maintenance.csv?download=true",
+        "size": "5.6 MB",
+        "sha256": "eb0bcebca5c519988a5edaf1922d51aa765af2928da1ec9500b773a7d428fb5e"
+      }
+    ],
+    "updatedAt": "2026-12-18"
+  },
+  {
     "id": "ml",
     "slug": "ml",
     "category": "program-4",
