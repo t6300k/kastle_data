@@ -2,11 +2,9 @@
   {
     "id": "metal-surface-classification",
     "slug": "metal-surface-classification",
-    "category": "computer-vision",
+    "category": "classification",
     "programs": [
-      "deep-learning",
-      "computer-vision",
-      "image-classification"
+      "classification"
     ],
     "tags": [
       "manufacturing",
@@ -78,11 +76,9 @@
   {
     "id": "casting-defect-detection",
     "slug": "casting-defect-detection",
-    "category": "computer-vision",
+    "category": "classification",
     "programs": [
-      "deep-learning",
-      "computer-vision",
-      "image-classification"
+      "classification"
     ],
     "tags": [
       "manufacturing",
@@ -153,9 +149,8 @@
   {
     "id": "metal-machining-process",
     "slug": "metal-machining-process",
-    "category": "tabular-ml",
+    "category": "classification",
     "programs": [
-      "tabular-ml",
       "classification"
     ],
     "tags": [
@@ -229,12 +224,9 @@
   {
     "id": "kastle-user-training-pack",
     "slug": "kastle-user-training-pack",
-    "category": "tabular-ml",
+    "category": "classification",
     "programs": [
-      "tabular-ml",
-      "regression",
-      "classification",
-      "image-classification"
+      "classification"
     ],
     "tags": [
       "kastle",
@@ -311,7 +303,6 @@
     "slug": "titanic-educational",
     "category": "classification",
     "programs": [
-      "tabular-ml",
       "classification"
     ],
     "tags": [
@@ -384,10 +375,9 @@
   {
     "id": "highway-ev-charging",
     "slug": "highway-ev-charging",
-    "category": "time-series",
+    "category": "classification",
     "programs": [
-      "tabular-ml",
-      "time-series"
+      "classification"
     ],
     "tags": [
       "ev",
@@ -460,10 +450,9 @@
   {
     "id": "cats-and-dogs",
     "slug": "cats-and-dogs",
-    "category": "image-classification",
+    "category": "classification",
     "programs": [
-      "deep-learning",
-      "image-classification"
+      "classification"
     ],
     "tags": [
       "cats",
@@ -537,7 +526,6 @@
     "slug": "heart-disease-1000",
     "category": "classification",
     "programs": [
-      "tabular-ml",
       "classification"
     ],
     "tags": [
@@ -612,7 +600,6 @@
     "slug": "heart-disease-split",
     "category": "classification",
     "programs": [
-      "tabular-ml",
       "classification"
     ],
     "tags": [
@@ -686,10 +673,9 @@
   {
     "id": "metal-yield-strength",
     "slug": "metal-yield-strength",
-    "category": "regression",
+    "category": "classification",
     "programs": [
-      "tabular-ml",
-      "regression"
+      "classification"
     ],
     "tags": [
       "materials",
@@ -763,11 +749,9 @@
   {
     "id": "flower-images",
     "slug": "flower-images",
-    "category": "image-classification",
+    "category": "classification",
     "programs": [
-      "deep-learning",
-      "computer-vision",
-      "image-classification"
+      "classification"
     ],
     "tags": [
       "flowers",
@@ -839,11 +823,9 @@
   {
     "id": "banana-images",
     "slug": "banana-images",
-    "category": "image-classification",
+    "category": "classification",
     "programs": [
-      "deep-learning",
-      "computer-vision",
-      "image-classification"
+      "classification"
     ],
     "tags": [
       "agriculture",
@@ -917,7 +899,6 @@
     "slug": "car-insurance-claim",
     "category": "classification",
     "programs": [
-      "tabular-ml",
       "classification"
     ],
     "tags": [
@@ -991,11 +972,9 @@
   {
     "id": "chest-xray",
     "slug": "chest-xray",
-    "category": "image-classification",
+    "category": "classification",
     "programs": [
-      "deep-learning",
-      "computer-vision",
-      "image-classification"
+      "classification"
     ],
     "tags": [
       "medical",
@@ -1085,10 +1064,9 @@
   {
     "id": "dental-image-review",
     "slug": "dental-image-review",
-    "category": "image-classification",
+    "category": "classification",
     "programs": [
-      "deep-learning",
-      "image-classification"
+      "classification"
     ],
     "tags": [
       "medical",
