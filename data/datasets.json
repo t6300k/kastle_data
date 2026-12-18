@@ -58,8 +58,8 @@
     "releaseTag": "dataset-v1.0.0",
     "files": [
       {
-        "name": "dataset.zip",
-        "url": "https://github.com/t6300k/kastle_data/releases/download/dataset-v1.0.0/dataset.zip",
+        "name": "dataset-b277fd62.zip",
+        "url": "https://github.com/t6300k/kastle_data/releases/download/dataset-v1.0.0/dataset-b277fd62.zip",
         "size": "33.5 MB",
         "sha256": "52ce9049047134f2208d1af0005196f3996957c05f398a2b5f1101a1c4ed2c88"
       }
