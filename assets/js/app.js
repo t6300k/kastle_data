@@ -262,7 +262,10 @@
       titleLine.push(el("span", { className: "badge badge-warning", text: t("download.splitBadge") }));
     }
 
-    const programs = window.KastleDataset.getDatasetPrograms(dataset);
+    const validProgramIds = window.KastleDataset.getCategories().map(function (c) { return c.id; });
+    const programs = window.KastleDataset.getDatasetPrograms(dataset).filter(function (pid) {
+      return validProgramIds.indexOf(pid) !== -1;
+    });
     const badges = programs.map(function (progId, idx) {
       return el("span", {
         className: idx === 0 ? "badge badge-primary" : "badge",
@@ -579,24 +582,30 @@
     } else {
       const title = getDatasetField(dataset, "title") || dataset.id;
       const description = getDatasetField(dataset, "description") || t("detail.notProvided");
-      const learningObjective = getDatasetField(dataset, "learningObjective") || t("detail.notProvided");
-      const target = getDatasetField(dataset, "target") || t("detail.notProvided");
 
       document.title = title + " — " + t("site.name");
+
+      const validProgramIds = window.KastleDataset.getCategories().map(function (c) { return c.id; });
+      const datasetPrograms = window.KastleDataset.getDatasetPrograms(dataset).filter(function (pid) {
+        return validProgramIds.indexOf(pid) !== -1;
+      });
+      const primaryProgram = datasetPrograms[0] || "";
 
       const headerCard = el("div", { className: "card detail-header-card" }, [
         el("nav", { className: "breadcrumb", "aria-label": "Breadcrumb" }, [
           el("a", { href: "./", text: "← " + t("sidebar.allDatasets") }),
-          el("span", { className: "breadcrumb-sep", text: "/" }),
-          el("a", {
-            href: buildPageUrl("catalog", { category: dataset.category }),
-            text: getCategoryName(dataset.category)
-          }),
+          primaryProgram ? el("span", { className: "breadcrumb-sep", text: "/" }) : null,
+          primaryProgram
+            ? el("a", {
+                href: buildPageUrl("catalog", { program: primaryProgram }),
+                text: getCategoryName(primaryProgram)
+              })
+            : null,
           el("span", { className: "breadcrumb-sep", text: "/" }),
           el("span", { text: title })
         ]),
         el("div", { className: "dataset-badges", style: "margin-bottom: 10px;" }, [
-          el("span", { className: "badge badge-primary", text: getCategoryName(dataset.category) }),
+          primaryProgram ? el("span", { className: "badge badge-primary", text: getCategoryName(primaryProgram) }) : null,
           el("span", { className: "badge", text: formatOrFallback(dataset.format) }),
           el("span", { className: "badge", text: "v" + formatOrFallback(dataset.version) })
         ]),
@@ -611,31 +620,42 @@
           ? dataset.files[0].sha256
           : "";
 
+      const hasCount =
+        (dataset.rowCount !== null && dataset.rowCount !== undefined) ||
+        (dataset.imageCount !== null && dataset.imageCount !== undefined);
       const countDisplay =
         dataset.rowCount !== null && dataset.rowCount !== undefined
           ? Number(dataset.rowCount).toLocaleString()
           : dataset.imageCount !== null && dataset.imageCount !== undefined
           ? Number(dataset.imageCount).toLocaleString()
-          : t("detail.notProvided");
+          : "";
 
-      const datasetPrograms = window.KastleDataset.getDatasetPrograms(dataset);
       const rows = [
         [t("detail.fields.name"), title],
         [t("detail.fields.description"), description],
-        [t("sidebar.trainingPrograms"), datasetPrograms.map(getCategoryName).join(", ") || t("detail.notProvided")],
-        [t("detail.fields.problemType"), getProblemTypeLabel(dataset.problemType)],
-        [t("detail.fields.learningObjective"), learningObjective],
+        [
+          t("sidebar.trainingPrograms"),
+          datasetPrograms.length > 0 ? datasetPrograms.map(getCategoryName).join(", ") : t("detail.notProvided")
+        ],
         [t("detail.fields.format"), formatOrFallback(dataset.format)],
-        [t("detail.fields.fileSize"), formatOrFallback(dataset.fileSize)],
-        [t("detail.fields.count"), countDisplay],
-        [t("detail.fields.target"), target],
-        [t("detail.fields.models"), formatOrFallback(dataset.models)],
-        [t("detail.fields.license"), formatOrFallback(dataset.license)],
-        [t("detail.fields.source"), formatOrFallback(dataset.source)],
-        [t("detail.fields.version"), formatOrFallback(dataset.version)],
-        [t("detail.fields.updatedAt"), formatOrFallback(dataset.updatedAt)],
-        [t("detail.fields.checksum"), firstSha || t("detail.notProvided")]
+        [t("detail.fields.fileSize"), formatOrFallback(dataset.fileSize)]
       ];
+
+      if (hasCount) {
+        rows.push([t("detail.fields.count"), countDisplay]);
+      }
+      if (dataset.license && dataset.license !== "-" && dataset.license !== "VERIFY_BEFORE_PUBLISH") {
+        rows.push([t("detail.fields.license"), dataset.license]);
+      }
+      if (dataset.source && dataset.source !== "-" && dataset.source !== "VERIFY_BEFORE_PUBLISH") {
+        rows.push([t("detail.fields.source"), dataset.source]);
+      }
+
+      rows.push([t("detail.fields.version"), formatOrFallback(dataset.version)]);
+      rows.push([t("detail.fields.updatedAt"), formatOrFallback(dataset.updatedAt)]);
+      if (firstSha) {
+        rows.push([t("detail.fields.checksum"), firstSha]);
+      }
 
       const infoCard = el("div", { className: "card" }, [
         el("h2", { className: "detail-section-title", text: t("detail.infoTitle") }),
