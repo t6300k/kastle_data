@@ -343,7 +343,7 @@
   }
 
   function renderCatalogWorkspace(root, params) {
-    document.title = t("site.pageTitleHome");
+    document.title = "KASTLE DATASET";
 
     const allPublished = window.KastleDataset.getPublishedDatasets();
     const categories = window.KastleDataset.getCategories();
@@ -603,7 +603,7 @@
     const mainArea = el("section", { className: "portal-main" });
 
     if (!dataset) {
-      document.title = t("detail.notFoundTitle") + " — " + t("site.name");
+      document.title = t("detail.notFoundTitle") + " — KASTLE DATASET";
       mainArea.appendChild(el("div", { className: "empty-state" }, [
         el("h1", { className: "empty-state-title", text: t("detail.notFoundTitle") }),
         el("p", { className: "empty-state-desc", text: t("detail.notFoundDesc") }),
@@ -613,7 +613,7 @@
       const title = getDatasetField(dataset, "title") || dataset.id;
       const description = getDatasetField(dataset, "description") || t("detail.notProvided");
 
-      document.title = title + " — " + t("site.name");
+      document.title = title + " — KASTLE DATASET";
 
       const validProgramIds = window.KastleDataset.getCategories().map(function (c) { return c.id; });
       const datasetPrograms = window.KastleDataset.getDatasetPrograms(dataset).filter(function (pid) {
@@ -708,48 +708,6 @@
     ]));
   }
 
-  function renderAbout(root) {
-    document.title = t("site.pageTitleAbout");
-    const aboutData = window.KastleDataset.getAboutData();
-    const tr = aboutData && aboutData.translations ? aboutData.translations : null;
-    const lang = window.KastleI18n.getCurrentLang();
-    const activeTr = (tr && tr[lang]) || (tr && tr.en) || null;
-
-    const pageTitle = (activeTr && activeTr.pageTitle) || t("about.pageTitle");
-    const pageDesc = (activeTr && activeTr.pageDescription) || t("about.pageDescription");
-    const purposeTitle = (activeTr && activeTr.purposeTitle) || t("about.purposeTitle");
-    const purposeDesc = (activeTr && activeTr.purposeDesc) || t("about.purposeDesc");
-    const distTitle = (activeTr && activeTr.distributionTitle) || t("about.distributionTitle");
-    const items =
-      activeTr && Array.isArray(activeTr.distributionItems) && activeTr.distributionItems.length > 0
-        ? activeTr.distributionItems
-        : window.KastleI18n.getArray("about.distributionItems");
-
-    const sidebarNode = renderSidebar("", function (newCat) {
-      window.location.href = buildPageUrl("catalog", newCat ? { category: newCat } : null);
-    });
-
-    const mainArea = el("section", { className: "portal-main" }, [
-      el("div", { className: "info-panel" }, [
-        el("nav", { className: "breadcrumb" }, [
-          el("a", { href: "./", text: "← " + t("sidebar.allDatasets") })
-        ]),
-        el("h1", { className: "portal-heading", text: pageTitle }),
-        el("p", { className: "portal-lead", text: pageDesc }),
-        el("h2", { className: "detail-section-title", text: purposeTitle }),
-        el("p", { text: purposeDesc }),
-        el("h3", { className: "detail-section-title", style: "margin-top: 20px;", text: distTitle }),
-        el("ul", { className: "info-list" }, items.map(function (item) {
-          return el("li", { text: item });
-        }))
-      ])
-    ]);
-
-    root.appendChild(el("div", { className: "container" }, [
-      el("div", { className: "portal-layout" }, [sidebarNode, mainArea])
-    ]));
-  }
-
   function init() {
     const lang = window.KastleI18n.getCurrentLang();
 
@@ -769,8 +727,6 @@
 
       if (page === "dataset") {
         renderDatasetDetail(root, params);
-      } else if (page === "about") {
-        renderAbout(root);
       } else {
         renderCatalogWorkspace(root, params);
       }

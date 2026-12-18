@@ -1,11 +1,11 @@
 {
   "site": {
-    "name": "KASTLE 글로벌 데이터셋 포털",
+    "name": "KASTLE DATASET",
     "subtitle": "글로벌 데이터셋 포털",
     "tagline": "교육용 AI·머신러닝 실습 데이터셋",
-    "pageTitleHome": "KASTLE 글로벌 데이터셋 포털 — AI 학습을 위한 데이터셋",
-    "pageTitleDatasets": "데이터셋 — KASTLE 글로벌 데이터셋 포털",
-    "pageTitleCategories": "카테고리 — KASTLE 글로벌 데이터셋 포털",
+    "pageTitleHome": "KASTLE DATASET",
+    "pageTitleDatasets": "KASTLE DATASET",
+    "pageTitleCategories": "KASTLE DATASET",
     "pageTitleAbout": "소개 — KASTLE 글로벌 데이터셋 포털",
     "metaDescription": "KASTLE과 함께 머신러닝 및 딥러닝 실습용 데이터셋을 탐색하고 다운로드하세요."
   },

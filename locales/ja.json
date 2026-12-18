@@ -1,11 +1,11 @@
 {
   "site": {
-    "name": "KASTLE グローバルデータセットポータル",
+    "name": "KASTLE DATASET",
     "subtitle": "グローバルデータセットポータル",
     "tagline": "教育用 AI・機械学習データセット",
-    "pageTitleHome": "KASTLE グローバルデータセットポータル — AI学習のためのデータセット",
-    "pageTitleDatasets": "データセット — KASTLE グローバルデータセットポータル",
-    "pageTitleCategories": "カテゴリー — KASTLE グローバルデータセットポータル",
+    "pageTitleHome": "KASTLE DATASET",
+    "pageTitleDatasets": "KASTLE DATASET",
+    "pageTitleCategories": "KASTLE DATASET",
     "pageTitleAbout": "概要 — KASTLE グローバルデータセットポータル",
     "metaDescription": "KASTLE と共に機械学習・深層学習の実践データセットを検索しダウンロードできます。"
   },

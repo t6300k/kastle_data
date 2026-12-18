@@ -1,11 +1,11 @@
 {
   "site": {
-    "name": "KASTLE 全球資料集入口網站",
+    "name": "KASTLE DATASET",
     "subtitle": "全球資料集入口網站",
     "tagline": "AI 與機器學習教學資料集",
-    "pageTitleHome": "KASTLE 全球資料集入口網站 — 用於 AI 學習的資料集",
-    "pageTitleDatasets": "資料集 — KASTLE 全球資料集入口網站",
-    "pageTitleCategories": "分類 — KASTLE 全球資料集入口網站",
+    "pageTitleHome": "KASTLE DATASET",
+    "pageTitleDatasets": "KASTLE DATASET",
+    "pageTitleCategories": "KASTLE DATASET",
     "pageTitleAbout": "關於 — KASTLE 全球資料集入口網站",
     "metaDescription": "透過 KASTLE 探索適用於機器學習與深度學習實作的實用資料集。"
   },

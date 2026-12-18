@@ -1,11 +1,11 @@
 {
   "site": {
-    "name": "KASTLE Global Dataset Portal",
+    "name": "KASTLE DATASET",
     "subtitle": "Global Dataset Portal",
     "tagline": "Educational AI & Machine Learning Datasets",
-    "pageTitleHome": "KASTLE Global Dataset Portal — Datasets for AI Learning",
-    "pageTitleDatasets": "Datasets — KASTLE Global Dataset Portal",
-    "pageTitleCategories": "Categories — KASTLE Global Dataset Portal",
+    "pageTitleHome": "KASTLE DATASET",
+    "pageTitleDatasets": "KASTLE DATASET",
+    "pageTitleCategories": "KASTLE DATASET",
     "pageTitleAbout": "About — KASTLE Global Dataset Portal",
     "metaDescription": "Explore practical datasets for Machine Learning and Deep Learning with KASTLE."
   },
