@@ -4,7 +4,8 @@
     "slug": "dataset",
     "category": "classification",
     "programs": [
-      "classification"
+      "classification",
+      "new-program-2"
     ],
     "tags": [],
     "status": "published",
