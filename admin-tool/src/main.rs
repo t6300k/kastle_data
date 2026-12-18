@@ -22,7 +22,7 @@ const WARN_AMBER: Color32 = Color32::from_rgb(180, 83, 9);
 const WARN_BG: Color32 = Color32::from_rgb(255, 251, 235);
 const DANGER_RED: Color32 = Color32::from_rgb(185, 28, 28);
 const TEXT_DARK: Color32 = Color32::from_rgb(15, 23, 42);
-const TEXT_SECONDARY: Color32 = Color32::from_rgb(100, 116, 139);
+const TEXT_SECONDARY: Color32 = Color32::from_rgb(71, 85, 105);
 const CANVAS_BG: Color32 = Color32::from_rgb(241, 245, 249);
 const CARD_BG: Color32 = Color32::from_rgb(255, 255, 255);
 const SUBTLE_BG: Color32 = Color32::from_rgb(248, 250, 252);
@@ -1581,12 +1581,16 @@ fn detect_workspace_dir() -> PathBuf {
 fn configure_style(ctx: &egui::Context) {
     let mut style = (*ctx.style()).clone();
     style.spacing.item_spacing = Vec2::new(10.0, 10.0);
-    style.spacing.button_padding = Vec2::new(14.0, 7.0);
-    style.text_styles.insert(TextStyle::Body, FontId::proportional(13.5));
-    style.text_styles.insert(TextStyle::Button, FontId::proportional(13.0));
+    style.spacing.button_padding = Vec2::new(14.0, 8.0);
+    // Use integer font sizes to avoid blurry fractional-pixel glyph rasterization
+    style.text_styles.insert(TextStyle::Small, FontId::proportional(12.0));
+    style.text_styles.insert(TextStyle::Body, FontId::proportional(14.0));
+    style.text_styles.insert(TextStyle::Button, FontId::proportional(14.0));
     style.text_styles.insert(TextStyle::Heading, FontId::proportional(20.0));
+    style.text_styles.insert(TextStyle::Monospace, FontId::monospace(12.0));
 
     let mut visuals = egui::Visuals::light();
+    visuals.override_text_color = Some(TEXT_DARK);
     visuals.window_rounding = Rounding::same(10.0);
     visuals.selection.bg_fill = BRAND_BLUE;
     visuals.extreme_bg_color = CARD_BG;
@@ -1603,34 +1607,65 @@ fn configure_style(ctx: &egui::Context) {
 
 fn configure_fonts(ctx: &egui::Context) {
     let mut fonts = egui::FontDefinitions::default();
-    let candidates = [
-        r"C:\Windows\Fonts\malgun.ttf",
-        r"C:\Windows\Fonts\gulim.ttc",
-        r"C:\Windows\Fonts\NotoSansKR-Regular.ttf",
-    ];
-    for font_path in candidates {
-        if let Ok(bytes) = fs::read(font_path) {
+    let local_app_data = std::env::var("LOCALAPPDATA").unwrap_or_default();
+
+    // Prefer crisp medium-weight sans fonts (Pretendard-Medium / NanumSquareNeo / Malgun Bold)
+    // because thin regular Malgun renders faintly in non-ClearType rasterizers.
+    let mut primary_candidates: Vec<PathBuf> = Vec::new();
+    if !local_app_data.is_empty() {
+        let user_fonts = PathBuf::from(&local_app_data)
+            .join("Microsoft")
+            .join("Windows")
+            .join("Fonts");
+        primary_candidates.push(user_fonts.join("Pretendard-Medium.ttf"));
+        primary_candidates.push(user_fonts.join("Pretendard-Regular.ttf"));
+        primary_candidates.push(user_fonts.join("NanumSquareNeo-bRg.ttf"));
+    }
+    primary_candidates.push(PathBuf::from(r"C:\Windows\Fonts\Pretendard-Medium.ttf"));
+    primary_candidates.push(PathBuf::from(r"C:\Windows\Fonts\malgunbd.ttf"));
+    primary_candidates.push(PathBuf::from(r"C:\Windows\Fonts\malgun.ttf"));
+
+    let mut loaded_primary = false;
+    for path in &primary_candidates {
+        if let Ok(bytes) = fs::read(path) {
             fonts
                 .font_data
-                .insert("korean_ui".to_owned(), egui::FontData::from_owned(bytes));
+                .insert("ui_primary".to_owned(), egui::FontData::from_owned(bytes));
             fonts
                 .families
                 .entry(egui::FontFamily::Proportional)
                 .or_default()
-                .insert(0, "korean_ui".to_owned());
+                .insert(0, "ui_primary".to_owned());
             fonts
                 .families
                 .entry(egui::FontFamily::Monospace)
                 .or_default()
-                .push("korean_ui".to_owned());
+                .push("ui_primary".to_owned());
+            loaded_primary = true;
             break;
         }
     }
+
+    // Add CJK fallback (Malgun Gothic) so Chinese/Japanese glyphs always render cleanly
+    if loaded_primary {
+        if let Ok(bytes) = fs::read(r"C:\Windows\Fonts\malgun.ttf") {
+            fonts
+                .font_data
+                .insert("cjk_fallback".to_owned(), egui::FontData::from_owned(bytes));
+            fonts
+                .families
+                .entry(egui::FontFamily::Proportional)
+                .or_default()
+                .insert(1, "cjk_fallback".to_owned());
+        }
+    }
+
     ctx.set_fonts(fonts);
 }
 
 fn main() -> eframe::Result<()> {
     let options = eframe::NativeOptions {
+        multisampling: 4,
         viewport: egui::ViewportBuilder::default()
             .with_inner_size([1100.0, 780.0])
             .with_min_inner_size([880.0, 620.0])
