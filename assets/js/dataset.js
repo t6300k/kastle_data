@@ -89,16 +89,14 @@
         return;
       }
       if (!item.category || !validCategoryIds.has(item.category)) {
-        errors.push(item.id + ": unsupported or missing category '" + item.category + "'.");
-        return;
+        warnings.push(item.id + ": category '" + item.category + "' is not in categories.json.");
       }
       if (Array.isArray(item.programs)) {
         const invalidPrograms = item.programs.filter(function (p) {
           return !validCategoryIds.has(p);
         });
         if (invalidPrograms.length > 0) {
-          errors.push(item.id + ": unsupported program(s) '" + invalidPrograms.join(", ") + "'.");
-          return;
+          warnings.push(item.id + ": program(s) '" + invalidPrograms.join(", ") + "' not in categories.json.");
         }
       }
       if (!item.translations || !item.translations.en || !item.translations.en.title) {

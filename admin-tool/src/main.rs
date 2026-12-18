@@ -400,13 +400,16 @@ impl KastleAdminApp {
                 en.description = ko_desc;
             }
         }
+        // Ensure programs only contain valid existing category IDs
+        let valid_ids: Vec<String> = self.categories.iter().map(|c| c.id.clone()).collect();
+        ds.programs.retain(|p| valid_ids.contains(p));
         if ds.programs.is_empty() {
             if let Some(first) = self.categories.first() {
                 ds.programs.push(first.id.clone());
-                ds.category = first.id.clone();
             }
-        } else {
-            ds.category = ds.programs[0].clone();
+        }
+        if let Some(first) = ds.programs.first() {
+            ds.category = first.clone();
         }
         if ds.release_tag.trim().is_empty() {
             ds.release_tag = format!("{}-v{}", ds.id, ds.version);
@@ -594,13 +597,16 @@ impl KastleAdminApp {
                 en.description = ko_desc;
             }
         }
+        // Ensure programs only contain valid existing category IDs
+        let valid_ids: Vec<String> = self.categories.iter().map(|c| c.id.clone()).collect();
+        ds.programs.retain(|p| valid_ids.contains(p));
         if ds.programs.is_empty() {
             if let Some(first) = self.categories.first() {
                 ds.programs.push(first.id.clone());
-                ds.category = first.id.clone();
             }
-        } else {
-            ds.category = ds.programs[0].clone();
+        }
+        if let Some(first) = ds.programs.first() {
+            ds.category = first.clone();
         }
         if let Some(pos) = self.datasets.iter().position(|d| d.id == ds.id) {
             self.datasets[pos] = ds;
@@ -1734,6 +1740,13 @@ impl KastleAdminApp {
                             if ds.category == removed {
                                 ds.category = ds.programs[0].clone();
                             }
+                        }
+                        self.draft.programs.retain(|p| p != &removed);
+                        if self.draft.programs.is_empty() {
+                            self.draft.programs.push(fallback.clone());
+                        }
+                        if self.draft.category == removed {
+                            self.draft.category = self.draft.programs[0].clone();
                         }
                         self.selected_program = Some(idx.min(self.categories.len() - 1));
                         let _ = self.save_categories_local();
