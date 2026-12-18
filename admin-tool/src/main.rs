@@ -104,8 +104,8 @@ impl KastleAdminApp {
 
         let mut app = Self {
             workspace_dir,
-            github_owner: String::new(),
-            github_repo: String::new(),
+            github_owner: "t6300k".to_string(),
+            github_repo: "kastle_data".to_string(),
             github_token: std::env::var("GITHUB_TOKEN").unwrap_or_default(),
             tab: AdminTab::QuickUpload,
             categories: Vec::new(),
@@ -134,14 +134,80 @@ impl KastleAdminApp {
             show_logs: false,
         };
         app.load_workspace_data();
+        app.load_saved_credentials();
         app.reset_draft();
         app
     }
 
+    fn credentials_path() -> Option<PathBuf> {
+        std::env::var("APPDATA").ok().map(|dir| {
+            PathBuf::from(dir)
+                .join("kastle-dataset-admin")
+                .join("settings.json")
+        })
+    }
+
+    fn load_saved_credentials(&mut self) {
+        if let Some(path) = Self::credentials_path() {
+            if let Ok(raw) = fs::read_to_string(path) {
+                if let Ok(v) = serde_json::from_str::<serde_json::Value>(&raw) {
+                    if let Some(o) = v.get("owner").and_then(|s| s.as_str()) {
+                        if !o.trim().is_empty() {
+                            self.github_owner = o.trim().to_string();
+                        }
+                    }
+                    if let Some(r) = v.get("repo").and_then(|s| s.as_str()) {
+                        if !r.trim().is_empty() {
+                            self.github_repo = r.trim().to_string();
+                        }
+                    }
+                    if let Some(t) = v.get("token").and_then(|s| s.as_str()) {
+                        if !t.trim().is_empty() {
+                            self.github_token = t.trim().to_string();
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    fn save_credentials(&self) {
+        if let Some(path) = Self::credentials_path() {
+            if let Some(parent) = path.parent() {
+                let _ = fs::create_dir_all(parent);
+            }
+            let payload = serde_json::json!({
+                "owner": self.github_owner.trim(),
+                "repo": self.github_repo.trim(),
+                "token": self.github_token.trim()
+            });
+            let _ = fs::write(path, serde_json::to_string_pretty(&payload).unwrap_or_default());
+        }
+    }
+
+    fn validate_github_connection(&self) -> Result<(), String> {
+        let mut missing = Vec::new();
+        if self.github_owner.trim().is_empty() {
+            missing.push("GitHub Owner");
+        }
+        if self.github_repo.trim().is_empty() {
+            missing.push("Repository 이름");
+        }
+        if self.github_token.trim().is_empty() {
+            missing.push("GitHub PAT 토큰");
+        }
+        if missing.is_empty() {
+            Ok(())
+        } else {
+            Err(format!(
+                "GitHub 연결 설정에서 다음 항목이 비어 있습니다: {}",
+                missing.join(", ")
+            ))
+        }
+    }
+
     fn is_github_connected(&self) -> bool {
-        !self.github_owner.trim().is_empty()
-            && !self.github_repo.trim().is_empty()
-            && !self.github_token.trim().is_empty()
+        self.validate_github_connection().is_ok()
     }
 
     fn reset_draft(&mut self) {
@@ -293,10 +359,8 @@ impl KastleAdminApp {
         self.last_error_banner.clear();
         self.last_success_banner.clear();
 
-        if !self.is_github_connected() {
-            self.last_error_banner =
-                "GitHub 연결 설정이 필요합니다. 상단 'GitHub 연결 설정'에서 PAT 토큰을 입력해 주세요."
-                    .to_string();
+        if let Err(msg) = self.validate_github_connection() {
+            self.last_error_banner = msg;
             self.tab = AdminTab::Settings;
             return;
         }
@@ -564,10 +628,8 @@ impl KastleAdminApp {
             self.last_success_banner = "반영할 변경사항이 없습니다. 모두 최신 상태입니다.".to_string();
             return;
         }
-        if !self.is_github_connected() {
-            self.last_error_banner =
-                "GitHub 연결 설정이 필요합니다. 상단 'GitHub 토큰 연결 필요'에서 PAT를 입력해 주세요."
-                    .to_string();
+        if let Err(msg) = self.validate_github_connection() {
+            self.last_error_banner = msg;
             self.tab = AdminTab::Settings;
             return;
         }
@@ -1737,11 +1799,23 @@ impl KastleAdminApp {
                         );
                         ui.add_space(14.0);
                         if ui
-                            .add(primary_button("설정 완료 → 새 데이터셋 올리기로 이동", 40.0).min_size(Vec2::new(280.0, 40.0)))
+                            .add(primary_button("설정 저장 → 새 데이터셋 올리기로 이동", 40.0).min_size(Vec2::new(280.0, 40.0)))
                             .clicked()
                         {
-                            self.last_error_banner.clear();
-                            self.tab = AdminTab::QuickUpload;
+                            self.github_owner = self.github_owner.trim().to_string();
+                            self.github_repo = self.github_repo.trim().to_string();
+                            self.github_token = self.github_token.trim().to_string();
+                            self.save_credentials();
+                            if let Err(msg) = self.validate_github_connection() {
+                                self.last_error_banner = msg;
+                            } else {
+                                self.last_error_banner.clear();
+                                self.last_success_banner = format!(
+                                    "GitHub 연결 설정이 저장되었습니다 ({}/{}).",
+                                    self.github_owner, self.github_repo
+                                );
+                                self.tab = AdminTab::QuickUpload;
+                            }
                         }
                     });
                 });
