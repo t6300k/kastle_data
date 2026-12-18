@@ -1,5 +1,71 @@
 [
   {
+    "id": "ml",
+    "slug": "ml",
+    "category": "program-4",
+    "programs": [
+      "program-4",
+      "program-5"
+    ],
+    "tags": [],
+    "status": "published",
+    "featured": false,
+    "version": "1.0.0",
+    "translations": {
+      "en": {
+        "title": "ml",
+        "description": "금속 제조공정 데이터를 활용한 수치데이터 예측 / 불량 판별 분류 모델 생성 실습(ML)",
+        "learningObjective": "",
+        "target": ""
+      },
+      "ja": {
+        "title": "",
+        "description": "",
+        "learningObjective": "",
+        "target": ""
+      },
+      "ko": {
+        "title": "금속 제조공정 데이터를 활용한 수치데이터 예측 / 불량 판별 분류 모델 생성 실습(ML)",
+        "description": "금속 제조공정 데이터를 활용한 수치데이터 예측 / 불량 판별 분류 모델 생성 실습(ML)",
+        "learningObjective": "",
+        "target": ""
+      },
+      "zh-cn": {
+        "title": "",
+        "description": "",
+        "learningObjective": "",
+        "target": ""
+      },
+      "zh-tw": {
+        "title": "",
+        "description": "",
+        "learningObjective": "",
+        "target": ""
+      }
+    },
+    "problemType": "classification",
+    "format": [
+      "ZIP"
+    ],
+    "fileSize": "5.1 MB",
+    "fileSizeBytes": 5070133,
+    "rowCount": null,
+    "imageCount": null,
+    "models": [],
+    "license": "VERIFY_BEFORE_PUBLISH",
+    "source": "VERIFY_BEFORE_PUBLISH",
+    "releaseTag": "ml-v1.0.0",
+    "files": [
+      {
+        "name": "ml.zip",
+        "url": "https://huggingface.co/datasets/t6300k/kastle-datasets/resolve/main/ml-v1.0.0/ml.zip?download=true",
+        "size": "5.1 MB",
+        "sha256": "2e86360dbf0b81cef6dfc1cb18c5c0894c5478e74f90319ce5d83d2597e5e4aa"
+      }
+    ],
+    "updatedAt": "2026-12-18"
+  },
+  {
     "id": "dl",
     "slug": "dl",
     "category": "program-3",
