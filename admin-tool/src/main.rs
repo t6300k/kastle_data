@@ -2644,56 +2644,34 @@ fn configure_style(ctx: &egui::Context) {
 
 fn configure_fonts(ctx: &egui::Context) {
     let mut fonts = egui::FontDefinitions::default();
-    let local_app_data = std::env::var("LOCALAPPDATA").unwrap_or_default();
 
-    // Prefer crisp medium-weight sans fonts (Pretendard-Medium / NanumSquareNeo / Malgun Bold)
-    // because thin regular Malgun renders faintly in non-ClearType rasterizers.
-    let mut primary_candidates: Vec<PathBuf> = Vec::new();
-    if !local_app_data.is_empty() {
-        let user_fonts = PathBuf::from(&local_app_data)
-            .join("Microsoft")
-            .join("Windows")
-            .join("Fonts");
-        primary_candidates.push(user_fonts.join("Pretendard-Medium.ttf"));
-        primary_candidates.push(user_fonts.join("Pretendard-Regular.ttf"));
-        primary_candidates.push(user_fonts.join("NanumSquareNeo-bRg.ttf"));
-    }
-    primary_candidates.push(PathBuf::from(r"C:\Windows\Fonts\Pretendard-Medium.ttf"));
-    primary_candidates.push(PathBuf::from(r"C:\Windows\Fonts\malgunbd.ttf"));
-    primary_candidates.push(PathBuf::from(r"C:\Windows\Fonts\malgun.ttf"));
+    // 1. Primary UI font: Malgun Gothic (맑은 고딕)
+    // 2. CJK fallbacks for Simplified Chinese, Traditional Chinese, and Japanese glyphs
+    let font_chain: &[(&str, &str)] = &[
+        ("malgun", r"C:\Windows\Fonts\malgun.ttf"),
+        ("cjk_sc", r"C:\Windows\Fonts\msyh.ttc"),
+        ("cjk_tc", r"C:\Windows\Fonts\msjh.ttc"),
+        ("cjk_jp", r"C:\Windows\Fonts\YuGothM.ttc"),
+        ("cjk_jp_alt", r"C:\Windows\Fonts\msgothic.ttc"),
+    ];
 
-    let mut loaded_primary = false;
-    for path in &primary_candidates {
+    let mut insert_idx = 0usize;
+    for (name, path) in font_chain {
         if let Ok(bytes) = fs::read(path) {
             fonts
                 .font_data
-                .insert("ui_primary".to_owned(), egui::FontData::from_owned(bytes));
+                .insert((*name).to_owned(), egui::FontData::from_owned(bytes));
             fonts
                 .families
                 .entry(egui::FontFamily::Proportional)
                 .or_default()
-                .insert(0, "ui_primary".to_owned());
+                .insert(insert_idx, (*name).to_owned());
             fonts
                 .families
                 .entry(egui::FontFamily::Monospace)
                 .or_default()
-                .push("ui_primary".to_owned());
-            loaded_primary = true;
-            break;
-        }
-    }
-
-    // Add CJK fallback (Malgun Gothic) so Chinese/Japanese glyphs always render cleanly
-    if loaded_primary {
-        if let Ok(bytes) = fs::read(r"C:\Windows\Fonts\malgun.ttf") {
-            fonts
-                .font_data
-                .insert("cjk_fallback".to_owned(), egui::FontData::from_owned(bytes));
-            fonts
-                .families
-                .entry(egui::FontFamily::Proportional)
-                .or_default()
-                .insert(1, "cjk_fallback".to_owned());
+                .push((*name).to_owned());
+            insert_idx += 1;
         }
     }
 
