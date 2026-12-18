@@ -1,5 +1,70 @@
 [
   {
+    "id": "banana-dataset",
+    "slug": "banana-dataset",
+    "category": "program-3",
+    "programs": [
+      "program-3"
+    ],
+    "tags": [],
+    "status": "published",
+    "featured": false,
+    "version": "1.0.0",
+    "translations": {
+      "en": {
+        "title": "banana dataset",
+        "description": "바나나 숙성 정도에 따른 딥러닝 분류 모델 생성 실습",
+        "learningObjective": "",
+        "target": ""
+      },
+      "ja": {
+        "title": "",
+        "description": "",
+        "learningObjective": "",
+        "target": ""
+      },
+      "ko": {
+        "title": "바나나 숙성 정도에 따른 딥러닝 분류 모델 생성 실습",
+        "description": "바나나 숙성 정도에 따른 딥러닝 분류 모델 생성 실습",
+        "learningObjective": "",
+        "target": ""
+      },
+      "zh-cn": {
+        "title": "",
+        "description": "",
+        "learningObjective": "",
+        "target": ""
+      },
+      "zh-tw": {
+        "title": "",
+        "description": "",
+        "learningObjective": "",
+        "target": ""
+      }
+    },
+    "problemType": "classification",
+    "format": [
+      "ZIP"
+    ],
+    "fileSize": "136.2 MB",
+    "fileSizeBytes": 136201619,
+    "rowCount": null,
+    "imageCount": null,
+    "models": [],
+    "license": "VERIFY_BEFORE_PUBLISH",
+    "source": "VERIFY_BEFORE_PUBLISH",
+    "releaseTag": "banana-dataset-v1.0.0",
+    "files": [
+      {
+        "name": "banana-dataset.zip",
+        "url": "https://huggingface.co/datasets/t6300k/kastle-datasets/resolve/main/banana-dataset-v1.0.0/banana-dataset.zip?download=true",
+        "size": "136.2 MB",
+        "sha256": "4d46ddeb940aa671109c1b0535c4e4f4aebcd4472fb3aa190fa6d0b965fafc02"
+      }
+    ],
+    "updatedAt": "2026-12-18"
+  },
+  {
     "id": "manual-dataset",
     "slug": "manual-dataset",
     "category": "new-program-3",
