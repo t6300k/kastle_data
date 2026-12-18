@@ -110,10 +110,10 @@
     },
     "problemType": "classification",
     "format": [
-      "CSV"
+      "ZIP"
     ],
-    "fileSize": "5.6 MB",
-    "fileSizeBytes": 5561263,
+    "fileSize": "1.5 MB",
+    "fileSizeBytes": 1525485,
     "rowCount": 50000,
     "imageCount": null,
     "models": [],
@@ -122,10 +122,10 @@
     "releaseTag": "01-manufacturing-predictive-maintenance-v1.0.0",
     "files": [
       {
-        "name": "01-manufacturing-predictive-maintenance.csv",
-        "url": "https://huggingface.co/datasets/t6300k/kastle-datasets/resolve/main/01-manufacturing-predictive-maintenance-v1.0.0/01-manufacturing-predictive-maintenance.csv?download=true",
-        "size": "5.6 MB",
-        "sha256": "eb0bcebca5c519988a5edaf1922d51aa765af2928da1ec9500b773a7d428fb5e"
+        "name": "01-manufacturing-predictive-maintenance.zip",
+        "url": "https://huggingface.co/datasets/t6300k/kastle-datasets/resolve/main/01-manufacturing-predictive-maintenance-v1.0.0/01-manufacturing-predictive-maintenance.zip?download=true",
+        "size": "1.5 MB",
+        "sha256": "635e3268d963262fb62f026206177e4c2d5217915fe6115f04a5626225b8dd79"
       }
     ],
     "updatedAt": "2026-12-18"
