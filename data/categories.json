@@ -1,26 +1,26 @@
 [
   {
-    "id": "classification",
+    "id": "new-program-2",
     "translations": {
       "en": {
-        "name": "Classification",
-        "description": "Categorical target prediction datasets for classification modeling."
+        "name": "",
+        "description": ""
       },
       "ja": {
-        "name": "分類 (Classification)",
-        "description": "カテゴリ値の予測モデリング向け分類データセットです。"
+        "name": "",
+        "description": ""
       },
       "ko": {
-        "name": "분류 (Classification)",
-        "description": "범주형 타깃 값 예측을 위한 분류 모델링 데이터셋입니다."
+        "name": "교육용 (KASTLE 1.0)",
+        "description": "교육용 (KASTLE 1.0)"
       },
       "zh-cn": {
-        "name": "分类 (Classification)",
-        "description": "用于类别目标值预测的分类建模数据集。"
+        "name": "",
+        "description": ""
       },
       "zh-tw": {
-        "name": "分類 (Classification)",
-        "description": "用於類別目標值預測的分類建模資料集。"
+        "name": "",
+        "description": ""
       }
     }
   }
