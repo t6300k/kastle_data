@@ -3,24 +3,24 @@
     "id": "new-program-3",
     "translations": {
       "en": {
-        "name": "Educational (KASTLE 2.0 User Training)",
-        "description": "Educational (KASTLE 2.0 User Training)"
+        "name": "Educational",
+        "description": "Educational"
       },
       "ja": {
-        "name": "教育用（KASTLE 2.0 ユーザー向けトレーニング）",
-        "description": "教育用（KASTLE 2.0 ユーザー向けトレーニング）"
+        "name": "教育用",
+        "description": "教育用"
       },
       "ko": {
         "name": "교육용",
         "description": "교육용"
       },
       "zh-cn": {
-        "name": "教育用（KASTLE 2.0 用户培训）",
-        "description": "教育用（KASTLE 2.0 用户培训）"
+        "name": "教育用",
+        "description": "教育用"
       },
       "zh-tw": {
-        "name": "教育用（KASTLE 2.0 用戶培訓）",
-        "description": "教育用（KASTLE 2.0 用戶培訓）"
+        "name": "教育用",
+        "description": "教育用"
       }
     }
   },
