@@ -1,5 +1,4 @@
 use sha2::{Digest, Sha256};
-use std::collections::BTreeSet;
 use std::fs::{self, File};
 use std::io::{BufRead, BufReader, Read, Write};
 use std::path::{Path, PathBuf};
@@ -129,30 +128,9 @@ fn analyze_directory(dir: &Path) -> Result<FileMetadataSummary, String> {
         .to_string();
 
     let mut total_bytes: u64 = 0;
-    let mut total_rows: u64 = 0;
-    let mut has_csv = false;
-    let mut total_images: u64 = 0;
-    let mut formats = BTreeSet::new();
-    formats.insert("ZIP".to_string());
-
     for file_path in &files {
         if let Ok(m) = fs::metadata(file_path) {
             total_bytes = total_bytes.saturating_add(m.len());
-        }
-        let ext = file_path
-            .extension()
-            .and_then(|s| s.to_str())
-            .unwrap_or("")
-            .to_ascii_uppercase();
-        if ext == "CSV" {
-            has_csv = true;
-            formats.insert("CSV".to_string());
-            if let Ok(f) = File::open(file_path) {
-                let lines = BufReader::new(f).lines().count() as u64;
-                total_rows = total_rows.saturating_add(lines.saturating_sub(1));
-            }
-        } else if is_image_ext(&ext) {
-            total_images += 1;
         }
     }
 
@@ -170,9 +148,9 @@ fn analyze_directory(dir: &Path) -> Result<FileMetadataSummary, String> {
         item_count: files.len(),
         file_size_bytes: total_bytes,
         file_size_display: format_bytes(total_bytes),
-        format: formats.into_iter().collect(),
-        row_count: if has_csv { Some(total_rows) } else { None },
-        image_count: if total_images > 0 { Some(total_images) } else { None },
+        format: vec!["ZIP".to_string()],
+        row_count: None,
+        image_count: None,
         needs_split,
         estimated_parts,
     })
@@ -195,37 +173,13 @@ fn analyze_single_file(path: &Path, size_bytes: u64) -> Result<FileMetadataSumma
         .to_ascii_uppercase();
 
     let mut row_count = None;
-    let mut image_count = None;
+    let image_count = None;
 
     if ext == "CSV" {
         if let Ok(file) = File::open(path) {
             let reader = BufReader::new(file);
             let lines = reader.lines().count() as u64;
             row_count = Some(lines.saturating_sub(1));
-        }
-    } else if ext == "ZIP" {
-        if let Ok(file) = File::open(path) {
-            if let Ok(mut archive) = zip::ZipArchive::new(file) {
-                let mut imgs: u64 = 0;
-                for i in 0..archive.len() {
-                    if let Ok(entry) = archive.by_index_raw(i) {
-                        let name = entry.name().to_ascii_uppercase();
-                        if name.ends_with(".JPG")
-                            || name.ends_with(".JPEG")
-                            || name.ends_with(".PNG")
-                            || name.ends_with(".BMP")
-                            || name.ends_with(".WEBP")
-                            || name.ends_with(".TIF")
-                            || name.ends_with(".TIFF")
-                        {
-                            imgs += 1;
-                        }
-                    }
-                }
-                if imgs > 0 {
-                    image_count = Some(imgs);
-                }
-            }
         }
     }
 

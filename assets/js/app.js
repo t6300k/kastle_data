@@ -171,6 +171,37 @@
     return translated === key ? problemType : translated;
   }
 
+  function getReleaseFormats(dataset) {
+    const exts = [];
+    const addExtFromName = function (name) {
+      if (!name || typeof name !== "string") return;
+      const clean = name.trim();
+      if (/\.part\d+$/i.test(clean)) return;
+      const dot = clean.lastIndexOf(".");
+      if (dot > 0 && dot < clean.length - 1) {
+        const ext = clean.slice(dot + 1).toUpperCase();
+        if (exts.indexOf(ext) === -1) exts.push(ext);
+      }
+    };
+    if (dataset && dataset.splitArchive && dataset.splitArchive.originalFileName) {
+      addExtFromName(dataset.splitArchive.originalFileName);
+    }
+    if (exts.length === 0 && dataset && Array.isArray(dataset.files)) {
+      dataset.files.forEach(function (f) {
+        if (f && f.name) addExtFromName(f.name);
+      });
+    }
+    if (exts.length > 0) return exts;
+    return Array.isArray(dataset && dataset.format) ? dataset.format : [];
+  }
+
+  function isArchiveFormat(formats) {
+    const archives = ["ZIP", "7Z", "TAR", "GZ", "RAR"];
+    return (formats || []).some(function (f) {
+      return archives.indexOf(String(f).toUpperCase()) !== -1;
+    });
+  }
+
   function formatOrFallback(value) {
     if (value === null || value === undefined || value === "") {
       return t("detail.notProvided");
@@ -272,15 +303,14 @@
         text: getCategoryName(progId)
       });
     });
-    if (Array.isArray(dataset.format)) {
-      dataset.format.forEach(function (fmt) {
-        badges.push(el("span", { className: "badge", text: fmt }));
-      });
-    }
+    const releaseFormats = getReleaseFormats(dataset);
+    releaseFormats.forEach(function (fmt) {
+      badges.push(el("span", { className: "badge", text: fmt }));
+    });
 
     const metaGrid = el("div", { className: "dataset-meta-grid" }, [
       el("span", { className: "dataset-meta-key", text: t("detail.fields.format") }),
-      el("span", { className: "dataset-meta-val", text: formatOrFallback(dataset.format) }),
+      el("span", { className: "dataset-meta-val", text: formatOrFallback(releaseFormats) }),
       el("span", { className: "dataset-meta-key", text: t("datasets.sizeLabel") }),
       el("span", { className: "dataset-meta-val", text: formatOrFallback(dataset.fileSize) }),
       el("span", { className: "dataset-meta-key", text: t("datasets.versionLabel") }),
@@ -591,6 +621,9 @@
       });
       const primaryProgram = datasetPrograms[0] || "";
 
+      const releaseFormats = getReleaseFormats(dataset);
+      const isArchive = isArchiveFormat(releaseFormats);
+
       const headerCard = el("div", { className: "card detail-header-card" }, [
         el("nav", { className: "breadcrumb", "aria-label": "Breadcrumb" }, [
           el("a", { href: "./", text: "← " + t("sidebar.allDatasets") }),
@@ -606,7 +639,7 @@
         ]),
         el("div", { className: "dataset-badges", style: "margin-bottom: 10px;" }, [
           primaryProgram ? el("span", { className: "badge badge-primary", text: getCategoryName(primaryProgram) }) : null,
-          el("span", { className: "badge", text: formatOrFallback(dataset.format) }),
+          el("span", { className: "badge", text: formatOrFallback(releaseFormats) }),
           el("span", { className: "badge", text: "v" + formatOrFallback(dataset.version) })
         ]),
         el("h1", { className: "portal-heading", text: title }),
@@ -621,8 +654,9 @@
           : "";
 
       const hasCount =
-        (dataset.rowCount !== null && dataset.rowCount !== undefined) ||
-        (dataset.imageCount !== null && dataset.imageCount !== undefined);
+        !isArchive &&
+        ((dataset.rowCount !== null && dataset.rowCount !== undefined) ||
+          (dataset.imageCount !== null && dataset.imageCount !== undefined));
       const countDisplay =
         dataset.rowCount !== null && dataset.rowCount !== undefined
           ? Number(dataset.rowCount).toLocaleString()
@@ -637,7 +671,7 @@
           t("sidebar.trainingPrograms"),
           datasetPrograms.length > 0 ? datasetPrograms.map(getCategoryName).join(", ") : t("detail.notProvided")
         ],
-        [t("detail.fields.format"), formatOrFallback(dataset.format)],
+        [t("detail.fields.format"), formatOrFallback(releaseFormats)],
         [t("detail.fields.fileSize"), formatOrFallback(dataset.fileSize)]
       ];
 
