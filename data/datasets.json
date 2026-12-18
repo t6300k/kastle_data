@@ -1,5 +1,71 @@
 [
   {
+    "id": "04a-retail-customer-master",
+    "slug": "04a-retail-customer-master",
+    "category": "program-4",
+    "programs": [
+      "program-4",
+      "program-5"
+    ],
+    "tags": [],
+    "status": "published",
+    "featured": false,
+    "version": "1.0.0",
+    "translations": {
+      "en": {
+        "title": "Retail/E-commerce Customer Churn and LTV Prediction Dataset",
+        "description": "Retail/E-commerce customer churn and LTV prediction dataset",
+        "learningObjective": "",
+        "target": ""
+      },
+      "ja": {
+        "title": "小売・Eコマースの顧客解約およびLTV予測データセット",
+        "description": "小売・Eコマースの顧客解約およびLTV予測データセット",
+        "learningObjective": "",
+        "target": ""
+      },
+      "ko": {
+        "title": "유통/이커머스 고객 이탈 및 LTV 예측 데이터셋",
+        "description": "유통/이커머스 고객 이탈 및 LTV 예측 데이터셋",
+        "learningObjective": "",
+        "target": ""
+      },
+      "zh-cn": {
+        "title": "零售/电商客户流失与 LTV 预测数据集",
+        "description": "零售/电商客户流失与 LTV 预测数据集",
+        "learningObjective": "",
+        "target": ""
+      },
+      "zh-tw": {
+        "title": "零售/電商客戶流失與 LTV 預測資料集",
+        "description": "零售/電商客戶流失與 LTV 預測資料集",
+        "learningObjective": "",
+        "target": ""
+      }
+    },
+    "problemType": "classification",
+    "format": [
+      "ZIP"
+    ],
+    "fileSize": "991.9 KB",
+    "fileSizeBytes": 991939,
+    "rowCount": null,
+    "imageCount": null,
+    "models": [],
+    "license": "VERIFY_BEFORE_PUBLISH",
+    "source": "VERIFY_BEFORE_PUBLISH",
+    "releaseTag": "04a-retail-customer-master-v1.0.0",
+    "files": [
+      {
+        "name": "04a-retail-customer-master.zip",
+        "url": "https://huggingface.co/datasets/t6300k/kastle-datasets/resolve/main/04a-retail-customer-master-v1.0.0/04a-retail-customer-master.zip?download=true",
+        "size": "991.9 KB",
+        "sha256": "91b8df2eb1d25ad4f65caff95ef88787309922f5b744d34923c7a4b654a8f788"
+      }
+    ],
+    "updatedAt": "2026-12-18"
+  },
+  {
     "id": "03-energy-smartgrid-timeseries",
     "slug": "03-energy-smartgrid-timeseries",
     "category": "program-4",
