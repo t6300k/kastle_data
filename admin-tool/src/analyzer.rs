@@ -23,7 +23,6 @@ pub struct FileMetadataSummary {
 pub struct PreparedAsset {
     pub path: PathBuf,
     pub name: String,
-    pub size_bytes: u64,
     pub size_display: String,
     pub sha256: String,
     pub is_part_or_primary: bool,
@@ -212,7 +211,6 @@ where
             assets: vec![PreparedAsset {
                 path: dest,
                 name: normalized_file_name,
-                size_bytes: total_bytes,
                 size_display: total_display,
                 sha256: orig_sha,
                 is_part_or_primary: true,
@@ -277,7 +275,6 @@ where
         assets.push(PreparedAsset {
             path: part_path,
             name: part_name,
-            size_bytes: written,
             size_display: part_size_display,
             sha256: part_sha,
             is_part_or_primary: true,
@@ -301,7 +298,6 @@ where
     assets.push(PreparedAsset {
         path: bat_path,
         name: bat_name.clone(),
-        size_bytes: bat_content.len() as u64,
         size_display: format_bytes(bat_content.len() as u64),
         sha256: bat_sha,
         is_part_or_primary: false,
@@ -316,7 +312,6 @@ where
     assets.push(PreparedAsset {
         path: sums_path,
         name: sums_name.clone(),
-        size_bytes: sums_content.len() as u64,
         size_display: format_bytes(sums_content.len() as u64),
         sha256: sums_sha,
         is_part_or_primary: false,
@@ -338,7 +333,6 @@ where
     assets.push(PreparedAsset {
         path: readme_path,
         name: readme_name,
-        size_bytes: readme_content.len() as u64,
         size_display: format_bytes(readme_content.len() as u64),
         sha256: readme_sha,
         is_part_or_primary: false,
