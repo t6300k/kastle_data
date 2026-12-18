@@ -678,12 +678,6 @@
       if (hasCount) {
         rows.push([t("detail.fields.count"), countDisplay]);
       }
-      if (dataset.license && dataset.license !== "-" && dataset.license !== "VERIFY_BEFORE_PUBLISH") {
-        rows.push([t("detail.fields.license"), dataset.license]);
-      }
-      if (dataset.source && dataset.source !== "-" && dataset.source !== "VERIFY_BEFORE_PUBLISH") {
-        rows.push([t("detail.fields.source"), dataset.source]);
-      }
 
       rows.push([t("detail.fields.version"), formatOrFallback(dataset.version)]);
       rows.push([t("detail.fields.updatedAt"), formatOrFallback(dataset.updatedAt)]);

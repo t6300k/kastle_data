@@ -192,16 +192,6 @@
       );
     }
 
-    if (dataset.license === "VERIFY_BEFORE_PUBLISH" || dataset.source === "VERIFY_BEFORE_PUBLISH") {
-      panelChildren.push(
-        el("div", {
-          className: "notice-box",
-          style: "margin-bottom: 12px;",
-          text: t("download.verifyLicenseNotice")
-        })
-      );
-    }
-
     if (files.length === 0) {
       panelChildren.push(
         el("div", { className: "notice-box", text: t("download.emptyFilesNotice") })

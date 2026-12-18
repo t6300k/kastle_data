@@ -8,7 +8,7 @@ mod secure_store;
 use analyzer::FileMetadataSummary;
 use chrono::Local;
 use eframe::egui::{self, Color32, FontId, Margin, RichText, Rounding, Stroke, TextStyle, Vec2};
-use models::{lang_label, Category, Dataset, FileEntry, SiteConfig, SplitArchive, LANG_CODES};
+use models::{lang_label, Category, Dataset, FileEntry, SplitArchive, LANG_CODES};
 use std::fs;
 use std::path::{Path, PathBuf};
 use std::sync::mpsc::{self, Receiver};
@@ -55,7 +55,7 @@ enum WorkerEvent {
 }
 
 struct KastleAdminApp {
-    workspace_dir: PathBuf,
+    workspace_dir: Option<PathBuf>,
     github_owner: String,
     github_repo: String,
     github_token: String,
@@ -138,8 +138,8 @@ impl KastleAdminApp {
             logs: Vec::new(),
             show_logs: false,
         };
-        app.load_workspace_data();
         app.load_saved_credentials();
+        app.load_initial_data();
         app.reset_draft();
         app
     }
@@ -210,18 +210,59 @@ impl KastleAdminApp {
         self.draft_summary = None;
     }
 
-    fn load_workspace_data(&mut self) {
-        let data_dir = self.workspace_dir.join("data");
-        if let Ok(raw) = fs::read_to_string(data_dir.join("site-config.json")) {
-            if let Ok(cfg) = serde_json::from_str::<SiteConfig>(&raw) {
-                if !cfg.github_owner.is_empty() && cfg.github_owner != "OWNER_PLACEHOLDER" {
-                    self.github_owner = cfg.github_owner;
-                }
-                if !cfg.github_repository.is_empty() && cfg.github_repository != "REPO_PLACEHOLDER" {
-                    self.github_repo = cfg.github_repository;
+    fn cache_data_dir() -> PathBuf {
+        if let Ok(appdata) = std::env::var("APPDATA") {
+            PathBuf::from(appdata)
+                .join("kastle-dataset-admin")
+                .join("cache")
+        } else {
+            std::env::temp_dir().join("kastle-dataset-admin-cache")
+        }
+    }
+
+    fn load_initial_data(&mut self) {
+        // 1. Try loading latest live data directly from GitHub (works standalone on any PC)
+        if !self.github_owner.trim().is_empty() && !self.github_repo.trim().is_empty() {
+            if let Ok(client) = github::build_client() {
+                let owner = self.github_owner.trim();
+                let repo = self.github_repo.trim();
+                let token = self.github_token.trim();
+                let cat_res = github::fetch_raw_file(&client, owner, repo, token, "data/categories.json");
+                let ds_res = github::fetch_raw_file(&client, owner, repo, token, "data/datasets.json");
+                if let (Ok(cat_raw), Ok(ds_raw)) = (cat_res, ds_res) {
+                    if let (Ok(mut cats), Ok(mut dss)) = (
+                        serde_json::from_str::<Vec<Category>>(&cat_raw),
+                        serde_json::from_str::<Vec<Dataset>>(&ds_raw),
+                    ) {
+                        for c in &mut cats {
+                            c.ensure_languages();
+                        }
+                        for d in &mut dss {
+                            d.ensure_defaults();
+                        }
+                        self.categories = cats;
+                        self.datasets = dss;
+                        self.selected_program = if self.categories.is_empty() { None } else { Some(0) };
+                        self.selected_dataset = if self.datasets.is_empty() { None } else { Some(0) };
+                        self.push_log(format!(
+                            "GitHub({}/{})에서 최신 목록을 불러왔습니다 (과정 {}개, 데이터셋 {}개).",
+                            owner,
+                            repo,
+                            self.categories.len(),
+                            self.datasets.len()
+                        ));
+                        return;
+                    }
                 }
             }
         }
+
+        // 2. Fallback to local workspace or app cache
+        let data_dir = self
+            .workspace_dir
+            .as_ref()
+            .map(|d| d.join("data"))
+            .unwrap_or_else(Self::cache_data_dir);
 
         if let Ok(raw) = fs::read_to_string(data_dir.join("categories.json")) {
             if let Ok(mut list) = serde_json::from_str::<Vec<Category>>(&raw) {
@@ -245,22 +286,34 @@ impl KastleAdminApp {
     }
 
     fn save_datasets_local(&mut self) -> Result<String, String> {
-        let path = self.workspace_dir.join("data").join("datasets.json");
         let text = serde_json::to_string_pretty(&self.datasets)
             .map_err(|e| format!("JSON 직렬화 실패: {}", e))?
             + "\n";
+        let target_dir = self
+            .workspace_dir
+            .as_ref()
+            .map(|d| d.join("data"))
+            .unwrap_or_else(Self::cache_data_dir);
+        let _ = fs::create_dir_all(&target_dir);
+        let path = target_dir.join("datasets.json");
         fs::write(&path, &text).map_err(|e| format!("파일 저장 실패: {}", e))?;
-        self.push_log(format!("로컬 저장 완료: {}", path.display()));
+        self.push_log(format!("임시/로컬 저장 완료: {}", path.display()));
         Ok(text)
     }
 
     fn save_categories_local(&mut self) -> Result<String, String> {
-        let path = self.workspace_dir.join("data").join("categories.json");
         let text = serde_json::to_string_pretty(&self.categories)
             .map_err(|e| format!("JSON 직렬화 실패: {}", e))?
             + "\n";
+        let target_dir = self
+            .workspace_dir
+            .as_ref()
+            .map(|d| d.join("data"))
+            .unwrap_or_else(Self::cache_data_dir);
+        let _ = fs::create_dir_all(&target_dir);
+        let path = target_dir.join("categories.json");
         fs::write(&path, &text).map_err(|e| format!("파일 저장 실패: {}", e))?;
-        self.push_log(format!("로컬 저장 완료: {}", path.display()));
+        self.push_log(format!("임시/로컬 저장 완료: {}", path.display()));
         Ok(text)
     }
 
@@ -407,7 +460,9 @@ impl KastleAdminApp {
         let tag = ds.release_tag.clone();
         let title = format!("{} v{}", ds.display_title(), ds.version);
         let base_name = analyzer::normalize_slug(&ds.slug);
-        let staging_dir = self.workspace_dir.join("release-staging").join(&tag);
+        let staging_dir = std::env::temp_dir()
+            .join("kastle-dataset-admin")
+            .join(&tag);
 
         let (tx, rx) = mpsc::channel();
         self.worker_rx = Some(rx);
@@ -1274,34 +1329,6 @@ impl KastleAdminApp {
                                 self.draft.featured = !self.draft.featured;
                             }
                         });
-
-                        ui.add_space(10.0);
-                        egui::CollapsingHeader::new(
-                            RichText::new("고급 메타데이터 (ID · Release 태그 · 라이선스 · 출처)").color(TEXT_SECONDARY),
-                        )
-                        .default_open(false)
-                        .show(ui, |ui| {
-                            ui.add_space(6.0);
-                            ui.columns(2, |cols| {
-                                cols[0].label(RichText::new("데이터셋 ID").size(12.0).color(TEXT_SECONDARY));
-                                if cols[0]
-                                    .add(egui::TextEdit::singleline(&mut self.draft.id).margin(Vec2::new(8.0, 6.0)).desired_width(f32::INFINITY))
-                                    .changed()
-                                {
-                                    self.draft.slug = self.draft.id.clone();
-                                    self.draft.release_tag = format!("{}-v{}", self.draft.id, self.draft.version);
-                                }
-                                cols[0].add_space(6.0);
-                                cols[0].label(RichText::new("라이선스").size(12.0).color(TEXT_SECONDARY));
-                                cols[0].add(egui::TextEdit::singleline(&mut self.draft.license).margin(Vec2::new(8.0, 6.0)).desired_width(f32::INFINITY));
-
-                                cols[1].label(RichText::new("Release 태그").size(12.0).color(TEXT_SECONDARY));
-                                cols[1].add(egui::TextEdit::singleline(&mut self.draft.release_tag).margin(Vec2::new(8.0, 6.0)).desired_width(f32::INFINITY));
-                                cols[1].add_space(6.0);
-                                cols[1].label(RichText::new("출처 (Source)").size(12.0).color(TEXT_SECONDARY));
-                                cols[1].add(egui::TextEdit::singleline(&mut self.draft.source).margin(Vec2::new(8.0, 6.0)).desired_width(f32::INFINITY));
-                            });
-                        });
                     });
                 });
             });
@@ -1519,19 +1546,13 @@ impl KastleAdminApp {
                         ui.add_space(12.0);
                         ui.separator();
                         ui.add_space(10.0);
-                        ui.columns(4, |cols| {
+                        ui.columns(2, |cols| {
                             cols[0].label(RichText::new("버전").size(12.0).color(TEXT_SECONDARY));
-                            cols[0].add(egui::TextEdit::singleline(&mut ds.version).margin(Vec2::new(8.0, 6.0)).desired_width(f32::INFINITY));
+                            cols[0].add(egui::TextEdit::singleline(&mut ds.version).margin(Vec2::new(8.0, 6.0)).desired_width(140.0));
 
-                            cols[1].label(RichText::new("라이선스").size(12.0).color(TEXT_SECONDARY));
-                            cols[1].add(egui::TextEdit::singleline(&mut ds.license).margin(Vec2::new(8.0, 6.0)).desired_width(f32::INFINITY));
-
-                            cols[2].label(RichText::new("출처").size(12.0).color(TEXT_SECONDARY));
-                            cols[2].add(egui::TextEdit::singleline(&mut ds.source).margin(Vec2::new(8.0, 6.0)).desired_width(f32::INFINITY));
-
-                            cols[3].label(RichText::new("배지").size(12.0).color(TEXT_SECONDARY));
-                            let w = cols[3].available_width();
-                            if toggle_chip_sized(&mut cols[3], "추천", ds.featured, w).clicked() {
+                            cols[1].label(RichText::new("배지").size(12.0).color(TEXT_SECONDARY));
+                            let w = cols[1].available_width().min(160.0);
+                            if toggle_chip_sized(&mut cols[1], "추천 데이터셋", ds.featured, w).clicked() {
                                 ds.featured = !ds.featured;
                             }
                         });
@@ -1840,15 +1861,11 @@ impl KastleAdminApp {
                             );
                         }
                         ui.add_space(8.0);
-
-                        ui.label(RichText::new("로컬 프로젝트 폴더").size(12.5).color(TEXT_SECONDARY));
                         ui.horizontal(|ui| {
-                            ui.label(self.workspace_dir.display().to_string());
-                            if ui.add(secondary_button("폴더 변경...", 30.0)).clicked() {
-                                if let Some(dir) = rfd::FileDialog::new().pick_folder() {
-                                    self.workspace_dir = dir;
-                                    self.load_workspace_data();
-                                }
+                            info_chip(ui, "단독 실행 모드 지원 (프로젝트 폴더·Git 불필요)", BRAND_BLUE, BRAND_BLUE_SOFT);
+                            if ui.add(secondary_button("GitHub 최신 목록 새로고침", 30.0)).clicked() {
+                                self.load_initial_data();
+                                self.last_success_banner = "GitHub에서 최신 목록을 다시 불러왔습니다.".to_string();
                             }
                         });
 
@@ -2027,14 +2044,14 @@ fn white_card(ui: &mut egui::Ui, badge: &str, title: &str, add_contents: impl Fn
         });
 }
 
-fn detect_workspace_dir() -> PathBuf {
+fn detect_workspace_dir() -> Option<PathBuf> {
     if let Ok(cwd) = std::env::current_dir() {
         if cwd.join("data").join("datasets.json").exists() {
-            return cwd;
+            return Some(cwd);
         }
         if let Some(parent) = cwd.parent() {
             if parent.join("data").join("datasets.json").exists() {
-                return parent.to_path_buf();
+                return Some(parent.to_path_buf());
             }
         }
     }
@@ -2042,12 +2059,12 @@ fn detect_workspace_dir() -> PathBuf {
         let mut cur: Option<&Path> = exe.parent();
         while let Some(dir) = cur {
             if dir.join("data").join("datasets.json").exists() {
-                return dir.to_path_buf();
+                return Some(dir.to_path_buf());
             }
             cur = dir.parent();
         }
     }
-    PathBuf::from(".")
+    None
 }
 
 fn configure_style(ctx: &egui::Context) {

@@ -56,6 +56,35 @@ pub fn verify_connection(owner: &str, repo: &str, token: &str) -> Result<String,
     Ok(format!("GitHub 저장소({}/{}) 인증 성공!", owner, repo))
 }
 
+pub fn fetch_raw_file(
+    client: &Client,
+    owner: &str,
+    repo: &str,
+    token: &str,
+    repo_path: &str,
+) -> Result<String, String> {
+    let url = format!(
+        "https://api.github.com/repos/{}/{}/contents/{}?ref=main",
+        owner, repo, repo_path
+    );
+    let mut req = client
+        .get(&url)
+        .header(USER_AGENT, "KASTLE-Dataset-Admin/0.1")
+        .header(ACCEPT, "application/vnd.github.raw+json");
+    if !token.trim().is_empty() {
+        req = req.header(AUTHORIZATION, format!("Bearer {}", token.trim()));
+    }
+    let resp = req
+        .send()
+        .map_err(|e| format!("GitHub 파일 조회 실패 ({}): {}", repo_path, e))?;
+    if !resp.status().is_success() {
+        let status = resp.status();
+        return Err(format!("GitHub 파일 조회 오류 ({} / {})", repo_path, status));
+    }
+    resp.text()
+        .map_err(|e| format!("응답 읽기 실패 ({}): {}", repo_path, e))
+}
+
 pub fn ensure_release(
     client: &Client,
     owner: &str,
