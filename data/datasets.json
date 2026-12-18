@@ -25,6 +25,12 @@
         "learningObjective": "Train deep learning image classification models to identify metal surface categories.",
         "target": ""
       },
+      "ja": {
+        "title": "金属表面分類データセット",
+        "description": "産業用金属表面不良分類画像データセットです。",
+        "learningObjective": "金属表面カテゴリを識別する深層学習画像分類モデルを学習します。",
+        "target": ""
+      },
       "ko": {
         "title": "금속 표면 분류 데이터셋",
         "description": "산업용 금속 표면 불량 분류 이미지 데이터셋입니다.",
@@ -41,12 +47,6 @@
         "title": "金屬表面分類資料集",
         "description": "工業金屬表面瑕疵分類影像資料集。",
         "learningObjective": "訓練深度學習影像分類模型以辨識金屬表面類別。",
-        "target": ""
-      },
-      "ja": {
-        "title": "金属表面分類データセット",
-        "description": "産業用金属表面不良分類画像データセットです。",
-        "learningObjective": "金属表面カテゴリを識別する深層学習画像分類モデルを学習します。",
         "target": ""
       }
     },
@@ -100,6 +100,12 @@
         "learningObjective": "Build visual inspection models that distinguish defective castings from normal parts.",
         "target": ""
       },
+      "ja": {
+        "title": "鋳造不良検出データセット",
+        "description": "鋳造製品の正常・不良判別画像データセットです。",
+        "learningObjective": "正常な鋳造品と不良品を判別する視覚検査モデルを構築します。",
+        "target": ""
+      },
       "ko": {
         "title": "주조 불량 검출 데이터셋",
         "description": "주조 제품 정상·불량 판별 이미지 데이터셋입니다.",
@@ -116,12 +122,6 @@
         "title": "鑄造瑕疵檢測資料集",
         "description": "鑄件正常與瑕疵判別影像資料集。",
         "learningObjective": "建立可區分正常與瑕疵鑄件的視覺檢測模型。",
-        "target": ""
-      },
-      "ja": {
-        "title": "鋳造不良検出データセット",
-        "description": "鋳造製品の正常・不良判別画像データセットです。",
-        "learningObjective": "正常な鋳造品と不良品を判別する視覚検査モデルを構築します。",
         "target": ""
       }
     },
@@ -174,6 +174,12 @@
         "learningObjective": "Analyze manufacturing process parameters and train tabular models for defect prediction.",
         "target": ""
       },
+      "ja": {
+        "title": "金属加工工程データセット",
+        "description": "金属加工工程の不良予測テーブルデータ（51,000行）です。",
+        "learningObjective": "製造工程パラメータを分析し不良を予測するテーブル機械学習モデルを学習します。",
+        "target": ""
+      },
       "ko": {
         "title": "금속 제조 공정 데이터셋",
         "description": "금속 가공 공정 불량 예측 정형 데이터셋(51,000행)입니다.",
@@ -190,12 +196,6 @@
         "title": "金屬加工製程資料集",
         "description": "金屬加工製程瑕疵預測表格資料集（51,000筆）。",
         "learningObjective": "分析製造製程參數並訓練用於瑕疵預測的表格機器學習模型。",
-        "target": ""
-      },
-      "ja": {
-        "title": "金属加工工程データセット",
-        "description": "金属加工工程の不良予測テーブルデータ（51,000行）です。",
-        "learningObjective": "製造工程パラメータを分析し不良を予測するテーブル機械学習モデルを学習します。",
         "target": ""
       }
     },
@@ -254,6 +254,12 @@
         "learningObjective": "Practice end-to-end KASTLE data preparation, tabular ML, and image classification workflows.",
         "target": ""
       },
+      "ja": {
+        "title": "KASTLE ユーザー教育用統合データセットパック",
+        "description": "KASTLE 7段階実習用の統合データセットパックです。",
+        "learningObjective": "データ準備からテーブル機械学習・画像分類までの KASTLE 一連の実習を習得します。",
+        "target": ""
+      },
       "ko": {
         "title": "KASTLE 사용자 교육용 통합 데이터셋 패키지",
         "description": "KASTLE 7단계 전처리·ML·이미지 실습 통합 패키지입니다.",
@@ -270,12 +276,6 @@
         "title": "KASTLE 使用者教育整合資料集套件",
         "description": "KASTLE 7階段前處理、機器學習與影像實作整合套件。",
         "learningObjective": "系統性練習從資料準備到表格機器學習與影像分類的完整 KASTLE 流程。",
-        "target": ""
-      },
-      "ja": {
-        "title": "KASTLE ユーザー教育用統合データセットパック",
-        "description": "KASTLE 7段階実習用の統合データセットパックです。",
-        "learningObjective": "データ準備からテーブル機械学習・画像分類までの KASTLE 一連の実習を習得します。",
         "target": ""
       }
     },
@@ -330,6 +330,12 @@
         "learningObjective": "Practice missing value handling, feature engineering, and binary classification.",
         "target": ""
       },
+      "ja": {
+        "title": "タイタニック教育用データセット",
+        "description": "二値分類入門用タイタニック CSV データ（418行）です。",
+        "learningObjective": "欠損値処理、特徴量エンジニアリング、二値分類モデルの基礎を学びます。",
+        "target": ""
+      },
       "ko": {
         "title": "타이타닉 교육용 데이터셋",
         "description": "이진 분류 입문용 타이타닉 CSV 데이터셋(418행)입니다.",
@@ -346,12 +352,6 @@
         "title": "鐵達尼號教學資料集",
         "description": "二元分類入門鐵達尼號 CSV 資料集（418筆）。",
         "learningObjective": "練習遺失值處理、特徵工程與二元分類建模基礎。",
-        "target": ""
-      },
-      "ja": {
-        "title": "タイタニック教育用データセット",
-        "description": "二値分類入門用タイタニック CSV データ（418行）です。",
-        "learningObjective": "欠損値処理、特徴量エンジニアリング、二値分類モデルの基礎を学びます。",
         "target": ""
       }
     },
@@ -406,6 +406,12 @@
         "learningObjective": "Explore real-world charging demand patterns, aggregation, and time-based usage trends.",
         "target": ""
       },
+      "ja": {
+        "title": "高速道路サービスエリア EV 充電履歴データセット",
+        "description": "高速道路SAの EV 充電履歴 CSV（65,929行）です。",
+        "learningObjective": "充電需要パターンの分析、集計、時系列トレンド分析を実習します。",
+        "target": ""
+      },
       "ko": {
         "title": "고속도로 휴게소 전기차(EV) 충전 내역 데이터셋",
         "description": "고속도로 휴게소 전기차 충전 내역 CSV(65,929행)입니다.",
@@ -422,12 +428,6 @@
         "title": "高速公路服務區電動車充電紀錄資料集",
         "description": "高速公路服務區電動車充電紀錄 CSV（65,929筆）。",
         "learningObjective": "探索實際充電需求模式、資料彙整與時間趨勢分析。",
-        "target": ""
-      },
-      "ja": {
-        "title": "高速道路サービスエリア EV 充電履歴データセット",
-        "description": "高速道路SAの EV 充電履歴 CSV（65,929行）です。",
-        "learningObjective": "充電需要パターンの分析、集計、時系列トレンド分析を実習します。",
         "target": ""
       }
     },
@@ -482,6 +482,12 @@
         "learningObjective": "Build and evaluate a binary image classifier distinguishing cats and dogs.",
         "target": ""
       },
+      "ja": {
+        "title": "猫・犬 教育用画像データセット",
+        "description": "猫・犬の二値画像分類入門データセットです。",
+        "learningObjective": "猫と犬の画像を識別する二値画像分類モデルを構築・評価します。",
+        "target": ""
+      },
       "ko": {
         "title": "고양이·강아지 교육용 이미지 데이터셋",
         "description": "고양이·강아지 이진 이미지 분류 입문 데이터셋입니다.",
@@ -498,12 +504,6 @@
         "title": "貓狗教學影像資料集",
         "description": "貓狗二元分類入門影像資料集。",
         "learningObjective": "建立並評估區分貓與狗影像的二元分類模型。",
-        "target": ""
-      },
-      "ja": {
-        "title": "猫・犬 教育用画像データセット",
-        "description": "猫・犬の二値画像分類入門データセットです。",
-        "learningObjective": "猫と犬の画像を識別する二値画像分類モデルを構築・評価します。",
         "target": ""
       }
     },
@@ -556,6 +556,12 @@
         "learningObjective": "Train and compare classification algorithms on structured clinical indicators.",
         "target": ""
       },
+      "ja": {
+        "title": "心臓病教育用データセット（1,000 行）",
+        "description": "心臓病分類実習用テーブル CSV データ（1,000行）です。",
+        "learningObjective": "構造化臨床指標を用いて複数の分類アルゴリズムを学習・比較します。",
+        "target": ""
+      },
       "ko": {
         "title": "심장병 교육용 데이터셋 (1,000행)",
         "description": "심장병 분류 실습용 정형 CSV 데이터셋(1,000행)입니다.",
@@ -572,12 +578,6 @@
         "title": "心臟病教學資料集（1,000 筆）",
         "description": "心臟病分類實作表格 CSV 資料集（1,000筆）。",
         "learningObjective": "基於結構化臨床指標訓練並比較多種分類演算法。",
-        "target": ""
-      },
-      "ja": {
-        "title": "心臓病教育用データセット（1,000 行）",
-        "description": "心臓病分類実習用テーブル CSV データ（1,000行）です。",
-        "learningObjective": "構造化臨床指標を用いて複数の分類アルゴリズムを学習・比較します。",
         "target": ""
       }
     },
@@ -631,6 +631,12 @@
         "learningObjective": "Practice consistent train/test evaluation and preprocessing transformation pipelines.",
         "target": ""
       },
+      "ja": {
+        "title": "心臓病 学習・テスト分割データセット",
+        "description": "学習・テスト分割済みの心臓病 CSV セット（303行）です。",
+        "learningObjective": "学習・テスト分割評価と前処理変換パイプラインの実習を行います。",
+        "target": ""
+      },
       "ko": {
         "title": "심장병 학습·테스트 분할 데이터셋",
         "description": "학습·테스트 분할 심장병 CSV 묶음(303행)입니다.",
@@ -647,12 +653,6 @@
         "title": "心臟病訓練/測試分割資料集",
         "description": "含訓練與測試分割的心臟病 CSV 包（303筆）。",
         "learningObjective": "練習規範的訓練/測試集評估及前處理轉換流程。",
-        "target": ""
-      },
-      "ja": {
-        "title": "心臓病 学習・テスト分割データセット",
-        "description": "学習・テスト分割済みの心臓病 CSV セット（303行）です。",
-        "learningObjective": "学習・テスト分割評価と前処理変換パイプラインの実習を行います。",
         "target": ""
       }
     },
@@ -708,6 +708,12 @@
         "learningObjective": "Train regression models to predict metal tensile and yield strength from material properties.",
         "target": ""
       },
+      "ja": {
+        "title": "金属降伏強度予測データセット",
+        "description": "金属降伏強度回帰予測 CSV データ（392行）です。",
+        "learningObjective": "金属材料特性から降伏強度を予測する回帰モデルを学習します。",
+        "target": ""
+      },
       "ko": {
         "title": "금속 항복강도 예측 데이터셋",
         "description": "금속 항복강도 회귀 예측 CSV 데이터셋(392행)입니다.",
@@ -724,12 +730,6 @@
         "title": "金屬降伏強度預測資料集",
         "description": "金屬降伏強度迴歸預測 CSV 資料集（392筆）。",
         "learningObjective": "基於金屬材料屬性訓練用於預測降伏強度的迴歸模型。",
-        "target": ""
-      },
-      "ja": {
-        "title": "金属降伏強度予測データセット",
-        "description": "金属降伏強度回帰予測 CSV データ（392行）です。",
-        "learningObjective": "金属材料特性から降伏強度を予測する回帰モデルを学習します。",
         "target": ""
       }
     },
@@ -785,6 +785,12 @@
         "learningObjective": "Train and fine-tune multi-class image classifiers on natural flower categories.",
         "target": ""
       },
+      "ja": {
+        "title": "花画像分類データセット",
+        "description": "多クラス花画像分類実習データセットです。",
+        "learningObjective": "複数種類の花を識別する多クラス画像分類モデルを学習・ファインチューニングします。",
+        "target": ""
+      },
       "ko": {
         "title": "꽃 이미지 분류 데이터셋",
         "description": "다중 클래스 꽃 이미지 분류 실습 데이터셋입니다.",
@@ -801,12 +807,6 @@
         "title": "花卉影像分類資料集",
         "description": "多元分類花卉影像資料集。",
         "learningObjective": "訓練並微調用於辨識不同花卉類別的多元分類影像模型。",
-        "target": ""
-      },
-      "ja": {
-        "title": "花画像分類データセット",
-        "description": "多クラス花画像分類実習データセットです。",
-        "learningObjective": "複数種類の花を識別する多クラス画像分類モデルを学習・ファインチューニングします。",
         "target": ""
       }
     },
@@ -861,6 +861,12 @@
         "learningObjective": "Develop image classification models for visual agricultural product assessment.",
         "target": ""
       },
+      "ja": {
+        "title": "バナナ画像分類データセット",
+        "description": "バナナ画像分類実習データセットです。",
+        "learningObjective": "農産物画像を分類する画像分類モデルを構築します。",
+        "target": ""
+      },
       "ko": {
         "title": "바나나 이미지 분류 데이터셋",
         "description": "바나나 품질 분류 실습용 이미지 데이터셋입니다.",
@@ -877,12 +883,6 @@
         "title": "香蕉影像分類資料集",
         "description": "香蕉影像分類資料集。",
         "learningObjective": "開發用於農產品視覺評估的影像分類模型。",
-        "target": ""
-      },
-      "ja": {
-        "title": "バナナ画像分類データセット",
-        "description": "バナナ画像分類実習データセットです。",
-        "learningObjective": "農産物画像を分類する画像分類モデルを構築します。",
         "target": ""
       }
     },
@@ -937,6 +937,12 @@
         "learningObjective": "Handle mixed categorical/numeric features and predict insurance claim outcomes.",
         "target": ""
       },
+      "ja": {
+        "title": "自動車保険請求データセット",
+        "description": "自動車保険請求分類 CSV データ（10,000行）です。",
+        "learningObjective": "カテゴリ・数値混在特徴量の前処理と保険請求予測分類モデルを学習します。",
+        "target": ""
+      },
       "ko": {
         "title": "자동차 사고 보험 청구 데이터셋",
         "description": "자동차 사고 보험 청구 예측 CSV(10,000행)입니다.",
@@ -953,12 +959,6 @@
         "title": "汽車保險理賠資料集",
         "description": "汽車保險理賠分類 CSV 資料集（10,000筆）。",
         "learningObjective": "處理混合類別與數值特徵並預測保險理賠結果。",
-        "target": ""
-      },
-      "ja": {
-        "title": "自動車保険請求データセット",
-        "description": "自動車保険請求分類 CSV データ（10,000行）です。",
-        "learningObjective": "カテゴリ・数値混在特徴量の前処理と保険請求予測分類モデルを学習します。",
         "target": ""
       }
     },
@@ -1014,6 +1014,12 @@
         "learningObjective": "Practice large split-archive restoration, SHA-256 verification, and medical image classification.",
         "target": ""
       },
+      "ja": {
+        "title": "胸部 X 線画像データセット",
+        "description": "大規模胸部 X 線画像データセット（3.64 GB・2分割）です。",
+        "learningObjective": "大容量分割ファイルの復元、SHA-256 整合性検証、画像分類モデル学習を実習します。",
+        "target": ""
+      },
       "ko": {
         "title": "흉부 엑스레이 이미지 데이터셋",
         "description": "대용량 흉부 엑스레이 이미지 데이터셋(3.64 GB, 2분할)입니다.",
@@ -1030,12 +1036,6 @@
         "title": "胸部 X 光影像資料集",
         "description": "大規模胸部 X 光影像資料集（3.64 GB，2個分割檔）。",
         "learningObjective": "練習大型分割檔還原、SHA-256 雜湊驗證及影像分類模型訓練。",
-        "target": ""
-      },
-      "ja": {
-        "title": "胸部 X 線画像データセット",
-        "description": "大規模胸部 X 線画像データセット（3.64 GB・2分割）です。",
-        "learningObjective": "大容量分割ファイルの復元、SHA-256 整合性検証、画像分類モデル学習を実習します。",
         "target": ""
       }
     },
@@ -1105,6 +1105,12 @@
         "learningObjective": "Pending review.",
         "target": ""
       },
+      "ja": {
+        "title": "歯科画像データセット（公開権限・個人情報確認待ち）",
+        "description": "公開権限・個人情報確認待ちの歯科画像ドラフトです。",
+        "learningObjective": "確認待ち。",
+        "target": ""
+      },
       "ko": {
         "title": "치아 이미지 데이터셋 (공개 권한·개인정보 검토 대기)",
         "description": "공개 권한·개인정보 검토 대기 중인 치아 이미지 초안입니다.",
@@ -1121,12 +1127,6 @@
         "title": "牙齒影像資料集（待隱私與授權審查）",
         "description": "待隱私與授權審查的牙齒影像草稿。",
         "learningObjective": "待審查。",
-        "target": ""
-      },
-      "ja": {
-        "title": "歯科画像データセット（公開権限・個人情報確認待ち）",
-        "description": "公開権限・個人情報確認待ちの歯科画像ドラフトです。",
-        "learningObjective": "確認待ち。",
         "target": ""
       }
     },
