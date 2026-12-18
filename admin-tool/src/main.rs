@@ -470,6 +470,16 @@ impl KastleAdminApp {
             let mut sums_url = String::new();
 
             for (i, asset) in pkg.assets.iter().enumerate() {
+                if let Some(existing) = release.assets.iter().find(|a| a.name == asset.name) {
+                    let _ = tx.send(WorkerEvent::Progress(
+                        2,
+                        format!("2/3 단계: 동일 파일명 교체 중 ({})...", asset.name),
+                    ));
+                    if let Err(e) = github::delete_release_asset(&client, &owner, &repo, &token, existing.id) {
+                        let _ = tx.send(WorkerEvent::Error(e));
+                        return;
+                    }
+                }
                 let _ = tx.send(WorkerEvent::Progress(
                     2,
                     format!(

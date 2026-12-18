@@ -8,9 +8,17 @@ use std::path::Path;
 use std::time::Duration;
 
 #[derive(Debug, Deserialize)]
+pub struct ExistingAsset {
+    pub id: u64,
+    pub name: String,
+}
+
+#[derive(Debug, Deserialize)]
 pub struct ReleaseResponse {
     pub upload_url: String,
     pub html_url: String,
+    #[serde(default)]
+    pub assets: Vec<ExistingAsset>,
 }
 
 #[derive(Debug, Deserialize)]
@@ -82,6 +90,32 @@ pub fn ensure_release(
 
     resp.json::<ReleaseResponse>()
         .map_err(|e| format!("Release 응답 파싱 실패: {}", e))
+}
+
+pub fn delete_release_asset(
+    client: &Client,
+    owner: &str,
+    repo: &str,
+    token: &str,
+    asset_id: u64,
+) -> Result<(), String> {
+    let url = format!(
+        "https://api.github.com/repos/{}/{}/releases/assets/{}",
+        owner, repo, asset_id
+    );
+    let resp = client
+        .delete(&url)
+        .header(USER_AGENT, "KASTLE-Dataset-Admin/0.1")
+        .header(ACCEPT, "application/vnd.github+json")
+        .header(AUTHORIZATION, format!("Bearer {}", token))
+        .send()
+        .map_err(|e| format!("기존 Asset 삭제 요청 실패: {}", e))?;
+    if !resp.status().is_success() && resp.status().as_u16() != 404 {
+        let status = resp.status();
+        let text = resp.text().unwrap_or_default();
+        return Err(format!("기존 Asset 삭제 오류 ({}): {}", status, text));
+    }
+    Ok(())
 }
 
 pub fn upload_release_asset(

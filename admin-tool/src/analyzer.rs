@@ -74,8 +74,13 @@ pub fn normalize_slug(raw: &str) -> String {
         }
     }
     let trimmed = out.trim_matches('-').to_string();
-    if trimmed.is_empty() {
-        "dataset".to_string()
+    if trimmed.is_empty() || trimmed == "dataset" {
+        // Generate deterministic short hex hash from original Unicode name to prevent collisions
+        let mut hasher = Sha256::new();
+        hasher.update(raw.as_bytes());
+        let digest = hasher.finalize();
+        let short_hex: String = digest.iter().take(4).map(|b| format!("{:02x}", b)).collect();
+        format!("dataset-{}", short_hex)
     } else {
         trimmed
     }
