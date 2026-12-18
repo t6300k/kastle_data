@@ -1,5 +1,73 @@
 [
   {
+    "id": "manual-dataset",
+    "slug": "manual-dataset",
+    "category": "new-program-3",
+    "programs": [
+      "new-program-3",
+      "program-3",
+      "program-5",
+      "program-4"
+    ],
+    "tags": [],
+    "status": "published",
+    "featured": true,
+    "version": "1.0.0",
+    "translations": {
+      "en": {
+        "title": "dataset 22c9a809",
+        "description": "KASTLE 2.0 사용자 매뉴얼 기능 실습용 데이터셋 (통합)",
+        "learningObjective": "",
+        "target": ""
+      },
+      "ja": {
+        "title": "",
+        "description": "",
+        "learningObjective": "",
+        "target": ""
+      },
+      "ko": {
+        "title": "KASTLE 2.0 사용자 매뉴얼 기능 실습용 데이터셋 (통합)",
+        "description": "KASTLE 2.0 사용자 매뉴얼 기능 실습용 데이터셋 (통합)",
+        "learningObjective": "",
+        "target": ""
+      },
+      "zh-cn": {
+        "title": "",
+        "description": "",
+        "learningObjective": "",
+        "target": ""
+      },
+      "zh-tw": {
+        "title": "",
+        "description": "",
+        "learningObjective": "",
+        "target": ""
+      }
+    },
+    "problemType": "classification",
+    "format": [
+      "ZIP"
+    ],
+    "fileSize": "32.8 MB",
+    "fileSizeBytes": 32788436,
+    "rowCount": null,
+    "imageCount": null,
+    "models": [],
+    "license": "VERIFY_BEFORE_PUBLISH",
+    "source": "VERIFY_BEFORE_PUBLISH",
+    "releaseTag": "manual-dataset-v1.0.0",
+    "files": [
+      {
+        "name": "manual-dataset.zip",
+        "url": "https://huggingface.co/datasets/t6300k/kastle-datasets/resolve/main/manual-dataset-v1.0.0/manual-dataset.zip?download=true",
+        "size": "32.8 MB",
+        "sha256": "c504e8f1b74c73cd8376f0f7bd36b9c475cd3014aa0cb4608e00a4d9b63fff33"
+      }
+    ],
+    "updatedAt": "2026-12-18"
+  },
+  {
     "id": "dataset-0331d832",
     "slug": "dataset-0331d832",
     "category": "new-program-2",
