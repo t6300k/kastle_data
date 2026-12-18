@@ -73,5 +73,30 @@
         "description": ""
       }
     }
+  },
+  {
+    "id": "program-4",
+    "translations": {
+      "en": {
+        "name": "",
+        "description": ""
+      },
+      "ja": {
+        "name": "",
+        "description": ""
+      },
+      "ko": {
+        "name": "수치형 예측모델 생성 실습",
+        "description": "수치형 예측모델 생성 실습"
+      },
+      "zh-cn": {
+        "name": "",
+        "description": ""
+      },
+      "zh-tw": {
+        "name": "",
+        "description": ""
+      }
+    }
   }
 ]
