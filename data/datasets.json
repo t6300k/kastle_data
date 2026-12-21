@@ -1,5 +1,71 @@
 [
   {
+    "id": "natural-images",
+    "slug": "natural-images",
+    "category": "program-3",
+    "programs": [
+      "program-3"
+    ],
+    "tags": [],
+    "status": "published",
+    "featured": false,
+    "pinned": false,
+    "version": "1.0.0",
+    "translations": {
+      "en": {
+        "title": "natural images",
+        "description": "비행기, 자동차, 고양이, 개, 꽃, 과일, 오토바이, 사람 8개 클래스 6,899장으로 직관적인 초급 분류 실습용 데이터",
+        "learningObjective": "",
+        "target": ""
+      },
+      "ja": {
+        "title": "",
+        "description": "",
+        "learningObjective": "",
+        "target": ""
+      },
+      "ko": {
+        "title": "초급 분류 실습에 적합한 8개 클래스의 이미지 데이터셋",
+        "description": "비행기, 자동차, 고양이, 개, 꽃, 과일, 오토바이, 사람 8개 클래스 6,899장으로 직관적인 초급 분류 실습용 데이터",
+        "learningObjective": "",
+        "target": ""
+      },
+      "zh-cn": {
+        "title": "",
+        "description": "",
+        "learningObjective": "",
+        "target": ""
+      },
+      "zh-tw": {
+        "title": "",
+        "description": "",
+        "learningObjective": "",
+        "target": ""
+      }
+    },
+    "problemType": "classification",
+    "format": [
+      "ZIP"
+    ],
+    "fileSize": "179.4 MB",
+    "fileSizeBytes": 179418412,
+    "rowCount": null,
+    "imageCount": null,
+    "models": [],
+    "license": "VERIFY_BEFORE_PUBLISH",
+    "source": "VERIFY_BEFORE_PUBLISH",
+    "releaseTag": "natural-images-v1.0.0",
+    "files": [
+      {
+        "name": "natural-images.zip",
+        "url": "https://huggingface.co/datasets/t6300k/kastle-datasets/resolve/main/natural-images-v1.0.0/natural-images.zip?download=true",
+        "size": "179.4 MB",
+        "sha256": "6e2e297d6bd6df7737e294080b403b2a76ed0a4a2f51cf559cf7b2f1c99637d7"
+      }
+    ],
+    "updatedAt": "2026-12-21"
+  },
+  {
     "id": "garbage-dataset",
     "slug": "garbage-dataset",
     "category": "program-3",
