@@ -6,24 +6,24 @@
     "createdAt": "2026-12-21",
     "translations": {
       "en": {
-        "title": "Test Announcement",
-        "content": "This is an announcement test for KASTLE."
+        "title": "KASTLE 2.0 Downloader",
+        "content": "Easily download KASTLE 2.0 using the KASTLE 2.0 Downloader."
       },
       "ja": {
-        "title": "テストのお知らせ",
-        "content": "これはKASTLEのお知らせテストです。"
+        "title": "KASTLE 2.0 ダウンローダー",
+        "content": "KASTLE 2.0 ダウンローダーを利用して、簡単にKASTLE 2.0をダウンロードできます。"
       },
       "ko": {
-        "title": "테스트 공지사항",
-        "content": "공지사항 테스트 입니다."
+        "title": "KASTLE 2.0 다운로더",
+        "content": "KASTLE 2.0 다운로더를 활용하시면 손쉽게 KASTLE 2.0을 다운로드 받으 실 수 있습니다."
       },
       "zh-cn": {
-        "title": "测试公告",
-        "content": "这是 KASTLE 的公告测试。"
+        "title": "KASTLE 2.0 下载器",
+        "content": "使用 KASTLE 2.0 下载器，您可以轻松下载 KASTLE 2.0。"
       },
       "zh-tw": {
-        "title": "測試公告",
-        "content": "這是 KASTLE 的公告測試。"
+        "title": "KASTLE 2.0 下載器",
+        "content": "利用 KASTLE 2.0 下載器，您可以輕鬆下載 KASTLE 2.0。"
       }
     }
   }
