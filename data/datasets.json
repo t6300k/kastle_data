@@ -1,5 +1,71 @@
 [
   {
+    "id": "plantvillage-dataset",
+    "slug": "plantvillage-dataset",
+    "category": "program-3",
+    "programs": [
+      "program-3"
+    ],
+    "tags": [],
+    "status": "published",
+    "featured": false,
+    "pinned": false,
+    "version": "1.0.0",
+    "translations": {
+      "en": {
+        "title": "Healthy and Diseased Leaf Image Dataset for 14 Crops",
+        "description": "Comprising 54,305 images across 38 classes of healthy and diseased leaves from 14 crops, suitable for leaf photo-based smart farm classification.",
+        "learningObjective": "",
+        "target": ""
+      },
+      "ja": {
+        "title": "14作物の健全・病害葉画像データセット",
+        "description": "14作物の健全および病害葉の38クラス、54,305枚の画像からなり、葉の写真に基づくスマート農業の分類に活用可能。",
+        "learningObjective": "",
+        "target": ""
+      },
+      "ko": {
+        "title": "14개 작물의 정상/질병 잎 이미지 데이터셋",
+        "description": "14개 작물의 정상·질병 잎 38개 클래스 54,305장으로, 잎사귀 사진 기반 스마트팜 분류에 활용 가능",
+        "learningObjective": "",
+        "target": ""
+      },
+      "zh-cn": {
+        "title": "14种作物健康与病害叶片图像数据集",
+        "description": "包含14种作物的健康及病害叶片共38个类别、54,305张图像，可用于基于叶片照片的智慧农业分类。",
+        "learningObjective": "",
+        "target": ""
+      },
+      "zh-tw": {
+        "title": "14種作物健康與病害葉片圖像資料集",
+        "description": "包含14種作物的健康及病害葉片共38個類別、54,305張圖像，可用於基於葉片照片的智慧農業分類。",
+        "learningObjective": "",
+        "target": ""
+      }
+    },
+    "problemType": "classification",
+    "format": [
+      "ZIP"
+    ],
+    "fileSize": "858.0 MB",
+    "fileSizeBytes": 858013681,
+    "rowCount": null,
+    "imageCount": null,
+    "models": [],
+    "license": "VERIFY_BEFORE_PUBLISH",
+    "source": "VERIFY_BEFORE_PUBLISH",
+    "releaseTag": "plantvillage-dataset-v1.0.0",
+    "files": [
+      {
+        "name": "plantvillage-dataset.zip",
+        "url": "https://huggingface.co/datasets/t6300k/kastle-datasets/resolve/main/plantvillage-dataset-v1.0.0/plantvillage-dataset.zip?download=true",
+        "size": "858.0 MB",
+        "sha256": "510593ff339f9b014ad00c37380115bc6d4399189aea6f5a0eb60f60eb4bf516"
+      }
+    ],
+    "updatedAt": "2026-12-21"
+  },
+  {
     "id": "brain-tumor-mri-dataset",
     "slug": "brain-tumor-mri-dataset",
     "category": "new-program-3",
