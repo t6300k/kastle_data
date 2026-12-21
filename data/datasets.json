@@ -1,5 +1,71 @@
 [
   {
+    "id": "brain-tumor-mri-dataset",
+    "slug": "brain-tumor-mri-dataset",
+    "category": "new-program-3",
+    "programs": [
+      "new-program-3"
+    ],
+    "tags": [],
+    "status": "published",
+    "featured": false,
+    "pinned": false,
+    "version": "1.0.0",
+    "translations": {
+      "en": {
+        "title": "Brain Tumor Image Dataset",
+        "description": "A balanced dataset of 7,200 brain tumor images across 4 classes (glioma, meningioma, pituitary tumor, normal), suitable for medical image classification practice.",
+        "learningObjective": "",
+        "target": ""
+      },
+      "ja": {
+        "title": "脳腫瘍画像データセット",
+        "description": "4つのクラス（膠芽腫・神経膠腫、髄膜腫、下垂体腫瘍、正常）のバランスの取れた7,200枚の脳腫瘍画像で構成されており、医療画像分類の実習に適しています。",
+        "learningObjective": "",
+        "target": ""
+      },
+      "ko": {
+        "title": "뇌종양 이미지 데이터셋",
+        "description": "뇌종양 4개 클래스(교종, 수막종, 뇌하수체종양, 정상) 7,200장이 균형 있게 구성돼 있어 의료 영상 분류 실습에 적합",
+        "learningObjective": "",
+        "target": ""
+      },
+      "zh-cn": {
+        "title": "脑肿瘤图像数据集",
+        "description": "包含7200张平衡分布的脑肿瘤图像，涵盖4个类别（神经胶质瘤、脑膜瘤、垂体瘤、正常），非常适合用于医学图像分类实战。",
+        "learningObjective": "",
+        "target": ""
+      },
+      "zh-tw": {
+        "title": "腦腫瘤影像資料集",
+        "description": "包含 7,200 張平衡分佈的腦腫瘤影像，涵蓋 4 個類別（神經膠質瘤、腦膜瘤、腦下垂體瘤、正常），非常適合用於醫療影像分類實作。",
+        "learningObjective": "",
+        "target": ""
+      }
+    },
+    "problemType": "classification",
+    "format": [
+      "ZIP"
+    ],
+    "fileSize": "164.7 MB",
+    "fileSizeBytes": 164670110,
+    "rowCount": null,
+    "imageCount": null,
+    "models": [],
+    "license": "VERIFY_BEFORE_PUBLISH",
+    "source": "VERIFY_BEFORE_PUBLISH",
+    "releaseTag": "brain-tumor-mri-dataset-v1.0.0",
+    "files": [
+      {
+        "name": "brain-tumor-mri-dataset.zip",
+        "url": "https://huggingface.co/datasets/t6300k/kastle-datasets/resolve/main/brain-tumor-mri-dataset-v1.0.0/brain-tumor-mri-dataset.zip?download=true",
+        "size": "164.7 MB",
+        "sha256": "882817250048c78ef7a759cf23e540d7b581f2327b16663c9d3db12f5d2ffdb4"
+      }
+    ],
+    "updatedAt": "2026-12-21"
+  },
+  {
     "id": "concrete-crack-images-for-classification",
     "slug": "concrete-crack-images-for-classification",
     "category": "program-3",
