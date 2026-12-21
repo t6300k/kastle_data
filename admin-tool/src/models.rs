@@ -128,6 +128,8 @@ pub struct Dataset {
     pub status: String,
     #[serde(default)]
     pub featured: bool,
+    #[serde(default)]
+    pub pinned: bool,
     #[serde(default = "default_version")]
     pub version: String,
     #[serde(default)]
@@ -206,6 +208,7 @@ impl Dataset {
             tags: Vec::new(),
             status: "draft".to_string(),
             featured: false,
+            pinned: false,
             version: "1.0.0".to_string(),
             translations: BTreeMap::new(),
             problem_type: "classification".to_string(),
@@ -224,5 +227,72 @@ impl Dataset {
         };
         ds.ensure_defaults();
         ds
+    }
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, Default)]
+pub struct NoticeTranslation {
+    #[serde(default)]
+    pub title: String,
+    #[serde(default)]
+    pub content: String,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, Default)]
+#[serde(rename_all = "camelCase")]
+pub struct Notice {
+    pub id: String,
+    #[serde(default = "default_true")]
+    pub active: bool,
+    #[serde(default = "default_notice_level")]
+    pub level: String,
+    #[serde(default)]
+    pub created_at: String,
+    #[serde(default)]
+    pub translations: BTreeMap<String, NoticeTranslation>,
+}
+
+fn default_true() -> bool {
+    true
+}
+
+fn default_notice_level() -> String {
+    "info".to_string()
+}
+
+impl Notice {
+    pub fn ensure_languages(&mut self) {
+        for code in LANG_CODES {
+            self.translations.entry(code.to_string()).or_default();
+        }
+        if self.level.trim().is_empty() {
+            self.level = "info".to_string();
+        }
+    }
+
+    pub fn display_title(&self) -> String {
+        if let Some(ko) = self.translations.get("ko") {
+            if !ko.title.trim().is_empty() {
+                return ko.title.clone();
+            }
+        }
+        if let Some(en) = self.translations.get("en") {
+            if !en.title.trim().is_empty() {
+                return en.title.clone();
+            }
+        }
+        self.id.clone()
+    }
+
+    pub fn new_empty(id: String, today: &str) -> Self {
+        let mut n = Self {
+            id,
+            active: true,
+            level: "info".to_string(),
+            created_at: today.to_string(),
+            translations: BTreeMap::new(),
+        };
+        n.ensure_languages();
+        n
     }
 }

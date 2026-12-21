@@ -10,6 +10,7 @@
     loaded: false,
     siteConfig: {},
     categories: [],
+    notices: [],
     about: {},
     allDatasets: [],
     publishedDatasets: [],
@@ -18,6 +19,17 @@
       warnings: []
     }
   };
+
+  function fetchOptionalJson(url, fallback) {
+    return fetch(url)
+      .then(function (res) {
+        if (!res.ok) return fallback;
+        return res.json();
+      })
+      .catch(function () {
+        return fallback;
+      });
+  }
 
   function fetchJson(url, fallback) {
     return fetch(url)
@@ -144,12 +156,14 @@
       fetchJson(base + "site-config.json", {}),
       fetchJson(base + "categories.json", []),
       fetchJson(base + "datasets.json", []),
-      fetchJson(base + "about.json", {})
+      fetchJson(base + "about.json", {}),
+      fetchOptionalJson(base + "notices.json", [])
     ]).then(function (results) {
       state.siteConfig = results[0] || {};
       state.categories = Array.isArray(results[1]) ? results[1] : [];
       state.allDatasets = Array.isArray(results[2]) ? results[2] : [];
       state.about = results[3] || {};
+      state.notices = Array.isArray(results[4]) ? results[4] : [];
 
       const validation = validateDatasets(state.allDatasets, state.categories);
       state.publishedDatasets = validation.published;
@@ -201,6 +215,12 @@
     }).length;
   }
 
+  function getActiveNotices() {
+    return state.notices.filter(function (n) {
+      return n && n.active === true;
+    });
+  }
+
   function getAboutData() {
     return state.about;
   }
@@ -226,6 +246,7 @@
     findBySlug: findBySlug,
     countByCategory: countByCategory,
     countByProgram: countByCategory,
+    getActiveNotices: getActiveNotices,
     getAboutData: getAboutData,
     getSiteConfig: getSiteConfig,
     getValidationReport: getValidationReport

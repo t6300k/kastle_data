@@ -96,7 +96,8 @@
       "time-series": "時系列",
       "preprocessing": "前処理・テーブル実習"
     },
-    "sortOrder": "並び替え：指定順"
+    "sortOrder": "並び替え：指定順",
+    "pinnedBadge": "固定"
   },
   "detail": {
     "notFoundTitle": "データセットが見つかりません",
@@ -186,5 +187,11 @@
   },
   "common": {
     "noscript": "データセットカタログを閲覧・検索するには JavaScript を有効にしてください。"
+  },
+  "notices": {
+    "title": "お知らせ",
+    "levelInfo": "案内",
+    "levelImportant": "重要",
+    "levelWarning": "注意"
   }
 }

@@ -96,7 +96,8 @@
       "time-series": "时间序列",
       "preprocessing": "数据预处理与表格实践"
     },
-    "sortOrder": "排序：指定顺序"
+    "sortOrder": "排序：指定顺序",
+    "pinnedBadge": "置顶"
   },
   "detail": {
     "notFoundTitle": "未找到该数据集",
@@ -186,5 +187,11 @@
   },
   "common": {
     "noscript": "请启用 JavaScript 以浏览和搜索数据集目录。"
+  },
+  "notices": {
+    "title": "公告",
+    "levelInfo": "通知",
+    "levelImportant": "重要",
+    "levelWarning": "注意"
   }
 }

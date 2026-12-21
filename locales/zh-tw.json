@@ -96,7 +96,8 @@
       "time-series": "時間序列",
       "preprocessing": "資料前處理與表格實作"
     },
-    "sortOrder": "排序：指定順序"
+    "sortOrder": "排序：指定順序",
+    "pinnedBadge": "置頂"
   },
   "detail": {
     "notFoundTitle": "找不到該資料集",
@@ -186,5 +187,11 @@
   },
   "common": {
     "noscript": "請啟用 JavaScript 以瀏覽與搜尋資料集目錄。"
+  },
+  "notices": {
+    "title": "公告",
+    "levelInfo": "通知",
+    "levelImportant": "重要",
+    "levelWarning": "注意"
   }
 }

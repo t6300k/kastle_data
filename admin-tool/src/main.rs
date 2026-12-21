@@ -12,7 +12,7 @@ use chrono::Local;
 use eframe::egui::{self, Color32, FontId, Margin, RichText, Rounding, Stroke, TextStyle, Vec2};
 use github::DeployRunStatus;
 use huggingface::TransferProgress;
-use models::{lang_label, Category, Dataset, FileEntry, LANG_CODES};
+use models::{lang_label, Category, Dataset, FileEntry, Notice, LANG_CODES};
 use std::collections::BTreeMap;
 use std::fs;
 use std::path::{Path, PathBuf};
@@ -50,6 +50,7 @@ enum AdminTab {
     QuickUpload,
     ManageDatasets,
     ManagePrograms,
+    ManageNotices,
     Settings,
 }
 
@@ -58,6 +59,7 @@ enum TranslateTarget {
     Draft,
     Dataset(usize),
     Program(usize),
+    Notice(usize),
 }
 
 enum WorkerEvent {
@@ -103,6 +105,7 @@ struct KastleAdminApp {
     tab: AdminTab,
     categories: Vec<Category>,
     datasets: Vec<Dataset>,
+    notices: Vec<Notice>,
 
     // Tab 1: Quick 3-step Upload Draft
     draft: Dataset,
@@ -121,9 +124,14 @@ struct KastleAdminApp {
     selected_program: Option<usize>,
     program_lang_tab: usize,
 
+    // Tab 4: Manage Notices
+    selected_notice: Option<usize>,
+    notice_lang_tab: usize,
+
     // Worker & Feedback
     dirty_datasets: bool,
     dirty_categories: bool,
+    dirty_notices: bool,
     pending_changes: usize,
     is_busy: bool,
     progress_step: u8,
@@ -169,6 +177,7 @@ impl KastleAdminApp {
             tab: AdminTab::QuickUpload,
             categories: Vec::new(),
             datasets: Vec::new(),
+            notices: Vec::new(),
             draft: Dataset::new_empty(1, "tabular-ml", &today),
             draft_path: None,
             draft_summary: None,
@@ -180,8 +189,11 @@ impl KastleAdminApp {
             search_query: String::new(),
             selected_program: None,
             program_lang_tab: 0,
+            selected_notice: None,
+            notice_lang_tab: 0,
             dirty_datasets: false,
             dirty_categories: false,
+            dirty_notices: false,
             pending_changes: 0,
             is_busy: false,
             progress_step: 0,
@@ -346,14 +358,24 @@ impl KastleAdminApp {
                         }
                         self.categories = cats;
                         self.datasets = dss;
+                        if let Ok(notice_raw) = github::fetch_raw_file(&client, owner, repo, token, "data/notices.json") {
+                            if let Ok(mut nlist) = serde_json::from_str::<Vec<Notice>>(&notice_raw) {
+                                for n in &mut nlist {
+                                    n.ensure_languages();
+                                }
+                                self.notices = nlist;
+                            }
+                        }
                         self.selected_program = if self.categories.is_empty() { None } else { Some(0) };
                         self.selected_dataset = if self.datasets.is_empty() { None } else { Some(0) };
+                        self.selected_notice = if self.notices.is_empty() { None } else { Some(0) };
                         self.push_log(format!(
-                            "GitHub({}/{})에서 최신 목록을 불러왔습니다 (과정 {}개, 데이터셋 {}개).",
+                            "GitHub({}/{})에서 최신 목록을 불러왔습니다 (과정 {}개, 데이터셋 {}개, 공지 {}개).",
                             owner,
                             repo,
                             self.categories.len(),
-                            self.datasets.len()
+                            self.datasets.len(),
+                            self.notices.len()
                         ));
                         return;
                     }
@@ -387,6 +409,16 @@ impl KastleAdminApp {
                 self.selected_dataset = if self.datasets.is_empty() { None } else { Some(0) };
             }
         }
+
+        if let Ok(raw) = fs::read_to_string(data_dir.join("notices.json")) {
+            if let Ok(mut list) = serde_json::from_str::<Vec<Notice>>(&raw) {
+                for n in &mut list {
+                    n.ensure_languages();
+                }
+                self.notices = list;
+                self.selected_notice = if self.notices.is_empty() { None } else { Some(0) };
+            }
+        }
     }
 
     fn save_datasets_local(&mut self) -> Result<String, String> {
@@ -416,6 +448,22 @@ impl KastleAdminApp {
             .unwrap_or_else(Self::cache_data_dir);
         let _ = fs::create_dir_all(&target_dir);
         let path = target_dir.join("categories.json");
+        fs::write(&path, &text).map_err(|e| format!("파일 저장 실패: {}", e))?;
+        self.push_log(format!("임시/로컬 저장 완료: {}", path.display()));
+        Ok(text)
+    }
+
+    fn save_notices_local(&mut self) -> Result<String, String> {
+        let text = serde_json::to_string_pretty(&self.notices)
+            .map_err(|e| format!("JSON 직렬화 실패: {}", e))?
+            + "\n";
+        let target_dir = self
+            .workspace_dir
+            .as_ref()
+            .map(|d| d.join("data"))
+            .unwrap_or_else(Self::cache_data_dir);
+        let _ = fs::create_dir_all(&target_dir);
+        let path = target_dir.join("notices.json");
         fs::write(&path, &text).map_err(|e| format!("파일 저장 실패: {}", e))?;
         self.push_log(format!("임시/로컬 저장 완료: {}", path.display()));
         Ok(text)
@@ -751,7 +799,7 @@ impl KastleAdminApp {
         if self.is_busy {
             return;
         }
-        if !self.dirty_datasets && !self.dirty_categories {
+        if !self.dirty_datasets && !self.dirty_categories && !self.dirty_notices {
             self.last_success_banner = "반영할 변경사항이 없습니다. 모두 최신 상태입니다.".to_string();
             return;
         }
@@ -775,6 +823,18 @@ impl KastleAdminApp {
 
         let categories_json = if self.dirty_categories {
             match self.save_categories_local() {
+                Ok(t) => Some(t),
+                Err(e) => {
+                    self.last_error_banner = e;
+                    return;
+                }
+            }
+        } else {
+            None
+        };
+
+        let notices_json = if self.dirty_notices {
+            match self.save_notices_local() {
                 Ok(t) => Some(t),
                 Err(e) => {
                     self.last_error_banner = e;
@@ -834,6 +894,21 @@ impl KastleAdminApp {
                     return;
                 }
             }
+            if let Some(notice_text) = notices_json {
+                let _ = tx.send(WorkerEvent::Progress(3, "data/notices.json 커밋 중...".to_string()));
+                if let Err(e) = github::commit_json_file(
+                    &client,
+                    &owner,
+                    &repo,
+                    &token,
+                    "data/notices.json",
+                    &notice_text,
+                    "Update portal notices (notices.json) via KASTLE Admin",
+                ) {
+                    let _ = tx.send(WorkerEvent::Error(e));
+                    return;
+                }
+            }
             let _ = tx.send(WorkerEvent::CommitDone(format!(
                 "포털 반영 완료! ({}건 커밋됨 — 1~2분 내 GitHub Pages 자동 배포)",
                 count
@@ -879,6 +954,15 @@ impl KastleAdminApp {
                     ko.map(|t| t.name.clone()).unwrap_or_default(),
                     ko.map(|t| t.description.clone()).unwrap_or_default(),
                     "training program category",
+                )
+            }
+            TranslateTarget::Notice(idx) => {
+                let Some(notice) = self.notices.get(idx) else { return };
+                let ko = notice.translations.get("ko");
+                (
+                    ko.map(|t| t.title.clone()).unwrap_or_default(),
+                    ko.map(|t| t.content.clone()).unwrap_or_default(),
+                    "portal announcement notice",
                 )
             }
         };
@@ -1050,6 +1134,19 @@ impl KastleAdminApp {
                                 }
                             }
                         }
+                        TranslateTarget::Notice(idx) => {
+                            if let Some(notice) = self.notices.get_mut(idx) {
+                                for (lang, pair) in &results {
+                                    let tr = notice.translations.entry(lang.clone()).or_default();
+                                    if !pair.title.trim().is_empty() {
+                                        tr.title = pair.title.trim().to_string();
+                                    }
+                                    if !pair.description.trim().is_empty() {
+                                        tr.content = pair.description.trim().to_string();
+                                    }
+                                }
+                            }
+                        }
                     }
                     self.last_success_banner =
                         "Gemini 자동 번역 완료! (영어 · 简体中文 · 繁體中文 · 日本語 채워짐)".to_string();
@@ -1112,6 +1209,7 @@ impl KastleAdminApp {
                 WorkerEvent::CommitDone(msg) => {
                     self.dirty_datasets = false;
                     self.dirty_categories = false;
+                    self.dirty_notices = false;
                     self.pending_changes = 0;
                     self.upload_progress = None;
                     self.progress_step = 4;
@@ -1200,6 +1298,12 @@ impl eframe::App for KastleAdminApp {
                         AdminTab::ManagePrograms,
                         &format!("교육 과정 ({})", self.categories.len()),
                     );
+                    nav_pill(
+                        ui,
+                        &mut self.tab,
+                        AdminTab::ManageNotices,
+                        &format!("공지사항 ({})", self.notices.len()),
+                    );
                     let settings_tab_label = if self.is_all_connected() {
                         "연결 설정"
                     } else {
@@ -1215,7 +1319,7 @@ impl eframe::App for KastleAdminApp {
 
                         ui.add_space(6.0);
 
-                        let has_pending = self.dirty_datasets || self.dirty_categories;
+                        let has_pending = self.dirty_datasets || self.dirty_categories || self.dirty_notices;
                         if has_pending {
                             let sync_label = format!("포털에 반영 ({}건)", self.pending_changes.max(1));
                             if ui.add_enabled(!self.is_busy, primary_button(&sync_label, 32.0)).clicked() {
@@ -1301,6 +1405,7 @@ impl eframe::App for KastleAdminApp {
                             AdminTab::QuickUpload => "파일 또는 폴더를 창으로 드래그 앤 드롭하면 바로 메타데이터가 추출됩니다.",
                             AdminTab::ManageDatasets => "좌측 목록에서 데이터셋을 선택해 정보를 수정하거나 ▲/▼ 버튼으로 순서를 변경할 수 있습니다.",
                             AdminTab::ManagePrograms => "교육 과정을 추가·수정하거나 ▲/▼ 버튼으로 포털 표시 순서를 조정할 수 있습니다.",
+                            AdminTab::ManageNotices => "공지사항을 등록·수정하고 상단 [포털에 반영]을 누르면 웹 포털 상단에 즉시 표시됩니다.",
                             AdminTab::Settings => "연결 토큰과 API 키는 Windows DPAPI로 암호화되어 이 PC에만 안전하게 저장됩니다.",
                         };
                         ui.label(RichText::new(hint).color(TEXT_SECONDARY).size(12.5));
@@ -1345,6 +1450,7 @@ impl eframe::App for KastleAdminApp {
                 AdminTab::QuickUpload => self.render_quick_upload(ui),
                 AdminTab::ManageDatasets => self.render_manage_datasets(ui),
                 AdminTab::ManagePrograms => self.render_manage_programs(ui),
+                AdminTab::ManageNotices => self.render_manage_notices(ui),
                 AdminTab::Settings => self.render_settings(ui),
             });
     }
@@ -1574,11 +1680,17 @@ impl KastleAdminApp {
                                 self.draft.release_tag = format!("{}-v{}", self.draft.id, self.draft.version);
                             }
 
-                            cols[2].label(RichText::new("배지").size(12.5).color(TEXT_SECONDARY));
-                            let w = cols[2].available_width();
-                            if toggle_chip_sized(&mut cols[2], "추천 데이터셋", self.draft.featured, w).clicked() {
-                                self.draft.featured = !self.draft.featured;
-                            }
+                            cols[2].label(RichText::new("배지 · 노출").size(12.5).color(TEXT_SECONDARY));
+                            let half_chip = ((cols[2].available_width() - 6.0) * 0.5).max(80.0);
+                            cols[2].horizontal(|ui| {
+                                ui.spacing_mut().item_spacing.x = 6.0;
+                                if toggle_chip_sized(ui, "상단 고정", self.draft.pinned, half_chip).clicked() {
+                                    self.draft.pinned = !self.draft.pinned;
+                                }
+                                if toggle_chip_sized(ui, "추천", self.draft.featured, half_chip).clicked() {
+                                    self.draft.featured = !self.draft.featured;
+                                }
+                            });
                         });
                     });
 
@@ -1630,7 +1742,7 @@ impl KastleAdminApp {
                             }
                         });
 
-                        let has_pending = self.dirty_datasets || self.dirty_categories;
+                        let has_pending = self.dirty_datasets || self.dirty_categories || self.dirty_notices;
                         if has_pending {
                             ui.add_space(10.0);
                             let apply_btn = egui::Button::new(
@@ -1754,6 +1866,9 @@ impl KastleAdminApp {
                                             .strong()
                                             .color(if is_pub { SUCCESS_GREEN } else { WARN_AMBER }),
                                     );
+                                    if ds.pinned {
+                                        ui.label(RichText::new("· 상단 고정").size(11.0).strong().color(BRAND_BLUE));
+                                    }
                                     if !has_url {
                                         ui.label(RichText::new("· 미업로드").size(11.0).color(TEXT_SECONDARY));
                                     }
@@ -1989,11 +2104,16 @@ impl KastleAdminApp {
                             cols[0].label(RichText::new("버전").size(12.5).color(TEXT_SECONDARY));
                             cols[0].add(egui::TextEdit::singleline(&mut ds.version).margin(Vec2::new(10.0, 6.0)).desired_width(160.0));
 
-                            cols[1].label(RichText::new("배지").size(12.5).color(TEXT_SECONDARY));
-                            let w = cols[1].available_width().min(180.0);
-                            if toggle_chip_sized(&mut cols[1], "추천 데이터셋", ds.featured, w).clicked() {
-                                ds.featured = !ds.featured;
-                            }
+                            cols[1].label(RichText::new("배지 · 노출").size(12.5).color(TEXT_SECONDARY));
+                            cols[1].horizontal(|ui| {
+                                ui.spacing_mut().item_spacing.x = 8.0;
+                                if toggle_chip_sized(ui, "상단 고정", ds.pinned, 108.0).clicked() {
+                                    ds.pinned = !ds.pinned;
+                                }
+                                if toggle_chip_sized(ui, "추천 데이터셋", ds.featured, 120.0).clicked() {
+                                    ds.featured = !ds.featured;
+                                }
+                            });
                         });
                     });
 
@@ -2014,7 +2134,7 @@ impl KastleAdminApp {
                                 Err(e) => self.last_error_banner = e,
                             }
                         }
-                        if self.dirty_datasets || self.dirty_categories {
+                        if self.dirty_datasets || self.dirty_categories || self.dirty_notices {
                             let apply_btn = egui::Button::new(
                                 RichText::new("포털에 반영하기").color(Color32::WHITE).strong().size(13.5),
                             )
@@ -2242,7 +2362,7 @@ impl KastleAdminApp {
                             Err(e) => self.last_error_banner = e,
                         }
                     }
-                    if self.dirty_datasets || self.dirty_categories {
+                    if self.dirty_datasets || self.dirty_categories || self.dirty_notices {
                         let apply_btn = egui::Button::new(
                             RichText::new("포털에 반영하기").color(Color32::WHITE).strong().size(13.5),
                         )
@@ -2284,6 +2404,270 @@ impl KastleAdminApp {
                                 "교육 과정이 삭제되었습니다. 우측 상단 [포털에 반영]을 눌러 웹에 반영하세요."
                                     .to_string();
                         }
+                    });
+                });
+            });
+    }
+
+    fn render_manage_notices(&mut self, ui: &mut egui::Ui) {
+        egui::SidePanel::left("notice_list_panel")
+            .resizable(true)
+            .default_width(280.0)
+            .frame(
+                egui::Frame::none()
+                    .fill(CARD_BG)
+                    .stroke(Stroke::new(1.0_f32, BORDER_LIGHT))
+                    .rounding(Rounding::same(12.0))
+                    .inner_margin(14.0),
+            )
+            .show_inside(ui, |ui| {
+                if ui
+                    .add(primary_button("+ 새 공지 추가", 34.0).min_size(Vec2::new(ui.available_width(), 34.0)))
+                    .clicked()
+                {
+                    let today = Local::now().format("%Y-%m-%d").to_string();
+                    let mut n = self.notices.len() + 1;
+                    let mut new_id = format!("notice-{}", n);
+                    while self.notices.iter().any(|item| item.id == new_id) {
+                        n += 1;
+                        new_id = format!("notice-{}", n);
+                    }
+                    let notice = Notice::new_empty(new_id, &today);
+                    self.notices.insert(0, notice);
+                    self.selected_notice = Some(0);
+                }
+                ui.add_space(10.0);
+                let mut notice_move: Option<(usize, usize)> = None;
+                let total_notices = self.notices.len();
+                if self.notices.is_empty() {
+                    ui.label(
+                        RichText::new("등록된 공지사항이 없습니다.\n상단 버튼으로 새 공지를 추가하세요.")
+                            .size(12.5)
+                            .color(TEXT_SECONDARY),
+                    );
+                } else {
+                    egui::ScrollArea::vertical().show(ui, |ui| {
+                        for (i, notice) in self.notices.iter().enumerate() {
+                            let selected = self.selected_notice == Some(i);
+                            let resp = egui::Frame::none()
+                                .fill(if selected { BRAND_BLUE_SOFT } else { CARD_BG })
+                                .stroke(Stroke::new(
+                                    1.0_f32,
+                                    if selected { BRAND_BLUE_BORDER } else { BORDER_LIGHT },
+                                ))
+                                .rounding(Rounding::same(8.0))
+                                .inner_margin(Margin::symmetric(10.0, 8.0))
+                                .show(ui, |ui| {
+                                    ui.set_min_width(ui.available_width());
+                                    ui.horizontal(|ui| {
+                                        let (st_txt, st_col) = if notice.active {
+                                            ("노출 중", SUCCESS_GREEN)
+                                        } else {
+                                            ("숨김", TEXT_SECONDARY)
+                                        };
+                                        ui.label(RichText::new(st_txt).size(11.0).strong().color(st_col));
+                                        let lvl_txt = match notice.level.as_str() {
+                                            "important" => "· 중요",
+                                            "warning" => "· 주의",
+                                            _ => "· 안내",
+                                        };
+                                        ui.label(RichText::new(lvl_txt).size(11.0).color(TEXT_SECONDARY));
+                                        ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                                            if ui
+                                                .add_enabled(i + 1 < total_notices, egui::Button::new("▼").small())
+                                                .clicked()
+                                            {
+                                                notice_move = Some((i, i + 1));
+                                            }
+                                            if ui
+                                                .add_enabled(i > 0, egui::Button::new("▲").small())
+                                                .clicked()
+                                            {
+                                                notice_move = Some((i, i - 1));
+                                            }
+                                        });
+                                    });
+                                    ui.label(RichText::new(notice.display_title()).strong().size(13.5).color(TEXT_DARK));
+                                    ui.label(RichText::new(&notice.created_at).size(11.5).color(TEXT_SECONDARY));
+                                })
+                                .response
+                                .interact(egui::Sense::click());
+                            if resp.clicked() {
+                                self.selected_notice = Some(i);
+                            }
+                            ui.add_space(6.0);
+                        }
+                    });
+                }
+                if let Some((from, to)) = notice_move {
+                    self.notices.swap(from, to);
+                    if self.selected_notice == Some(from) {
+                        self.selected_notice = Some(to);
+                    } else if self.selected_notice == Some(to) {
+                        self.selected_notice = Some(from);
+                    }
+                    if self.save_notices_local().is_ok() {
+                        self.dirty_notices = true;
+                        self.pending_changes += 1;
+                        self.last_success_banner =
+                            "공지사항 순서가 변경되었습니다. 우측 상단 [포털에 반영]을 눌러 웹에 반영하세요."
+                                .to_string();
+                    }
+                }
+            });
+
+        egui::CentralPanel::default()
+            .frame(egui::Frame::none().inner_margin(Margin {
+                left: 16.0,
+                right: 0.0,
+                top: 0.0,
+                bottom: 0.0,
+            }))
+            .show_inside(ui, |ui| {
+                let Some(idx) = self.selected_notice else {
+                    ui.label(
+                        RichText::new("왼쪽에서 공지사항을 선택하거나 [+ 새 공지 추가] 버튼을 누르세요.")
+                            .color(TEXT_SECONDARY),
+                    );
+                    return;
+                };
+                if idx >= self.notices.len() {
+                    return;
+                }
+
+                egui::ScrollArea::vertical().show(ui, |ui| {
+                    white_card(ui, "공지사항 편집", "노출 설정 · 유형 · 다국어 제목 및 내용", |ui| {
+                        ui.columns(3, |cols| {
+                            cols[0].label(RichText::new("노출 상태").size(12.5).color(TEXT_SECONDARY));
+                            let active = self.notices[idx].active;
+                            let w0 = cols[0].available_width() - 8.0;
+                            if toggle_chip_sized(&mut cols[0], if active { "포털에 노출 중" } else { "숨김 상태" }, active, w0).clicked() {
+                                self.notices[idx].active = !active;
+                            }
+
+                            cols[1].label(RichText::new("공지 유형").size(12.5).color(TEXT_SECONDARY));
+                            egui::ComboBox::from_id_salt("notice_level_combo")
+                                .width(cols[1].available_width() - 8.0)
+                                .selected_text(match self.notices[idx].level.as_str() {
+                                    "important" => "중요 공지 (블루)",
+                                    "warning" => "점검 · 주의 (앰버)",
+                                    _ => "일반 안내 (기본)",
+                                })
+                                .show_ui(&mut cols[1], |ui| {
+                                    ui.selectable_value(&mut self.notices[idx].level, "info".to_string(), "일반 안내 (기본)");
+                                    ui.selectable_value(&mut self.notices[idx].level, "important".to_string(), "중요 공지 (블루)");
+                                    ui.selectable_value(&mut self.notices[idx].level, "warning".to_string(), "점검 · 주의 (앰버)");
+                                });
+
+                            cols[2].label(RichText::new("작성일 (YYYY-MM-DD)").size(12.5).color(TEXT_SECONDARY));
+                            cols[2].add(
+                                egui::TextEdit::singleline(&mut self.notices[idx].created_at)
+                                    .margin(Vec2::new(10.0, 6.0))
+                                    .desired_width(cols[2].available_width()),
+                            );
+                        });
+
+                        ui.add_space(12.0);
+                        ui.separator();
+                        ui.add_space(10.0);
+
+                        let mut req_notice_tr = false;
+                        ui.horizontal(|ui| {
+                            ui.label(RichText::new("다국어 공지 제목 및 내용").strong().color(TEXT_DARK));
+                            ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                                if ui
+                                    .add_enabled(!self.is_busy, outline_blue_button("한국어 → 4개 언어 자동 번역", 28.0))
+                                    .clicked()
+                                {
+                                    req_notice_tr = true;
+                                }
+                            });
+                        });
+                        if req_notice_tr {
+                            self.start_gemini_translate(TranslateTarget::Notice(idx));
+                        }
+
+                        ui.add_space(6.0);
+                        let tab_w = ((ui.available_width() - 24.0) / 5.0).max(64.0);
+                        ui.horizontal(|ui| {
+                            ui.spacing_mut().item_spacing.x = 6.0;
+                            for (i, code) in LANG_CODES.iter().enumerate() {
+                                if lang_chip_sized(ui, lang_label(code), self.notice_lang_tab == i, tab_w).clicked() {
+                                    self.notice_lang_tab = i;
+                                }
+                            }
+                        });
+
+                        ui.add_space(10.0);
+                        let lang_code = LANG_CODES[self.notice_lang_tab];
+                        let tr = self.notices[idx]
+                            .translations
+                            .entry(lang_code.to_string())
+                            .or_default();
+                        ui.label(RichText::new(format!("공지 제목 ({})", lang_code)).size(12.5).color(TEXT_SECONDARY));
+                        ui.add(
+                            egui::TextEdit::singleline(&mut tr.title)
+                                .hint_text("예: KASTLE 2.0 실습용 데이터셋이 업데이트되었습니다.")
+                                .margin(Vec2::new(10.0, 8.0))
+                                .desired_width(f32::INFINITY),
+                        );
+                        ui.add_space(8.0);
+                        ui.label(RichText::new(format!("공지 내용 ({}) — 비워두면 제목만 한 줄 배너로 표시됩니다", lang_code)).size(12.5).color(TEXT_SECONDARY));
+                        ui.add(
+                            egui::TextEdit::multiline(&mut tr.content)
+                                .hint_text("상세 공지 내용을 입력하세요. (클릭 시 펼쳐집니다)")
+                                .desired_rows(5)
+                                .margin(Vec2::new(10.0, 8.0))
+                                .desired_width(f32::INFINITY),
+                        );
+                    });
+
+                    ui.add_space(14.0);
+                    ui.horizontal(|ui| {
+                        if ui
+                            .add_enabled(!self.is_busy, primary_button("공지 저장", 40.0).min_size(Vec2::new(150.0, 40.0)))
+                            .clicked()
+                        {
+                            match self.save_notices_local() {
+                                Ok(_) => {
+                                    self.dirty_notices = true;
+                                    self.pending_changes += 1;
+                                    self.last_success_banner =
+                                        "공지사항이 저장되었습니다. 우측 상단 [포털에 반영]을 눌러 웹에 반영하세요."
+                                            .to_string();
+                                }
+                                Err(e) => self.last_error_banner = e,
+                            }
+                        }
+                        if self.dirty_datasets || self.dirty_categories || self.dirty_notices {
+                            let apply_btn = egui::Button::new(
+                                RichText::new("포털에 반영하기").color(Color32::WHITE).strong().size(13.5),
+                            )
+                            .fill(SUCCESS_GREEN)
+                            .stroke(Stroke::NONE)
+                            .rounding(Rounding::same(8.0))
+                            .min_size(Vec2::new(150.0, 40.0));
+                            if ui.add_enabled(!self.is_busy, apply_btn).clicked() {
+                                self.start_sync_pending_to_github();
+                            }
+                        }
+                        ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                            if ui.add_enabled(!self.is_busy, danger_outline_button("삭제", 40.0)).clicked() {
+                                self.notices.remove(idx);
+                                self.selected_notice = if self.notices.is_empty() {
+                                    None
+                                } else {
+                                    Some(idx.min(self.notices.len() - 1))
+                                };
+                                if self.save_notices_local().is_ok() {
+                                    self.dirty_notices = true;
+                                    self.pending_changes += 1;
+                                    self.last_success_banner =
+                                        "공지사항이 삭제되었습니다. 우측 상단 [포털에 반영]을 눌러 웹에 반영하세요."
+                                            .to_string();
+                                }
+                            }
+                        });
                     });
                 });
             });

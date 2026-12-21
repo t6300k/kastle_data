@@ -84,23 +84,34 @@
       return true;
     });
 
-    if (sort === "order") {
-      return filtered;
-    }
-
-    filtered.sort(function (a, b) {
-      if (sort === "title") {
-        return (getFieldFn(a, "title") || a.id).localeCompare(getFieldFn(b, "title") || b.id);
-      }
-      if (sort === "size") {
-        const sizeA = typeof a.fileSizeBytes === "number" ? a.fileSizeBytes : 0;
-        const sizeB = typeof b.fileSizeBytes === "number" ? b.fileSizeBytes : 0;
-        return sizeB - sizeA;
-      }
-      return String(b.updatedAt || "").localeCompare(String(a.updatedAt || ""));
+    const indexed = filtered.map(function (item, idx) {
+      return { item: item, idx: idx };
     });
 
-    return filtered;
+    indexed.sort(function (a, b) {
+      const pinA = a.item.pinned === true ? 1 : 0;
+      const pinB = b.item.pinned === true ? 1 : 0;
+      if (pinA !== pinB) return pinB - pinA;
+
+      if (sort === "order") {
+        return a.idx - b.idx;
+      }
+      if (sort === "title") {
+        return (getFieldFn(a.item, "title") || a.item.id).localeCompare(
+          getFieldFn(b.item, "title") || b.item.id
+        );
+      }
+      if (sort === "size") {
+        const sizeA = typeof a.item.fileSizeBytes === "number" ? a.item.fileSizeBytes : 0;
+        const sizeB = typeof b.item.fileSizeBytes === "number" ? b.item.fileSizeBytes : 0;
+        return sizeB - sizeA;
+      }
+      return String(b.item.updatedAt || "").localeCompare(String(a.item.updatedAt || ""));
+    });
+
+    return indexed.map(function (entry) {
+      return entry.item;
+    });
   }
 
   global.KastleSearch = {

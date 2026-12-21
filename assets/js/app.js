@@ -291,6 +291,9 @@
         el("a", { href: detailUrl, text: title })
       ])
     ];
+    if (dataset.pinned) {
+      titleLine.push(el("span", { className: "badge badge-pinned", text: t("datasets.pinnedBadge") }));
+    }
     if (dataset.featured) {
       titleLine.push(el("span", { className: "badge badge-accent", text: t("datasets.featuredBadge") }));
     }
@@ -325,7 +328,7 @@
     const primaryCatForIcon = programs[0] || dataset.category || "";
     const showDesc = Boolean(description && description !== t("detail.notProvided") && !isSameText(title, description));
 
-    return el("article", { className: "dataset-row" }, [
+    return el("article", { className: "dataset-row" + (dataset.pinned ? " is-pinned" : "") }, [
       el("div", { className: "dataset-thumb", "data-cat": primaryCatForIcon }, [
         createCategoryIcon(primaryCatForIcon, 48)
       ]),
@@ -344,6 +347,65 @@
         })
       ])
     ]);
+  }
+
+  function renderNoticesBoard() {
+    const notices =
+      window.KastleDataset && typeof window.KastleDataset.getActiveNotices === "function"
+        ? window.KastleDataset.getActiveNotices()
+        : [];
+    if (!notices || notices.length === 0) return null;
+
+    const items = notices.map(function (notice) {
+      const nTitle = window.KastleI18n.pickTranslation(notice.translations, "title") || notice.id;
+      const nContent = window.KastleI18n.pickTranslation(notice.translations, "content") || "";
+      const level = notice.level || "info";
+      const levelLabel =
+        level === "important"
+          ? t("notices.levelImportant")
+          : level === "warning"
+          ? t("notices.levelWarning")
+          : t("notices.levelInfo");
+
+      const hasContent = nContent.trim().length > 0 && !isSameText(nTitle, nContent);
+      const bodyEl = hasContent
+        ? el("div", { className: "notice-item-body", text: nContent })
+        : null;
+
+      if (hasContent) {
+        const chevron = el("span", { className: "notice-chevron", text: "▾", "aria-hidden": "true" });
+        const headBtn = el(
+          "button",
+          {
+            type: "button",
+            className: "notice-item-head notice-item-toggle",
+            "aria-expanded": "false",
+            onClick: function () {
+              const expanded = itemEl.classList.toggle("is-open");
+              headBtn.setAttribute("aria-expanded", String(expanded));
+            }
+          },
+          [
+            el("span", { className: "notice-level-badge notice-level-" + level, text: levelLabel }),
+            el("span", { className: "notice-item-title", text: nTitle }),
+            notice.createdAt ? el("span", { className: "notice-item-date", text: notice.createdAt }) : null,
+            chevron
+          ]
+        );
+        const itemEl = el("div", { className: "notice-item notice-item-" + level }, [headBtn, bodyEl]);
+        return itemEl;
+      }
+
+      return el("div", { className: "notice-item notice-item-" + level }, [
+        el("div", { className: "notice-item-head" }, [
+          el("span", { className: "notice-level-badge notice-level-" + level, text: levelLabel }),
+          el("span", { className: "notice-item-title", text: nTitle }),
+          notice.createdAt ? el("span", { className: "notice-item-date", text: notice.createdAt }) : null
+        ])
+      ]);
+    });
+
+    return el("section", { className: "notice-board", "aria-label": t("notices.title") }, items);
   }
 
   function renderCatalogWorkspace(root, params) {
@@ -566,6 +628,10 @@
 
     mainArea.appendChild(headingEl);
     mainArea.appendChild(leadEl);
+    const noticesBoard = renderNoticesBoard();
+    if (noticesBoard) {
+      mainArea.appendChild(noticesBoard);
+    }
     mainArea.appendChild(toolbar);
     mainArea.appendChild(resultsHeader);
     mainArea.appendChild(rowsWrap);

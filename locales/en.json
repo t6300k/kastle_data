@@ -96,7 +96,8 @@
       "time-series": "Time Series",
       "preprocessing": "Preprocessing & Tabular"
     },
-    "sortOrder": "Sort: Recommended Order"
+    "sortOrder": "Sort: Recommended Order",
+    "pinnedBadge": "Pinned"
   },
   "detail": {
     "notFoundTitle": "Dataset not found",
@@ -186,5 +187,11 @@
   },
   "common": {
     "noscript": "JavaScript is required to browse and search the dataset catalog."
+  },
+  "notices": {
+    "title": "Notices",
+    "levelInfo": "Notice",
+    "levelImportant": "Important",
+    "levelWarning": "Alert"
   }
 }
