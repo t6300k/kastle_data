@@ -68,9 +68,9 @@
   {
     "id": "brain-tumor-mri-dataset",
     "slug": "brain-tumor-mri-dataset",
-    "category": "new-program-3",
+    "category": "program-3",
     "programs": [
-      "new-program-3"
+      "program-3"
     ],
     "tags": [],
     "status": "published",
