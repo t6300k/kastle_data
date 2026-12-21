@@ -2,9 +2,9 @@
   {
     "id": "garbage-dataset",
     "slug": "garbage-dataset",
-    "category": "new-program-3",
+    "category": "program-3",
     "programs": [
-      "new-program-3"
+      "program-3"
     ],
     "tags": [],
     "status": "published",
