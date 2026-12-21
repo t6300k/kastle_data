@@ -1,5 +1,71 @@
 [
   {
+    "id": "concrete-crack-images-for-classification",
+    "slug": "concrete-crack-images-for-classification",
+    "category": "program-3",
+    "programs": [
+      "program-3"
+    ],
+    "tags": [],
+    "status": "published",
+    "featured": false,
+    "pinned": false,
+    "version": "1.0.0",
+    "translations": {
+      "en": {
+        "title": "Concrete Crack Image Dataset",
+        "description": "Binary classification dataset with two classes (crack vs. no crack) in concrete, suitable for practical facility safety inspection training.",
+        "learningObjective": "",
+        "target": ""
+      },
+      "ja": {
+        "title": "コンクリートひび割れ画像データセット",
+        "description": "コンクリートのひび割れの有無を判定する2クラスの二値分類用データであり、インフラ施設の安全点検の実習に適しています。",
+        "learningObjective": "",
+        "target": ""
+      },
+      "ko": {
+        "title": "콘크리트 균열 이미지 데이터셋",
+        "description": "콘크리트 균열 유무 2개 클래스 이진 분류용 데이터로 시설물 안전 점검 실습에 쓰기 적절",
+        "learningObjective": "",
+        "target": ""
+      },
+      "zh-cn": {
+        "title": "混凝土裂缝图像数据集",
+        "description": "包含混凝土裂缝有无两个类别的二分类数据集，适用于设施安全检查的实操练习。",
+        "learningObjective": "",
+        "target": ""
+      },
+      "zh-tw": {
+        "title": "混凝土裂縫圖像數據集",
+        "description": "包含混凝土裂縫有無兩個類別的二元分類數據集，適用於設施安全檢查的實作練習。",
+        "learningObjective": "",
+        "target": ""
+      }
+    },
+    "problemType": "classification",
+    "format": [
+      "ZIP"
+    ],
+    "fileSize": "244.5 MB",
+    "fileSizeBytes": 244476725,
+    "rowCount": null,
+    "imageCount": null,
+    "models": [],
+    "license": "VERIFY_BEFORE_PUBLISH",
+    "source": "VERIFY_BEFORE_PUBLISH",
+    "releaseTag": "concrete-crack-images-for-classification-v1.0.0",
+    "files": [
+      {
+        "name": "concrete-crack-images-for-classification.zip",
+        "url": "https://huggingface.co/datasets/t6300k/kastle-datasets/resolve/main/concrete-crack-images-for-classification-v1.0.0/concrete-crack-images-for-classification.zip?download=true",
+        "size": "244.5 MB",
+        "sha256": "bd9fdd488ac8cb06576a403dcb924d07949a2289a89a99a84f652355314340cb"
+      }
+    ],
+    "updatedAt": "2026-12-21"
+  },
+  {
     "id": "kastle-downloader",
     "slug": "kastle-downloader",
     "category": "program-6",
