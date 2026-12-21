@@ -1,5 +1,71 @@
 [
   {
+    "id": "garbage-dataset",
+    "slug": "garbage-dataset",
+    "category": "new-program-3",
+    "programs": [
+      "new-program-3"
+    ],
+    "tags": [],
+    "status": "published",
+    "featured": false,
+    "pinned": false,
+    "version": "1.0.0",
+    "translations": {
+      "en": {
+        "title": "Household Waste Image Dataset",
+        "description": "Comprising 13,348 images across 10 household waste classes such as metal, glass, and food waste, utilized for ESG and automated recycling sorting examples.",
+        "learningObjective": "",
+        "target": ""
+      },
+      "ja": {
+        "title": "生活廃棄物画像データセット",
+        "description": "金属、ガラス、生ごみなど生活廃棄物の10クラス、13,348枚の画像で構成され、ESGや自動リサイクル選別のサンプルとして活用されます。",
+        "learningObjective": "",
+        "target": ""
+      },
+      "ko": {
+        "title": "생활 폐기물 이미지 데이터셋",
+        "description": "금속, 유리, 음식물 등 생활 폐기물 10개 클래스 13,348장으로 ESG·재활용 자동 선별 예제로 활용",
+        "learningObjective": "",
+        "target": ""
+      },
+      "zh-cn": {
+        "title": "生活废弃物图像数据集",
+        "description": "包含金属、玻璃、厨余垃圾等10个生活废弃物类别的13,348张图像，可用作ESG和自动回收分拣的示例。",
+        "learningObjective": "",
+        "target": ""
+      },
+      "zh-tw": {
+        "title": "生活廢棄物影像資料集",
+        "description": "包含金屬、玻璃、廚餘等10個生活廢棄物類別的13,348張影像，適用於ESG與自動化回收分類範例。",
+        "learningObjective": "",
+        "target": ""
+      }
+    },
+    "problemType": "classification",
+    "format": [
+      "ZIP"
+    ],
+    "fileSize": "408.6 MB",
+    "fileSizeBytes": 408624835,
+    "rowCount": null,
+    "imageCount": null,
+    "models": [],
+    "license": "VERIFY_BEFORE_PUBLISH",
+    "source": "VERIFY_BEFORE_PUBLISH",
+    "releaseTag": "garbage-dataset-v1.0.0",
+    "files": [
+      {
+        "name": "garbage-dataset.zip",
+        "url": "https://huggingface.co/datasets/t6300k/kastle-datasets/resolve/main/garbage-dataset-v1.0.0/garbage-dataset.zip?download=true",
+        "size": "408.6 MB",
+        "sha256": "e6480e40440d09cf59c2cfc0b73c107b46ded8f931b7a662586b7482afa6f6c1"
+      }
+    ],
+    "updatedAt": "2026-12-21"
+  },
+  {
     "id": "plantvillage-dataset",
     "slug": "plantvillage-dataset",
     "category": "program-3",
