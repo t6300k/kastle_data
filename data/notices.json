@@ -1,1 +1,30 @@
-[]
+[
+  {
+    "id": "notice-1",
+    "active": true,
+    "level": "info",
+    "createdAt": "2026-12-21",
+    "translations": {
+      "en": {
+        "title": "Test Announcement",
+        "content": "This is an announcement test for KASTLE."
+      },
+      "ja": {
+        "title": "テストのお知らせ",
+        "content": "これはKASTLEのお知らせテストです。"
+      },
+      "ko": {
+        "title": "테스트 공지사항",
+        "content": "공지사항 테스트 입니다."
+      },
+      "zh-cn": {
+        "title": "测试公告",
+        "content": "这是 KASTLE 的公告测试。"
+      },
+      "zh-tw": {
+        "title": "測試公告",
+        "content": "這是 KASTLE 的公告測試。"
+      }
+    }
+  }
+]
