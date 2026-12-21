@@ -1,5 +1,70 @@
 [
   {
+    "id": "kastle-downloader",
+    "slug": "kastle-downloader",
+    "category": "program-6",
+    "programs": [
+      "program-6"
+    ],
+    "tags": [],
+    "status": "published",
+    "featured": true,
+    "version": "1.0.0",
+    "translations": {
+      "en": {
+        "title": "KASTLE 2.0 Downloader",
+        "description": "Downloader for downloading the KASTLE 2.0 installation files.",
+        "learningObjective": "",
+        "target": ""
+      },
+      "ja": {
+        "title": "KASTLE 2.0 ダウンローダー",
+        "description": "KASTLE 2.0のインストールファイルをダウンロードするためのダウンローダー",
+        "learningObjective": "",
+        "target": ""
+      },
+      "ko": {
+        "title": "KASTLE 2.0 다운로더",
+        "description": "KASTLE 2.0 설치파일을 다운로드 받을 수 있는 다운로더",
+        "learningObjective": "",
+        "target": ""
+      },
+      "zh-cn": {
+        "title": "KASTLE 2.0 下载器",
+        "description": "用于下载 KASTLE 2.0 安装文件的下载器",
+        "learningObjective": "",
+        "target": ""
+      },
+      "zh-tw": {
+        "title": "KASTLE 2.0 下載器",
+        "description": "可用於下載 KASTLE 2.0 安裝檔案的下載器",
+        "learningObjective": "",
+        "target": ""
+      }
+    },
+    "problemType": "classification",
+    "format": [
+      "ZIP"
+    ],
+    "fileSize": "2.3 MB",
+    "fileSizeBytes": 2327401,
+    "rowCount": null,
+    "imageCount": null,
+    "models": [],
+    "license": "VERIFY_BEFORE_PUBLISH",
+    "source": "VERIFY_BEFORE_PUBLISH",
+    "releaseTag": "kastle-downloader-v1.0.0",
+    "files": [
+      {
+        "name": "kastle-downloader.zip",
+        "url": "https://huggingface.co/datasets/t6300k/kastle-datasets/resolve/main/kastle-downloader-v1.0.0/kastle-downloader.zip?download=true",
+        "size": "2.3 MB",
+        "sha256": "94aa5864b373b57f2c376592060b7c1c16af7b3d889e940b29a59714d771803c"
+      }
+    ],
+    "updatedAt": "2026-12-21"
+  },
+  {
     "id": "04a-retail-customer-master",
     "slug": "04a-retail-customer-master",
     "category": "program-4",
